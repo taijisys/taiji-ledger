@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学演示版 · 63格 · 两本账</title>
+<style>
+:root{--dark:#10141b;--dark2:#1a2029;--light:#f5f6f8;--gold:#e6b34c;--blue:#4f8ef7;--ink:#1c2330;--muted:#8b93a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:64px 0 78px}
+/* 顶部不动区（深色） */
+header#top{position:fixed;top:0;left:0;right:0;height:64px;background:var(--dark);color:#eef1f6;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:50}
+#brand{font-weight:800;white-space:nowrap}
+#brand .sub{color:#8b93a3;font-weight:400;font-size:12px;margin-left:8px}
+#steps{display:flex;gap:6px;margin-left:6px;flex-wrap:nowrap}
+#steps button{background:var(--dark2);color:#cfd6e2;border:1px solid #2b3342;border-radius:8px;padding:9px 11px;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s}
+#steps button:hover{border-color:var(--gold);color:#fff;transform:translateY(-1px)}
+#steps button.act{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+#check{margin-left:auto;font-size:12px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#check.ok{color:#7ee2a0}#check.bad{color:#ff9c9c}
+/* 中间演示区（浅色） */
+main{display:flex;gap:16px;padding:0 16px;align-items:flex-start}
+#stage{flex:1;min-width:0}
+#stage.in>*{animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cellhead{background:#fff;border:1px solid #e3e6ec;border-radius:12px 12px 0 0;padding:12px 16px 8px}
+#ctitle{font-size:19px;font-weight:800}
+#cmeta{margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmeta b{color:#3b4557;font-weight:600}
+#cmeta .chip{background:#eef3ff;border:1px solid #c9d8ff;color:#2851b8;border-radius:4px;padding:0 4px;margin:0 2px}
+#cmeta .goldchip{background:#fff7e0;border-color:#f0dca4;color:#a5761a}
+#demo{background:#fff;border:1px solid #e3e6ec;border-top:0;padding:14px 16px;min-height:180px}
+#fxrow{padding:10px 16px;background:#fff;border:1px solid #e3e6ec;border-top:0;display:none}
+#fxbtn{background:linear-gradient(90deg,#e6b34c,#f2cd7a);color:#241703;border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(230,179,76,.35)}
+#fxbtn:active{transform:scale(.97)}
+#fxbtn:disabled{opacity:.45;cursor:not-allowed}
+#card{list-style:none;margin:0;padding:10px 16px 14px;background:#fff;border:1px solid #e3e6ec;border-radius:0 0 12px 12px}
+#card li{display:flex;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0;border-bottom:1px dashed #eef0f4}
+#card li:last-child{border-bottom:0}
+#card li b{color:var(--blue);flex:0 0 auto}
+#card li span{color:#333c4b;overflow:hidden;text-overflow:ellipsis}
+/* 右侧63格总图 */
+aside#side{width:340px;flex:0 0 340px;background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:12px}
+#side h3{margin:0 0 8px;font-size:13px;color:#5a6474}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#grid button{position:relative;height:30px;border-radius:6px;border:1px solid #d7dce4;background:#f2f4f7;color:#444c5c;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;padding:0}
+#grid button:hover{transform:scale(1.12);border-color:var(--blue);z-index:2}
+#grid button.miss{border-style:dashed;color:#c3c9d4;background:#fbfcfd;cursor:not-allowed}
+#grid button.main{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#grid button.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+#grid button.act:not(.cur){background:#eef3ff}
+#grid button .fx{position:absolute;right:2px;top:0;font-size:9px;color:var(--gold)}
+#legend{font-size:11px;color:var(--muted);margin-top:8px}
+/* 底部操作区（深色反色） */
+footer#ops{position:fixed;bottom:0;left:0;right:0;height:78px;background:var(--dark);display:flex;align-items:center;justify-content:center;gap:18px;z-index:50}
+#ops button{background:linear-gradient(90deg,#e6b34c,#f2cd7a);color:#241703;border:0;border-radius:999px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#ops button:active{transform:scale(.97)}
+#pos{color:#cfd6e2;font-size:13px;min-width:130px;text-align:center}
+/* 通用演示样式 */
+.dbox table{border-collapse:collapse;width:100%;font-size:13px}
+.dbox td,.dbox th{border:1px solid #e0e4ec;padding:6px 8px;text-align:left}
+.dbox th{background:#f3f5f9}
+.kvrow{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed #eef0f4;font-size:14px}
+.kvrow b{flex:0 0 30%;color:#3b4557}
+.steps li{margin:4px 0;font-size:14px}
+.judge .opts button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border-radius:8px;border:1px solid #d7dce4;background:#f8fafc;cursor:pointer;font-size:14px}
+.judge .opts button:hover{border-color:var(--blue)}
+.judge .opts button.right{background:#e8f8ee;border-color:#63c58a}
+.judge .opts button.wrong{background:#fdeaea;border-color:#e08a8a}
+.judge .rule{margin-top:8px;font-size:12px;color:#a5761a;background:#fff7e0;border:1px solid #f0dca4;border-radius:6px;padding:6px 8px}
+.cbtn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.cbtn:active{transform:scale(.96)}
+.cout{margin-top:8px;font-size:14px;font-weight:600}
+.rangebar{height:10px;background:#eef0f4;border-radius:999px;overflow:hidden;margin:8px 0}
+.rangebar i{display:block;height:100%;background:linear-gradient(90deg,#4f8ef7,#8ab8ff);width:50%;transition:width .1s}
+.abtns button{background:#eef3ff;border:1px solid #b9cef7;color:#2851b8;border-radius:8px;padding:8px 14px;margin:0 6px 0 0;cursor:pointer;font-weight:600;font-size:13px}
+.abtns button:hover{border-color:#4f8ef7}
+.warn{color:#c0392b;background:#fdeaea;border:1px solid #e8b4b4;padding:8px 10px;border-radius:6px;font-size:13px}
+/* 弹窗动效（层2） */
+#modal{position:fixed;inset:0;background:rgba(8,10,15,.86);display:none;align-items:center;justify-content:center;z-index:100}
+#modal.on{display:flex}
+#mbox{width:min(1180px,96vw);height:90vh;background:#0d1119;border:1px solid #2b3342;border-radius:14px;color:#eef1f6;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+#mhead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#141a24}
+#mtitle{font-weight:700;font-size:16px}
+#mclose{background:#2b3342;border:1px solid #3a4353;color:#eef1f6;border-radius:999px;padding:6px 14px;cursor:pointer}
+#msub{padding:6px 16px;font-size:13px;color:#a9b2c4;background:#10151e}
+#mstage{flex:1;position:relative;min-height:0}
+#fcv{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:1000px){
+ body{padding-bottom:70px}
+ main{flex-direction:column}
+ aside#side{width:100%;flex:none}
+ #brand .sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div id="brand">化学演示版 · 63格<span class="sub">｜ΔG管方向 · Ea管速度 · 配平≠流成</span></div>
+  <nav id="steps"></nav>
+  <div id="check">自检待启动…</div>
+</header>
+
+<main>
+  <section id="stage">
+    <div class="cellhead">
+      <div id="ctitle">化学演示版 · 63格</div>
+      <div id="cmeta"></div>
+    </div>
+    <div id="demo"></div>
+    <div id="fxrow"><button id="fxbtn">▶ 动效</button></div>
+    <ol id="card"></ol>
+  </section>
+  <aside id="side">
+    <h3>63格总图（A–I九域 × 1–7七步）</h3>
+    <div id="grid"></div>
+    <div id="legend">金框=D列主格（分子账单之旅）｜▶=有弹窗动效｜虚线=格待数据段</div>
+  </aside>
+</main>
+
+<footer id="ops">
+  <button id="prev">◀ 上一格</button>
+  <div id="pos">—</div>
+  <button id="next">下一格 ▶</button>
+</footer>
+
+<div id="modal">
+  <div id="mbox">
+    <div id="mhead">
+      <div id="mtitle">动效</div>
+      <button id="mclose">✕ 关闭（Esc）</button>
+    </div>
+    <div id="msub"></div>
+    <div id="mstage"><canvas id="fcv"></canvas></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   化学演示版 段0·骨架（冻结改法：换段不改骨架）
+   数据段（段1–7）粘到本文件底部标记之间
+   弹窗动效段（段8a/8b/8c）粘到动效标记之间
+   ============================================================ */
+const DATA=[],IDX={},ORDER=[];
+const G=['table','kv','steps','judge','counter','slider','action']; // 通用演示
+const RD={},FF={},AF={},FX={}; // RD=每幕自定义渲染器 FF=滑块公式 AF=动作 FX=弹窗动效
+let cur=null,stopFn=null,FX_run=null;
+const $=id=>document.getElementById(id);
+const CN=['①','②','③','④','⑤','⑥'];
+const STEP_NAMES=['定义','组合','配对','编制','编排','运行','统计'];
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+window.P={
+ add(...cells){
+  cells.forEach(c=>{if(!c||!c.id)return;const i=DATA.findIndex(x=>x.id===c.id);if(i>=0)DATA[i]=c;else DATA.push(c);IDX[c.id]=c;});
+  this.reorder();
+  if(!cur&&ORDER.length)select(ORDER[0]);
+ },
+ reorder(){ORDER.length=0;DATA.slice().sort((a,b)=>{const na=+a.id.slice(1),nb=+b.id.slice(1);return na-nb||a.id.charCodeAt(0)-b.id.charCodeAt(0);}).forEach(c=>ORDER.push(c.id));},
+ canvas(box){const cv=document.createElement('canvas');cv.style.cssText='display:block;width:100%;height:260px';box.appendChild(cv);
+  const w=(box.clientWidth||600),dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=w*dpr;cv.height=260*dpr;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  return{cv,ctx,W:w,H:260};},
+ loop(frame){let id;const t0=performance.now();const step=t=>{frame((t-t0)/1000);id=requestAnimationFrame(step);};id=requestAnimationFrame(step);return()=>cancelAnimationFrame(id);},
+ RD,FF,AF,FX,DATA,ORDER,select,recheck
+};
+
+/* ---------- 通用演示渲染器 ---------- */
+const MK={
+ table(box,d){let h='<table><tr>'+d.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>';
+  d.r.forEach(r=>{h+='<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>';});
+  box.innerHTML=h+'</table>';},
+ kv(box,d){box.innerHTML=d.items.map(it=>'<div class="kvrow"><b>'+esc(it[0])+'</b><span>'+esc(it[1])+'</span></div>').join('');},
+ steps(box,d){box.innerHTML='<ol class="steps">'+d.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';},
+ judge(box,d){box.classList.add('judge');
+  box.innerHTML='<div>'+esc(d.q)+'</div><div class="opts">'+d.opts.map((o,i)=>'<button data-i="'+i+'">'+esc(o.t)+'</button>').join('')+'</div><div class="fb"></div><div class="rule" style="display:none">'+esc(d.rule||'')+'</div>';
+  const fb=box.querySelector('.fb'),rule=box.querySelector('.rule');
+  box.querySelectorAll('.opts button').forEach(btn=>{btn.onclick=()=>{const o=d.opts[+btn.dataset.i];btn.className=o.ok?'right':'wrong';fb.textContent=o.fb;fb.style.color=o.ok?'#1f8a4c':'#c0392b';if(o.ok)rule.style.display='block';};});},
+ counter(box,d,c){if(c._n===undefined)c._n=0;
+  box.innerHTML='<button class="cbtn">'+esc(d.t)+'</button><div class="cout"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">'+esc(d.note||'')+'</div>';
+  const out=box.querySelector('.cout');const upd=()=>{out.textContent=d.calc?d.calc(c._n):('计数 '+c._n);};upd();
+  box.querySelector('.cbtn').onclick=()=>{c._n+=d.per||1;upd();};},
+ slider(box,d){box.innerHTML='<div>'+esc(d.label)+' <b class="sv"></b></div><input type="range" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+d.val+'" style="width:100%"><div class="rangebar" style="display:'+(d.bar?'block':'none')+'"><i></i></div><div style="font-size:12px;color:#8b93a3">'+esc(d.note||'')+'</div>';
+  const inp=box.querySelector('input'),sv=box.querySelector('.sv'),bar=box.querySelector('.rangebar i');
+  const upd=()=>{const v=parseFloat(inp.value);sv.textContent=FF[d.f]?FF[d.f](v):v;if(d.bar&&bar)bar.style.width=(100*(v-d.min)/(d.max-d.min))+'%';};upd();inp.oninput=upd;},
+ action(box,d){box.innerHTML='<div class="abtns">'+d.buttons.map((b,i)=>'<button data-fn="'+esc(b.fn)+'">'+esc(b.t)+'</button>').join('')+'</div><div class="astat" style="margin-top:8px"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">'+esc(d.note||'')+'</div>';
+  const stat=box.querySelector('.astat');
+  box.querySelectorAll('.abtns button').forEach(btn=>{btn.onclick=()=>{const fn=AF[btn.dataset.fn];if(!fn){stat.innerHTML='<span class="warn">动作待段</span>';return;}fn(box,c,t=>{stat.textContent=t;});};});}
+};
+
+function renderDemo(c,box){
+ const d=c.d||{k:'kv',items:[['（空）','数据段未加载']]};
+ try{
+  if(G.includes(d.k)){MK[d.k](box,d,c);}
+  else if(RD[d.k]){const r=RD[d.k](box,d,c);if(typeof r==='function')stopFn=r;}
+  else box.innerHTML='<div class="warn">演示渲染器缺：'+esc(d.k)+'（待对应段）</div>';
+ }catch(e){box.innerHTML='<div class="warn">演示出错：'+esc(e.message)+'</div>';}
+}
+
+/* ---------- 选格渲染 ---------- */
+function select(id){
+ const c=IDX[id];if(!c)return;
+ cur=id;
+ if(stopFn){try{stopFn();}catch(e){}stopFn=null;}
+ $('ctitle').textContent=c.id+' · '+c.title;
+ let m='';
+ (c.badge||[]).forEach(b=>{m+='<span class="chip">'+esc(b)+'</span>';});
+ (c.clause||[]).forEach(b=>{m+='<span class="chip goldchip">'+esc(b)+'</span>';});
+ if(c.code)m+=' 代码映射：<b>'+esc(c.code)+'</b>';
+ if(c.ref)m+=' ｜ 引用：<b>'+esc(c.ref)+'</b>';
+ $('cmeta').innerHTML=m;
+ const demo=$('demo');demo.innerHTML='';
+ const box=document.createElement('div');box.className='dbox';demo.appendChild(box);
+ renderDemo(c,box);
+ const row=$('fxrow'),btn=$('fxbtn');
+ if(c.fx){row.style.display='block';btn.disabled=!FX[c.fx];btn.textContent=FX[c.fx]?'▶ 动效 · '+c.fx:'▶ 动效（待段8）';}
+ else row.style.display='none';
+ const items=[[c.card.where,'走到哪'],[c.card.func,'核心功能'],[c.card.plain,'白话'],[c.card.pain,'不做的痛'],[c.card.gate,'门闸'],[c.card.sign,'签署']];
+ $('card').innerHTML=items.map((it,i)=>'<li title="'+esc(it[0])+'"><b>'+CN[i]+' '+it[1]+'</b><span>'+esc(it[0])+'</span></li>').join('');
+ buildGrid();updatePos();updateSteps();
+ const st=$('stage');st.classList.remove('in');void st.offsetWidth;st.classList.add('in');
+}
+
+/* ---------- 63格总图 / 导航 ---------- */
+function buildGrid(){
+ const g=$('grid');g.innerHTML='';
+ const curStep=cur?+cur.slice(1):0;
+ for(let di=0;di<9;di++)for(let s=1;s<=7;s++){
+  const id=String.fromCharCode(65+di)+s,c=IDX[id];
+  const b=document.createElement('button');
+  if(c){b.title=c.title;if(c.fx)b.innerHTML=id+'<span class="fx">▶</span>';else b.textContent=id;b.onclick=()=>select(id);}
+  else{b.className='miss';b.textContent=id;b.title='待数据段';}
+  if(id[0]==='D')b.classList.add('main');
+  if(s===curStep)b.classList.add('act');
+  if(id===cur)b.classList.add('cur');
+  g.appendChild(b);
+ }
+}
+function initSteps(){
+ const n=$('steps');n.innerHTML='';
+ STEP_NAMES.forEach((nm,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'·'+nm;b.dataset.s=i+1;
+  b.onclick=()=>{const want='A'+(i+1);if(IDX[want])select(want);else{const alt=ORDER.find(x=>+x.slice(1)===i+1);if(alt)select(alt);}};
+  n.appendChild(b);});
+}
+function updateSteps(){
+ const cs=cur?+cur.slice(1):0;
+ $('steps').querySelectorAll('button').forEach(b=>{if(+b.dataset.s===cs)b.classList.add('act');else b.classList.remove('act');});
+}
+function updatePos(){
+ const i=ORDER.indexOf(cur);
+ $('pos').textContent=cur+' · '+(i+1)+'/'+ORDER.length;
+}
+$('prev').onclick=()=>{const i=ORDER.indexOf(cur);if(i>0)select(ORDER[i-1]);};
+$('next').onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)select(ORDER[i+1]);};
+$('fxbtn').onclick=()=>{if(cur&&IDX[cur]&&FX[IDX[cur].fx])openFX(IDX[cur]);};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeFX();
+ if($('modal').classList.contains('on'))return;
+ if(e.key==='ArrowLeft')$('prev').click();
+ if(e.key==='ArrowRight')$('next').click();
+});
+
+/* ---------- 自检 ---------- */
+function recheck(){
+ const missing=[],noRD=[],noFX=[];
+ for(let di=0;di<9;di++)for(let s=1;s<=7;s++){const id=String.fromCharCode(65+di)+s;if(!IDX[id])missing.push(id);}
+ DATA.forEach(c=>{if(c.d&&!G.includes(c.d.k)&&!RD[c.d.k])noRD.push(c.id+':'+c.d.k);if(c.fx&&!FX[c.fx])noFX.push(c.id+':'+c.fx);});
+ const el=$('check');
+ if(!missing.length&&!noRD.length&&!noFX.length){el.className='ok';el.textContent='63格齐备 ✓ 自检通过';}
+ else{el.className='bad';el.textContent='缺格'+missing.length+'个'+(missing.length?'['+missing.join(' ')+']':'')+(noRD.length?' 渲染缺:'+noRD.join(' '):'')+(noFX.length?' 动效缺:'+noFX.join(' '):'');}
+}
+P.recheck=recheck;
+
+/* ---------- 弹窗动效（层2·层1微动效由CSS承担） ---------- */
+function openFX(cell){
+ const fn=FX[cell.fx];if(!fn)return;
+ $('mtitle').textContent=cell.id+'·'+cell.title+' ▶ '+cell.fx;
+ $('msub').textContent=cell.card?cell.card.plain:'';
+ $('modal').classList.add('on');
+ requestAnimationFrame(()=>{
+  const stg=$('mstage'),cv=$('fcv');
+  const r=stg.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(320,Math.floor(r.width*dpr));cv.height=Math.max(240,Math.floor(r.height*dpr));
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cleanups=[];
+  const api={canvas:cv,ctx:ctx,W:r.width,H:r.height,
+   addCleanup(f){cleanups.push(f);},
+   on(type,f){cv.addEventListener(type,f);cleanups.push(()=>cv.removeEventListener(type,f));},
+   raf(frame){let id;const t0=performance.now();const loop=t=>{frame((t-t0)/1000);id=requestAnimationFrame(loop);};id=requestAnimationFrame(loop);cleanups.push(()=>cancelAnimationFrame(id));}
+  };
+  FX_run={cleanups:cleanups};
+  try{fn(api);}catch(e){ctx.fillStyle='#ff9c9c';ctx.font='15px sans-serif';ctx.fillText('动效出错：'+e.message,20,40);}
+ });
+}
+function closeFX(){
+ if(!$('modal').classList.contains('on'))return;
+ $('modal').classList.remove('on');
+ if(FX_run){FX_run.cleanups.forEach(f=>{try{f();}catch(e){}});FX_run=null;}
+}
+$('mclose').onclick=closeFX;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeFX();});
+
+/* ---------- 启动 ---------- */
+window.addEventListener('load',()=>{
+ initSteps();
+ if(ORDER.length){select(cur||ORDER[0]);}
+ else{$('ctitle').textContent='化学演示版 · 63格';$('demo').innerHTML='<div class="warn">数据段未加载：请把段1–7粘入下方“数据段粘贴区”</div>';}
+ recheck();
+});
+</script>
+
+<!-- ========== 数据段粘贴区开始（段1–7粘这里） ========== -->
+<script>
+/* 段1·第1幕·定义（9格）——本幕自带渲染器：iupac */
+RD.iupac=function(box){
+ const map={'酒精':['乙醇','64-17-5'],'小苏打':['碳酸氢钠','144-55-8'],'食盐':['氯化钠','7647-14-5'],'生石灰':['氧化钙','1305-78-8'],'干冰':['二氧化碳','124-38-9'],'水银':['汞','7439-97-6'],'熟石灰':['氢氧化钙','1305-62-0']};
+ box.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap"><input placeholder="输入俗名（如：酒精）" style="flex:1;min-width:160px;padding:8px 10px;border:1px solid #d7dce4;border-radius:8px;font-size:14px"><button class="cbtn">发码</button></div><div class="out" style="margin-top:10px;font-size:14px"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">俗名无限，注册名唯一；双主键=IUPAC名+CAS号（演示库收录7例）</div>';
+ const inp=box.querySelector('input'),out=box.querySelector('.out');
+ function go(){
+  const k=inp.value.trim();
+  if(!k){out.innerHTML='<span style="color:#8b93a3">先输入一个俗名</span>';return;}
+  const m=map[k];
+  if(m){out.innerHTML='✅ <b>'+m[0]+'</b>（IUPAC注册名）｜CAS号：<b>'+m[1]+'</b>｜双主键已发码，可入账';out.style.color='#1f8a4c';}
+  else{out.innerHTML='⚠️ 演示库未收录「'+esc(k)+'」——按IUPAC规则命名后注册名仍唯一，俗名只做索引';out.style.color='#a5761a';}
+ }
+ box.querySelector('button').onclick=go;
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+};
+P.add(
+{id:'A1',title:'溶剂字典',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['溶剂','介电常数 ε','极性'],r:[['水','80','强极性'],['乙醇','24','极性'],['丙酮','21','极性'],['己烷','2','非极性']]},
+ card:{where:'A1格（观察·对象×定义）——观察窗口先注册：溶剂',func:'溶剂字典=观察核对象名册（ε表）',plain:'换溶剂=换观察窗口，同一反应读数可完全不同',pain:'溶剂不注册，读数没法比',gate:'未注册溶剂的读数拒入账',sign:'环境签署'},
+ code:'溶剂=Registry条目（观察核对象）',
+ ref:'SN1极性溶剂加速✅教科书锚'},
+{id:'B1',title:'活性位点',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['酶口袋','形状互补（锁钥）'],['冠醚空腔','按离子尺寸配位'],['占用','Σ结合−Σ解离'],['读法','位点=催化剂的工位']]},
+ card:{where:'B1格（观察·位置×定义）——位点先注册',func:'活性位点=位置库位（占用=结合−解离）',plain:'催化剂干活，得先有“工位”',pain:'位点不注册，催化读数无处挂',gate:'未注册位点的读数拒入账',sign:'破缺签'},
+ code:'位点=位置Whitelist（B1↔B4）',
+ ref:'酶活性位点✅教科书锚'},
+{id:'C1',title:'催化剂三元声明',badge:['✅教科书锚','【约束】'],clause:['催化剂三元声明'],
+ d:{k:'kv',items:[['ΔG（方向账）','不变'],['K（平衡常数）','不变'],['Ea（速度账）','唯一改变项：降低'],['伪造催化剂','宣称改变平衡位置=反应物冒充制度']]},
+ card:{where:'C1格（观察·变化×定义）——制度=预付的观察',func:'催化剂三元声明：ΔG/K不变、Ea降低',plain:'催化剂不改变终点，只改变抵达速度',pain:'宣称“改变平衡位置”的催化剂=伪造制度',gate:'三元声明缺一，禁入催化剂科目',sign:'制度签'},
+ code:'催化剂账户三元声明（C1↔C5）',
+ ref:'催化剂定义✅教科书锚；ATP合酶'},
+{id:'D1',title:'IUPAC出生证',badge:['✅教科书锚'],clause:[],
+ d:{k:'iupac'},
+ card:{where:'D1格（发生·对象×定义）——主格第一站：发码',func:'IUPAC命名=注册名唯一（俗名归一，CAS号双主键）',plain:'俗名千万个，注册名只有一个',pain:'俗名直接记账→同物不同账',gate:'无注册名的化合物拒入账',sign:'出生证（发码）'},
+ code:'Registry发码 ↔ IUPAC+CAS',
+ ref:'IUPAC命名法✅教科书锚'},
+{id:'E1',title:'氧化数账本',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['元素','常见氧化态','备注'],r:[['Na','+1','金属恒正'],['Cl','−1/+1/+5/+7','变价'],['Fe','+2/+3','变价'],['O','−2','过氧化物例外'],['H','+1','金属氢化物例外']]},
+ card:{where:'E1格（发生·位置×定义）——电子也有“户籍”',func:'氧化数账本=配平前置条件（升降价总数相等）',plain:'每个原子记个“电荷户口”，配平先查它',pain:'氧化数不建账，电子守恒没法查',gate:'未建氧化数账的反应禁配平',sign:'守恒查（电子）'},
+ code:'氧化数=位置账本（E1↔D3）',
+ ref:'氧化数规则✅教科书锚'},
+{id:'F1',title:'官能团字段库',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['官能团','通式','特征反应'],r:[['羟基','–OH','取代/酯化'],['羰基','C=O','加成'],['羧基','–COOH','中和/酯化'],['酯基','–COO–','水解']]},
+ card:{where:'F1格（发生·变化×定义）——化学的字段类型表',func:'官能团=字段库（同基团行为相似，预测性来源）',plain:'认识官能团，就认识一串反应',pain:'无字段库，每个分子当新账记',gate:'未编官能团的分子禁入组合',sign:'破缺签'},
+ code:'官能团=字段Whitelist',
+ ref:'官能团✅教科书锚'},
+{id:'G1',title:'科目表开立',badge:['✅教科书锚'],clause:[],
+ d:{k:'steps',items:['①产物科目（主账）','②副产物科目（差额接收）','③热量科目（量热读数）','④残差科目（产率<100%挂账）']},
+ card:{where:'G1格（凭据·对象×定义）——产物先开科目',func:'科目表=产物/副产物/热量/残差四科目开立',plain:'账还没记，科目先开好',pain:'科目不开，产物无处落账',gate:'未开科目禁记产物',sign:'科目签'},
+ code:'科目表=凭据Registry（G1↔G7）',
+ ref:'原子经济性✅教科书锚'},
+{id:'H1',title:'相注册',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['固','晶格/沉淀库位'],['液','溶液库位'],['气','气体库位（体积读数）'],['相变','库位迁移（同物不同位）']]},
+ card:{where:'H1格（凭据·位置×定义）——凭据存哪先登记',func:'相注册=固/液/气/溶液四相库位',plain:'东西存哪一相，账上先写清',pain:'相不注册，分液漏斗两相没法分账',gate:'未注册相的产物拒落账',sign:'破缺签'},
+ code:'相=位置库位（H1↔H2）',
+ ref:'相图✅教科书锚'},
+{id:'I1',title:'固化格式',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['沉淀格式','Ksp注册（难溶盐）'],['结晶水合物','CuSO₄·5H₂O（计量入账）'],['同位素标签','¹⁸O/¹⁴C（审计用）'],['门闸','格式不合规拒收']]},
+ card:{where:'I1格（凭据·变化×定义）——固化格式先定',func:'固化格式=沉淀/结晶水合物/同位素标签的登记规则',plain:'结果怎么“定住”，格式先说好',pain:'格式不定，沉淀结晶没法查账',gate:'格式不合规的固化物拒收',sign:'固化签'},
+ code:'固化格式=凭据变化模板（I1↔I4/I6）',
+ ref:'Ksp✅教科书锚；结晶水合物✅'}
+);
+</script>
+<script>
+/* 段2·第2幕·组合（9格）——本幕自带渲染器：mo（轨道组合） */
+RD.mo=function(box){
+ const cap=document.createElement('div');cap.style.cssText='font-size:12px;color:#8b93a3;margin-bottom:6px';cap.textContent='原子轨道线性组合：2 AO → 1成键+1反键（轨道数守恒，只重新分配能量）';box.appendChild(cap);
+ const c=P.canvas(box),ctx=c.ctx,W=c.W,H=c.H;
+ let run=null;
+ function ao(x,y,r,ph){ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fillStyle=ph>0?'rgba(224,90,90,.8)':'rgba(79,142,247,.8)';ctx.fill();ctx.strokeStyle='#5a6474';ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(ph>0?'+':'−',x,y+4);}
+ function line(x1,x2,y,col){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.lineWidth=1;}
+ function txt(s,x,y){ctx.fillStyle='#333c4b';ctx.font='11px sans-serif';ctx.textAlign='left';ctx.fillText(s,x,y);}
+ function draw(p){
+  ctx.clearRect(0,0,W,H);
+  const y0=H*0.40;
+  ctx.globalAlpha=1-0.75*p;
+  ao(W*0.12,y0,22,1);ao(W*0.26,y0,22,1);
+  ctx.fillStyle='#333c4b';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('2 AO（同相）',W*0.19,y0+44);
+  ctx.globalAlpha=1;ctx.fillStyle='#5a6474';ctx.font='16px sans-serif';ctx.fillText('→',W*0.40,y0+6);
+  ctx.globalAlpha=0.15+0.85*p;
+  ctx.save();ctx.translate(W*0.58,y0);ctx.scale(0.5+0.5*p,1);
+  ctx.beginPath();ctx.ellipse(-14,0,30,20,0,0,6.283);ctx.fillStyle='rgba(224,90,90,.8)';ctx.fill();
+  ctx.beginPath();ctx.ellipse(14,0,30,20,0,0,6.283);ctx.fill();ctx.strokeStyle='#5a6474';ctx.stroke();
+  ctx.fillStyle='#333c4b';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('成键MO',0,44);
+  ctx.restore();
+  ctx.save();ctx.translate(W*0.84,y0);ctx.scale(0.5+0.5*p,1);
+  ctx.beginPath();ctx.ellipse(-16,0,26,18,0,0,6.283);ctx.fillStyle='rgba(224,90,90,.8)';ctx.fill();
+  ctx.beginPath();ctx.ellipse(16,0,26,18,0,0,6.283);ctx.fillStyle='rgba(79,142,247,.8)';ctx.fill();
+  ctx.strokeStyle='#5a6474';ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(0,24);ctx.stroke();
+  ctx.fillStyle='#333c4b';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('反键MO（节面）',0,44);
+  ctx.restore();
+  line(W*0.06,W*0.44,H*0.70,'#8b93a3');txt('AO能级',W*0.06,H*0.66);
+  line(W*0.50,W*0.72,H*0.84,'#e05a5a');txt('成键（低）',W*0.50,H*0.80);
+  line(W*0.74,W*0.96,H*0.56,'#4f8ef7');txt('反键（高）',W*0.74,H*0.52);
+  if(p>0.85){ctx.fillStyle='#1f8a4c';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('↑↓',W*0.61,H*0.82);}
+  ctx.globalAlpha=1;ctx.fillStyle='#1f8a4c';ctx.font='bold 12px sans-serif';ctx.textAlign='left';
+  ctx.fillText('轨道数：2 AO → 1+1 = 2 MO ✓ 守恒',10,H-10);
+ }
+ draw(0);
+ const b=document.createElement('button');b.className='cbtn';b.style.marginTop='8px';b.textContent='组合一次';box.appendChild(b);
+ b.onclick=()=>{if(run)return;run=P.loop(ts=>{draw(Math.min(1,ts/1.2));});setTimeout(()=>{if(run){run();run=null;}},1400);};
+ return()=>{if(run)run();};
+};
+P.add(
+{id:'A2',title:'溶剂化组合',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['离子','水合数','水合能'],r:[['Na⁺','≈6','−405 kJ/mol'],['K⁺','≈6','−320 kJ/mol'],['Mg²⁺','≈6','−1920 kJ/mol'],['Cl⁻','≈6','−380 kJ/mol']]},
+ card:{where:'A2格（观察·对象×组合）——溶剂先“组合”再观察',func:'溶剂化组合=Σ形成−Σ断裂',plain:'离子进水，先拉一圈水分子再“看”',pain:'溶剂化不计，反应能算错',gate:'未计溶剂化的读数标“未校准”',sign:'环境签署'},
+ code:'溶剂化=观察核组合（A2↔A1）',
+ ref:'水合能✅教科书锚'},
+{id:'B2',title:'溶剂化壳',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['内壳','6配位（第一层水）'],['外壳','第二层（无序）'],['读法','壳层=库位组合'],['门闸','壳层不编，读数标“未校准”']]},
+ card:{where:'B2格（观察·位置×组合）——壳层就是库位组合',func:'溶剂化壳=内外层库位叠加',plain:'离子周围那圈水，就是它的“库位”',pain:'壳层不编，位点占用算不出',gate:'未编壳层的位点读数拒入',sign:'破缺签'},
+ code:'溶剂化壳=位置组合（B2↔B1）',
+ ref:'溶剂化壳✅教科书锚'},
+{id:'C2',title:'吸附组合',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['步骤','对象','记法'],r:[['①','表面位点注册','B1工位'],['②','分子靠近吸附','ΔH吸附'],['③','吸附态=新对象','组合产物'],['读法','吸附=循环第一环','—']]},
+ card:{where:'C2格（观察·变化×组合）——吸附态是新组合对象',func:'吸附组合=表面位点+分子→吸附态',plain:'分子“贴”到表面，就变了身份',pain:'吸附态不记，催化循环第一环就断',gate:'未登记吸附态禁入循环',sign:'破缺签'},
+ code:'吸附=组合事件（C2↔C5）',
+ ref:'表面吸附✅教科书锚'},
+{id:'D2',title:'分子轨道LCAO',badge:['✅教科书锚'],clause:[],
+ d:{k:'mo'},fx:'orbit',
+ card:{where:'D2格（发生·对象×组合）——主格第二站：组合出新对象',func:'LCAO-MO=轨道数守恒，组合产出新账目（成键轨道parent里没有）',plain:'两个原子轨道拼起来，变一个成键、一个反键',pain:'以为“拼起来还是两个”，键能就丢',gate:'轨道数不守恒的组合拒收',sign:'破缺签（对称性）'},
+ code:'组合=张量积（与物理版D2同构）',
+ ref:'LCAO-MO✅教科书锚'},
+{id:'E2',title:'同分异构体',badge:['✅教科书锚','【约束】'],clause:['识别密码'],
+ d:{k:'table',h:['分子式','异构体A','异构体B'],r:[['C₄H₁₀','正丁烷（直链）','异丁烷（支链）'],['C₂H₆O','乙醇（能喝）','二甲醚（有毒）'],['读法','分子式=余额','结构式=明细账']]},
+ card:{where:'E2格（发生·位置×组合）——分子式是余额，结构式是明细',func:'同分异构体=同账户不同密码（结构式为主键）',plain:'分子式全同，一个能喝一个有毒',pain:'以分子式直接记账→同账不同物',gate:'分子式索引不能直接当主键',sign:'识别密码（结构）'},
+ code:'同分异构体分房条款（E2↔D1发码）',
+ ref:'同分异构体✅教科书锚'},
+{id:'F2',title:'手性左右手',badge:['✅教科书锚','【约束】'],clause:['手性必标'],
+ d:{k:'kv',items:[['对映体','L/D镜像：熔点沸点全同'],['显差别','需手性环境（偏振光/手性受体）'],['List脯氨酸催化','曼尼希反应98% ee（2002）'],['读法','识别密码=结构，不是分子式']]},fx:'chiral',
+ card:{where:'F2格（发生·变化×组合）——左右手要分开记',func:'手性=账户的左右手，标量性质全同，手性环境才显差别',plain:'左撇子和右撇子，普通镜子看不出，手性镜子一照就现形',pain:'手性不标，药效反转（反应停教训）',gate:'无手性标注的分子账目=非法账目',sign:'识别签'},
+ code:'手性必标条款（F2↔E2识别密码）',
+ ref:'手性✅教科书锚；List 2002✅'},
+{id:'G2',title:'原子经济性',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['定义','原子经济性=产物质量/原料质量'],['加成反应','100%（原子全进产物）'],['取代反应','<100%（差额挂副产物）'],['读法','绿色化学的第一账']]},
+ card:{where:'G2格（凭据·对象×组合）——产率的“原子账”',func:'原子经济性=产物质量/原料质量',plain:'原料原子进了产物的比例，就是原子经济性',pain:'只算产率不算原子经济性→绿色度失真',gate:'原子经济性<100%的差额挂副产物科目',sign:'科目签'},
+ code:'原子经济性=凭据统计（G2↔G7）',
+ ref:'原子经济性✅教科书锚'},
+{id:'H2',title:'两相分配',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['相','内容','分配'],r:[['水相','极性分子','按K下分配'],['有机相','非极性分子','按K上分配'],['分配比','K=两相浓度比','同物不同位']]},
+ card:{where:'H2格（凭据·位置×组合）——两相就是两个库位',func:'两相分配=分配比K（同质两库位）',plain:'一个分子在两相间“分家”，按K分配',pain:'相不注册，萃取读数没法算',gate:'未编相的分配拒记',sign:'破缺签'},
+ code:'两相分配=位置组合（H2↔H1）',
+ ref:'分配系数K✅教科书锚'},
+{id:'I2',title:'结晶水合物',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['化学式','CuSO₄·5H₂O'],['加热失水','5H₂O分步脱去'],['读法','结晶水=计量，不是杂质'],['门闸','计量不合规拒收']]},
+ card:{where:'I2格（凭据·变化×组合）——结晶水也入账',func:'结晶水合物=计量入账（CuSO₄·5H₂O）',plain:'晶体里的水不是“混进去的”，是记账记出来的',pain:'结晶水不记，称量全错',gate:'计量不合规的晶体拒收',sign:'固化签'},
+ code:'结晶水=固化计量（I2↔I1）',
+ ref:'结晶水合物✅教科书锚'}
+);
+</script>
+<script>
+/* 段3·第3幕·配对（9格）——本幕自带渲染器：balance（三通道会签） */
+RD.balance=function(box){
+ const eqU='Al + HCl → AlCl₃ + H₂（系数未齐）',eqB='2Al + 6HCl → 2AlCl₃ + 3H₂';
+ box.innerHTML='<div class="eq" style="font-size:16px;font-weight:700"></div><div class="rows" style="margin:10px 0"></div><div class="btns"><button class="cbtn" data-a="u" style="margin-right:8px">查未配平</button><button class="cbtn" data-a="b">配平并会签</button></div><div class="verdict" style="margin-top:10px;font-weight:700"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">三通道会签：质量×电荷×电子——全平放行，任一✗拒收（不平不写）</div>';
+ const eq=box.querySelector('.eq'),rows=box.querySelector('.rows'),vd=box.querySelector('.verdict');
+ function render(u){
+  eq.textContent=u?eqU:eqB;
+  const ch=[
+   ['质量守恒',u?'✗ H、Cl 原子数不平':'✓ Al 2=2，H 6=6，Cl 6=6'],
+   ['电荷守恒','✓ 全中性（0=0）'],
+   ['电子守恒',u?'✗ 失3e⁻ vs 得2e⁻':'✓ 失6e⁻ = 得6e⁻']
+  ];
+  rows.innerHTML=ch.map(c=>'<div class="kvrow"><b>'+c[0]+'</b><span style="color:'+(c[1][0]==='✓'?'#1f8a4c':'#c0392b')+';font-weight:700">'+c[1]+'</span></div>').join('');
+  vd.textContent=u?'→ 拒收：三签未齐（不平不写）':'→ 放行：三签齐，可落账';
+  vd.style.color=u?'#c0392b':'#1f8a4c';
+ }
+ render(true);
+ box.querySelector('[data-a=u]').onclick=()=>render(true);
+ box.querySelector('[data-a=b]').onclick=()=>render(false);
+};
+P.add(
+{id:'A3',title:'溶剂配对',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['溶质','溶剂','结果'],r:[['NaCl（极性）','水','溶解（水合）'],['NaCl','己烷','不溶'],['I₂（非极性）','己烷','溶解'],['读法','相似相溶','配对准入']]},
+ card:{where:'A3格（观察·对象×配对）——相似相溶=观察核配对',func:'溶剂配对=极性对极性、非极性对非极性',plain:'极性找极性，非极性找非极性',pain:'溶剂配对错，溶质不溶读数为零',gate:'不相溶配对读数标“未溶”',sign:'环境签署'},
+ code:'溶剂配对=观察核Whitelist',
+ ref:'相似相溶✅教科书锚'},
+{id:'B3',title:'锁钥配对',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['锁钥','底物形状互补位点'],['诱导契合','结合后位点微调'],['配对率','形状+电荷匹配'],['门闸','未配对底物拒入位点']]},
+ card:{where:'B3格（观察·位置×配对）——锁钥先配对再干活',func:'锁钥配对=底物与位点几何匹配',plain:'钥匙对锁孔，形状不对进不去',pain:'位点错配，催化效率归零',gate:'未配对的底物拒入位点',sign:'破缺签'},
+ code:'位点配对=位置Whitelist',
+ ref:'诱导契合✅教科书锚'},
+{id:'C3',title:'质子转移配对',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['酸','共轭碱','pKa'],r:[['HCl','Cl⁻','−7（强酸）'],['CH₃COOH','CH₃COO⁻','4.76'],['H₂O','OH⁻','15.7'],['读法','酸碱必成对','HA⇌H⁺+A⁻']]},
+ card:{where:'C3格（观察·变化×配对）——酸碱总是成对出现',func:'质子转移配对=共轭酸碱对（HA⇌H⁺+A⁻）',plain:'给质子的和收质子的，永远一对一',pain:'酸碱不配对，pH读数没意义',gate:'未配对酸碱拒记',sign:'环境签署'},
+ code:'质子转移=配对事件',
+ ref:'共轭酸碱对✅教科书锚'},
+{id:'D3',title:'配平三通道',badge:['✅教科书锚','【约束】'],clause:['三通道配平'],
+ d:{k:'balance'},
+ card:{where:'D3格（发生·对象×配对）——主格第三站：三通道会签',func:'配平=质量×电荷×电子三通道会签，全平才放行',plain:'一本账平了不算平，三本账都平才算平',pain:'只查质量不查电子，氧化还原必错',gate:'任一通道不平→拒（不平不写）',sign:'守恒查（三签）'},
+ code:'配平=三通道Whitelist（与物理版D3同构）',
+ ref:'配平三守恒✅教科书锚'},
+{id:'E3',title:'轨道对称准入',badge:['✅教科书锚','【约束】'],clause:['轨道对称准入'],
+ d:{k:'table',h:['体系','热反应允许','光反应允许'],r:[['4n 电子','顺旋','对旋'],['4n+2 电子','对旋','顺旋'],['读法','对称禁阻=配对拒收','W-H规则']]},
+ card:{where:'E3格（发生·位置×配对）——对称性不合，配对被禁阻',func:'W-H规则=轨道对称准入（热/光不同旋）',plain:'有些路顺转能走，有些路只能反转走',pain:'对称禁阻的路硬闯→反应不发生',gate:'对称性不合的反应拒入',sign:'守恒查（对称）'},
+ code:'W-H规则=编制步白名单',
+ ref:'Woodward–Hoffmann✅教科书锚'},
+{id:'F3',title:'氧化还原双落点',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['氧化（贷出）','Na → Na⁺ + e⁻'],['还原（借入）','Cl + e⁻ → Cl⁻'],['总账','+1 + (−1) = 0'],['读法','一个电子，两本账户同时变动']]},
+ card:{where:'F3格（发生·变化×配对）——一个电子，两本账户同时动',func:'氧化还原双落点：氧化=贷出，还原=借入，总账归零',plain:'钠给氯一个电子，两边账同时各记一笔',pain:'只记一边，电子守恒破',gate:'单边记账拒收',sign:'借贷平衡（电子守恒）'},
+ code:'氧化还原=双落点记账',
+ ref:'氧化还原配平✅教科书锚'},
+{id:'G3',title:'主副产物科目对',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['主产物科目','目标产物主账'],['副产物科目','差额接收（<100%挂这）'],['残差科目','未明成分兜底'],['门闸','主科目无配对禁记']]},
+ card:{where:'G3格（凭据·对象×配对）——主副产物科目成对开',func:'主副产物科目对=主账+差额接收账',plain:'主产物记主账，副产物接住差额',pain:'副产物无科目，差额挂空账',gate:'主科目无副科目配对禁记',sign:'科目签'},
+ code:'主副科目对=凭据Whitelist',
+ ref:'原子经济性差额✅教科书锚'},
+{id:'H3',title:'相间配对',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['配对','仪器','读数'],r:[['水相-有机相','分液漏斗','K=两相浓度比'],['同离子效应','盐析','分配移动'],['门闸','未配对相拒分液','—']]},
+ card:{where:'H3格（凭据·位置×配对）——萃取=两相配对',func:'相间配对=水相-有机相按K分配',plain:'分液漏斗一摇，各回各家',pain:'相不配对，萃取分不干净',gate:'未配对相拒分液',sign:'破缺签'},
+ code:'相间配对=位置Whitelist',
+ ref:'萃取分配✅教科书锚'},
+{id:'I3',title:'沉淀-溶解对',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['沉淀','Ag⁺ + Cl⁻ → AgCl↓'],['溶解','AgCl ⇌ Ag⁺ + Cl⁻（Ksp）'],['同离子效应','加Cl⁻→沉淀更多'],['读法','双向对冲=净变化为零的配对']]},
+ card:{where:'I3格（凭据·变化×配对）——沉淀和溶解是同一对',func:'沉淀-溶解对=AgCl⇌Ag⁺+Cl⁻（Ksp双向）',plain:'沉淀不是死账，溶解不是坏账，是一对',pain:'只记沉淀不记溶解，Ksp失真',gate:'单向沉淀账拒记',sign:'对冲签（净变化为零）'},
+ code:'Ksp双向=配对账（I3↔D7平衡）',
+ ref:'Ksp✅教科书锚'}
+);
+</script>
+<script>
+/* 段4·第4幕·编制（9格）——本幕自带渲染器：ts（过渡态在途+Arrhenius） */
+RD.ts=function(box){
+ box.innerHTML='<div style="font-size:12px;color:#8b93a3;margin-bottom:6px">反应坐标上的在途腿：谷→垒顶（过渡态）→谷｜Ea可调，看翻越速度</div>';
+ const c=P.canvas(box),ctx=c.ctx,W=c.W,H=c.H;
+ const ctrl=document.createElement('div');ctrl.style.cssText='display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap';
+ ctrl.innerHTML='<label style="font-size:13px">Ea：<input type="range" min="20" max="120" value="60" style="vertical-align:middle"> <b class="ev">60</b> kJ/mol</label><span class="kv" style="font-size:13px"></span>';
+ box.appendChild(ctrl);
+ const rng=ctrl.querySelector('input'),ev=ctrl.querySelector('.ev'),kv=ctrl.querySelector('.kv');
+ function curveY(x){return H*(0.55-0.30*Math.pow(Math.sin(Math.PI*x),2));}
+ let p=0,run=null,dt0=null;
+ function frame(ts){
+  const dt=dt0===null?0:Math.min(0.05,ts-dt0);dt0=ts;
+  const Ea=+rng.value,ratio=Math.exp((60-Ea)/2.48);
+  p=(p+dt*(0.25+ratio*0.02))%1;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#d7dce4';ctx.beginPath();ctx.moveTo(W*0.04,H*0.75);ctx.lineTo(W*0.96,H*0.75);ctx.stroke();
+  ctx.strokeStyle='#3b4557';ctx.lineWidth=2.5;ctx.beginPath();
+  for(let i=0;i<=100;i++){const x=i/100,y=curveY(x);if(i===0)ctx.moveTo(W*0.06+x*W*0.88,y);else ctx.lineTo(W*0.06+x*W*0.88,y);}
+  ctx.stroke();ctx.lineWidth=1;
+  const px=W*0.06+0.5*W*0.88,py=curveY(0.5);
+  ctx.strokeStyle='#c0392b';ctx.beginPath();ctx.moveTo(px,H*0.55);ctx.lineTo(px,py+8);ctx.stroke();
+  ctx.fillStyle='#c0392b';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('Ea='+Ea,px,py-10);
+  ctx.fillStyle='#333c4b';ctx.font='12px sans-serif';
+  ctx.textAlign='left';ctx.fillText('反应物谷',W*0.06,H*0.62);
+  ctx.textAlign='center';ctx.fillText('过渡态（在途）',px,H*0.16);
+  ctx.textAlign='right';ctx.fillText('产物谷',W*0.94,H*0.62);
+  const bx=W*0.06+p*W*0.88,by=curveY(p)-8;
+  const g=ctx.createRadialGradient(bx,by,2,bx,by,9);g.addColorStop(0,'#ffe9b0');g.addColorStop(1,'#e6b34c');
+  ctx.beginPath();ctx.arc(bx,by,8,0,6.283);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#a5761a';ctx.stroke();
+  ctx.fillStyle='#1f8a4c';ctx.font='bold 12px sans-serif';ctx.textAlign='left';
+  ctx.fillText('k ∝ e^(−Ea/RT)：Ea降10 → 速率约×'+ratio.toFixed(0),10,H-10);
+ }
+ function upd(){ev.textContent=rng.value;const r=Math.exp((60-rng.value)/2.48);kv.textContent='相对速率 ×'+(r>=100?r.toExponential(1):r.toFixed(1))+'（对比Ea=60）';}
+ upd();rng.oninput=upd;
+ run=P.loop(frame);
+ return()=>{if(run)run();};
+};
+P.add(
+{id:'A4',title:'溶剂效应工序',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['溶剂','极性','SN1相对速率'],r:[['水','强极性','快（溶剂帮离解）'],['乙醇','极性','中'],['丙酮','极性','中'],['己烷','非极性','几乎不走']]},
+ card:{where:'A4格（观察·对象×编制）——溶剂如何“帮着看”',func:'溶剂效应工序=同一反应换溶剂换速率（SN1极性加速）',plain:'极性溶剂扶着离子走，SN1快得像有人推',pain:'溶剂不换，速率没法调',gate:'溶剂未登记的工序拒排',sign:'环境签署'},
+ code:'溶剂效应=编制工序（A4↔A1）',
+ ref:'SN1溶剂效应✅教科书锚'},
+{id:'B4',title:'位点工序',badge:['✅教科书锚'],clause:[],
+ d:{k:'steps',items:['①底物结合位点（B1工位）','②催化转化（过渡态D4）','③产物释放（腾工位）','ATP合酶：约100次/秒']},
+ card:{where:'B4格（观察·位置×编制）——酶的工位流水线',func:'位点工序=结合→催化→释放（ATP合酶约100次/秒）',plain:'酶不偷懒，一秒百转',pain:'工序不排，位点空转',gate:'工序未排的位点拒运行',sign:'破缺签'},
+ code:'位点工序=编制（B4↔C5循环）',
+ ref:'ATP合酶✅教科书锚'},
+{id:'C4',title:'表面催化工序',badge:['✅教科书锚'],clause:[],
+ d:{k:'steps',items:['①吸附：分子贴表面（C2）','②表面反应：贴着反应','③脱附：产物离开','④循环：表面复原（净变化为零）']},
+ card:{where:'C4格（观察·变化×编制）——表面催化三道工序',func:'表面催化工序=吸附→表面反应→脱附',plain:'先贴上，再反应，再放开',pain:'工序缺环，催化循环断',gate:'工序不全的表面拒循环',sign:'破缺签'},
+ code:'表面工序=编制（C4↔C2）',
+ ref:'表面催化✅教科书锚'},
+{id:'D4',title:'过渡态在途',badge:['✅教科书锚','【约束】'],clause:['过渡态不进产物账'],
+ d:{k:'ts'},fx:'fs',
+ card:{where:'D4格（发生·对象×编制）——主格第四站：在途腿',func:'过渡态=在途腿：已离开反应物仓、未到达产物仓',plain:'翻山顶那一下，两边仓都不收——它存在，但不留',pain:'把过渡态记进产物账=错账',gate:'过渡态禁入产物账（限时未用不退占）',sign:'在途签（τ）'},
+ code:'过渡态=τ在途腿（与物理版同构）',
+ ref:'过渡态理论✅教科书锚；飞秒化学(Zewail 1999)✅'},
+{id:'E4',title:'构象工序',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['构象','能量','读法'],r:[['椅式','0（基准）','最稳'],['船式','+29 kJ/mol','翻转能垒'],['翻环','≈20 kJ/mol可越','室温快'],['读法','构象=库位','E4↔E2']]},
+ card:{where:'E4格（发生·位置×编制）——构象就是库位切换',func:'构象工序=椅式/船式切换（能垒约20 kJ/mol）',plain:'分子也会“翻身”，翻一次要一点劲',pain:'构象不计，反应性算错',gate:'构象未标的底物拒入工序',sign:'破缺签'},
+ code:'构象=位置工序（E4↔E2）',
+ ref:'构象分析✅教科书锚'},
+{id:'F4',title:'基元步工序',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['机理','步骤','中间体','速率方程'],r:[['SN1','2步','碳正离子','v=k[底物]'],['SN2','1步','无','v=k[底物][亲核]'],['读法','工序表定形状','编制定统计','—']]},
+ card:{where:'F4格（发生·变化×编制）——机理不同，工序表不同',func:'SN1两步（中间体）/SN2一步（协同）',plain:'一个先散伙再结合，一个一步到位',pain:'机理不明，速率方程没法定',gate:'机理未定的反应拒排工序',sign:'工序签'},
+ code:'基元步=工序表（F4↔D5机理DAG）',
+ ref:'SN1/SN2✅教科书锚'},
+{id:'G4',title:'产率定额',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['目标产率','先定（如90%）'],['残差预算','10%去副产物科目'],['未达产','差额挂残差科目'],['门闸','无残差预算拒收']]},
+ card:{where:'G4格（凭据·对象×编制）——产率先定“定额”',func:'产率定额=目标产率+残差预算',plain:'账没记，先定能收几成',pain:'产率不预算，副产物科目没数',gate:'无残差预算的产率拒收',sign:'科目签'},
+ code:'产率定额=编制账（G4↔G7）',
+ ref:'产率分析✅教科书锚'},
+{id:'H4',title:'能级布居工序',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['量','公式','例子'],r:[['布居','pᵢ∝e^(−Eᵢ/kT)','能级占据'],['布居比','N₂/N₁=e^(−ΔE/kT)','ΔE=10 kJ/mol→约1.7%'],['室温','kT≈2.5 kJ/mol','300K'],['读法','温度=入住率表','H4↔E7']]},
+ card:{where:'H4格（凭据·位置×编制）——能级也有“入住率”',func:'能级布居工序=玻尔兹曼分配',plain:'温度就是能级的“入住率表”',pain:'布居不算，谱线强度没法读',gate:'未算布居的能级读数拒入',sign:'热力学签'},
+ code:'能级布居=位置工序（H4↔E7）',
+ ref:'玻尔兹曼分布✅教科书锚'},
+{id:'I4',title:'结晶工序',badge:['✅教科书锚'],clause:[],
+ d:{k:'steps',items:['①溶解（过饱和前）','②缓冷：晶格慢慢排→纯晶体','③速冷：来不及排→包藏杂质','④读法：工序决定纯度（点▶动效看对比）']},fx:'crystal',
+ card:{where:'I4格（凭据·变化×编制）——结晶是工序，不是运气',func:'结晶工序=缓冷得纯晶体（速冷包杂质）',plain:'慢慢降温，晶体排得整齐；急着冷，杂质被封进去',pain:'速冷结晶，纯度崩',gate:'工序未标的结晶拒收',sign:'固化签'},
+ code:'结晶工序=编制（I4↔I2/I7）',
+ ref:'结晶纯度✅教科书锚；缓冷vs速冷✅'}
+);
+</script>
+<script>
+/* 段5·第5幕·编排（9格）——本幕自带渲染器：dag＋公式：yprod */
+FF.yprod=function(v){return '总产率 '+(Math.pow(0.9,v)*100).toFixed(1)+'%（每步90% × '+v+'步连乘）';};
+RD.dag=function(box){
+ box.innerHTML='<div style="font-size:12px;color:#8b93a3;margin-bottom:6px">机理=基元步DAG：串并联+限速步标识（关键路径）｜点按钮切机理</div>';
+ const c=P.canvas(box),ctx=c.ctx,W=c.W,H=c.H;
+ const bar=document.createElement('div');bar.style.cssText='margin-top:6px';
+ bar.innerHTML='<button class="cbtn" data-m="sn1" style="margin-right:8px">SN1（2步·有中间体）</button><button class="cbtn" data-m="sn2">SN2（1步·协同）</button>';
+ box.appendChild(bar);
+ let kind='sn1';
+ function node(x,y,label,col){ctx.fillStyle=col||'#eef3ff';ctx.strokeStyle='#4f8ef7';ctx.lineWidth=1.5;
+  const w=86,h=30;ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x-w/2,y-h/2,w,h,8);else ctx.rect(x-w/2,y-h/2,w,h);
+  ctx.fill();ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle='#1c2330';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(label,x,y+4);}
+ function arrow(x1,y1,x2,y2,col,label,lx,ly){
+  ctx.strokeStyle=col||'#5a6474';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.fillStyle=col||'#5a6474';ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9,y2-5);ctx.lineTo(x2-9,y2+5);ctx.closePath();ctx.fill();ctx.lineWidth=1;
+  if(label){ctx.fillStyle=col||'#333c4b';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(label,lx,ly);}}
+ function draw(){
+  ctx.clearRect(0,0,W,H);
+  const y=H*0.38;
+  if(kind==='sn1'){
+   node(W*0.14,y,'R–X');
+   node(W*0.50,y,'R⁺ + X⁻','#fff2e0');
+   node(W*0.86,y,'R–Nu','#e8f8ee');
+   arrow(W*0.19,y,W*0.43,y,'#c0392b','①电离（限速步）',W*0.31,y-20);
+   arrow(W*0.57,y,W*0.80,y,'#4f8ef7','②结合Nu⁻',W*0.685,y-20);
+   ctx.fillStyle='#1f8a4c';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+   ctx.fillText('v = k[R–X]（只与底物浓度有关）',W*0.5,H*0.66);
+   ctx.fillStyle='#8b93a3';ctx.font='12px sans-serif';
+   ctx.fillText('中间体=碳正离子（可捕获→机理证据）',W*0.5,H*0.80);
+  }else{
+   node(W*0.14,y,'R–X');
+   node(W*0.86,y,'R–Nu','#e8f8ee');
+   arrow(W*0.20,y,W*0.78,y,'#4f8ef7','一步协同（无中间体）',W*0.49,y-20);
+   ctx.fillStyle='#1f8a4c';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+   ctx.fillText('v = k[R–X][Nu⁻]（两者都有关）',W*0.5,H*0.66);
+   ctx.fillStyle='#8b93a3';ctx.font='12px sans-serif';
+   ctx.fillText('SN2：工序表只有一行',W*0.5,H*0.80);
+  }
+  ctx.fillStyle='#a5761a';ctx.font='12px sans-serif';ctx.textAlign='left';
+  ctx.fillText('环检测：DAG禁环；催化循环=净变化为零的合法环（C5）',10,H-10);
+ }
+ draw();
+ bar.querySelector('[data-m=sn1]').onclick=()=>{kind='sn1';draw();};
+ bar.querySelector('[data-m=sn2]').onclick=()=>{kind='sn2';draw();};
+};
+P.add(
+{id:'A5',title:'溶剂编排',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['环境条款','无水无氧、洁净器具'],['反例','银镜试管不洁→黑色悬浊'],['读法','编排环境必显式登记'],['门闸','无环境条款拒排']]},
+ card:{where:'A5格（观察·对象×编排）——环境条款先登记',func:'溶剂编排=无水无氧、洁净器具显式登记',plain:'银镜反应试管不洁，只得黑色悬浊',pain:'环境不登记，重现性没保证',gate:'无环境条款的编排拒排',sign:'环境签署'},
+ code:'编排环境条款（A5↔A1）',
+ ref:'银镜反应✅教科书锚'},
+{id:'B5',title:'位点占用编排',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['交替占用','工位轮转'],['别构','效应物插队'],['读法','位点排班表'],['门闸','占用未排拒循环']]},
+ card:{where:'B5格（观察·位置×编排）——位点排班表',func:'位点占用编排=交替占用（别构排队）',plain:'一个工位轮着用，别构来插队',pain:'占用不排，位点打架',gate:'占用未排的位点拒入循环',sign:'破缺签'},
+ code:'位点编排=占用表（B5↔C5）',
+ ref:'别构调节✅教科书锚'},
+{id:'C5',title:'催化循环',badge:['✅教科书锚','【约束】'],clause:['催化循环合法环'],
+ d:{k:'steps',items:['①底物结合（B1工位）','②催化转化（降Ea，ΔG不变）','③产物释放','④催化剂复原：净变化=0','读法：DAG里唯一合法的环']},fx:'cycle',
+ card:{where:'C5格（观察·变化×编排）——环合法特例',func:'催化循环=唯一合法环（净变化为零判据）',plain:'催化剂转一圈回到原样——环上流的是底物',pain:'净变化非零的环=自催化失控',gate:'环闭合净变化非零→禁',sign:'制度签（环判据）'},
+ code:'催化循环=sew合法环（C5↔C1三元声明）',
+ ref:'催化循环✅教科书锚'},
+{id:'D5',title:'机理DAG',badge:['✅教科书锚'],clause:[],
+ d:{k:'dag'},
+ card:{where:'D5格（发生·对象×编排）——主格第五站：机理DAG',func:'机理=基元步串并联DAG；限速步=关键路径',plain:'一张工序表，谁最慢谁定节奏',pain:'无限速步标识的机理=非法账目',gate:'无瓶颈标识拒入',sign:'编排签（CPM）'},
+ code:'机理DAG↔sew禁环（与物理版D5同构）',
+ ref:'基元反应DAG✅教科书锚；CPM✅'},
+{id:'E5',title:'构象编排',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['切换','能垒','读法'],r:[['椅式→船式','≈29 kJ/mol','翻转'],['船式→椅式','自发回稳','快'],['构象库','室温共存','动态'],['读法','顺序=编排','E5↔E4']]},
+ card:{where:'E5格（发生·位置×编排）——构象切换的顺序',func:'构象编排=椅式↔船式切换序（室温快速）',plain:'分子翻来翻去也有顺序，不然卡住',pain:'构象序不排，对接读数乱',gate:'构象未编的底物拒排',sign:'破缺签'},
+ code:'构象编排=位置编排（E5↔E4）',
+ ref:'构象分析✅教科书锚'},
+{id:'F5',title:'链式反应',badge:['✅教科书锚'],clause:['连环红冲'],
+ d:{k:'steps',items:['①引发：光照，一个光子点着','②增长：链自我复制','③终止：两链相消或器壁','量子产率10⁴–10⁶（H₂+Cl₂）','点▶动效看链式风暴']},fx:'chain',
+ card:{where:'F5格（发生·变化×编排）——失控的循环排单',func:'链式反应=引发→增长→终止（量级失控案例）',plain:'一个光子点着，链自己复制，直到原料耗尽',pain:'增长失控=爆炸（H₂+Cl₂光照）',gate:'增长环净变化非零→禁（除非受控）',sign:'连环红冲签'},
+ code:'链式反应=连环事件（F5↔D5 DAG）',
+ ref:'H₂+Cl₂光化学链✅教科书锚'},
+{id:'G5',title:'副产物科目编排',badge:['✅教科书锚'],clause:[],
+ d:{k:'steps',items:['①气体→气体科目（体积读数）','②沉淀→固体科目（称量）','③母液→溶液科目（浓度）','④未明成分→残差科目兜底']},
+ card:{where:'G5格（凭据·对象×编排）——副产物分类入账',func:'副产物科目编排=气体/沉淀/母液分类接收',plain:'每种副产物有自己的去处，不混账',pain:'副产物混账，残差查不清',gate:'无科目编排的副产物拒散',sign:'科目签'},
+ code:'副产物科目编排（G5↔G3）',
+ ref:'产率残差✅教科书锚'},
+{id:'H5',title:'产率连乘',badge:['✅教科书锚','【约束】'],clause:['连乘产率'],
+ d:{k:'slider',label:'步数 n',min:1,max:14,step:1,val:10,bar:true,f:'yprod',note:'每步90%，n步连乘｜Willstätter约14步<1% vs Robinson仿生一步法~90%'},
+ card:{where:'H5格（凭据·位置×编排）——编排损失是乘法',func:'产率连乘=y₁×y₂×…×yₙ',plain:'每步90%，十步只剩35%',pain:'按加法估产率→虚高',gate:'总产率必按连乘登记',sign:'连乘签'},
+ code:'产率连乘律（H5↔Robinson vs Willstätter）',
+ ref:'托品酮合成✅教科书锚'},
+{id:'I5',title:'骤冷淬灭四步',badge:['✅教科书锚'],clause:[],
+ d:{k:'steps',items:['①停流：冰浴，k指数下降','②清残：中间体走完','③封账：分离称量产物','④散组织：副产物入对应科目','点▶动效看四步关停']},fx:'quench',
+ card:{where:'I5格（凭据·变化×编排）——四步关停的化学执行',func:'骤冷淬灭=停流→清残→封账→散组织',plain:'冰浴一泡，反应指数刹车；然后收尾四步走完',pain:'只停流不封账，中间体悬着',gate:'四步不全禁关停',sign:'CascadeGuard签'},
+ code:'骤冷淬灭=CascadeGuard四步（与物理版关停同构）',
+ ref:'骤冷淬灭✅教科书锚'}
+);
+</script>
+<script>
+/* 段6·第6幕·运行（9格）——本幕自带渲染器：collide（碰撞双签模拟） */
+RD.collide=function(box){
+ box.innerHTML='<div style="font-size:12px;color:#8b93a3;margin-bottom:6px">碰撞双签：能量签（E≥Ea）×方位签（几何正确）——缺一签，事件不成立</div>';
+ const c=P.canvas(box),ctx=c.ctx,W=c.W,H=c.H;
+ const bar=document.createElement('div');bar.style.cssText='margin-top:6px';
+ bar.innerHTML='<button class="cbtn" data-m="mc">真实概率投10⁶次（快速MC）</button>';
+ box.appendChild(bar);
+ const stat=document.createElement('div');stat.style.cssText='font-size:13px;margin-top:8px';box.appendChild(stat);
+ const note=document.createElement('div');note.style.cssText='font-size:12px;color:#8b93a3;margin-top:4px';note.textContent='真实成功率~10⁻⁶（每秒十亿次碰撞、百万分之一成功）——演示放大，便于看见';box.appendChild(note);
+ const ps=[];for(let i=0;i<10;i++)ps.push({x:20+Math.random()*(W-40),y:20+Math.random()*(H-40),vx:(Math.random()-0.5)*90,vy:(Math.random()-0.5)*90,r:8+Math.random()*4,cd:0});
+ let col=0,suc=0,last=null,run=null;const flashes=[];
+ function frame(t){
+  const dt=last===null?0:Math.min(0.05,t-last);last=t;
+  ps.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.cd>0)p.cd-=dt;
+   if(p.x<p.r){p.x=p.r;p.vx=Math.abs(p.vx);}if(p.x>W-p.r){p.x=W-p.r;p.vx=-Math.abs(p.vx);}
+   if(p.y<p.r){p.y=p.r;p.vy=Math.abs(p.vy);}if(p.y>H-p.r){p.y=H-p.r;p.vy=-Math.abs(p.vy);}});
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+   const a=ps[i],b=ps[j];if(a.cd>0||b.cd>0)continue;
+   const d=Math.hypot(b.x-a.x,b.y-a.y);
+   if(d<a.r+b.r){a.cd=b.cd=0.4;col++;
+    const rel=Math.hypot(a.vx-b.vx,a.vy-b.vy);
+    const eOk=rel>90,oOk=Math.random()<0.15;
+    if(eOk&&oOk){suc++;flashes.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0});}
+    const tx=a.vx,ty=a.vy;a.vx=b.vx;a.vy=b.vy;b.vx=tx;b.vy=ty;
+   }}
+  ctx.clearRect(0,0,W,H);
+  ps.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fillStyle='#eef3ff';ctx.fill();ctx.strokeStyle='#4f8ef7';ctx.stroke();});
+  for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];f.t+=dt;
+   if(f.t>0.5){flashes.splice(i,1);continue;}
+   ctx.beginPath();ctx.arc(f.x,f.y,8+f.t*80,0,6.283);ctx.strokeStyle='rgba(31,138,76,'+(1-f.t*2)+')';ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=1;}
+  ctx.fillStyle='#8b93a3';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('碰上算一次事件；能量签+方位签都过才算反应',10,H-10);
+  stat.textContent='碰撞 '+col+' 次｜双签成功 '+suc+' 次｜成功率 '+(col?(suc/col*100).toFixed(1):0)+'%（演示放大）';
+ }
+ run=P.loop(frame);
+ bar.querySelector('[data-m=mc]').onclick=()=>{
+  let n=0;for(let i=0;i<1000000;i++)if(Math.random()<1e-6)n++;
+  stat.textContent='真实概率投10⁶次：成功约 '+n+' 次（期望1）｜室温每分子每秒~10⁹次碰撞';
+ };
+ return()=>{if(run)run();};
+};
+P.add(
+{id:'A6',title:'溶剂笼',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['溶剂笼','分子被围在笼内'],['碰撞','笼内反复碰（几次）'],['逃逸','偶尔挤出笼换邻居'],['读法','笼效应修正速率']]},
+ card:{where:'A6格（观察·对象×运行）——溶剂笼里碰',func:'溶剂笼效应=碰撞先在笼内反复',plain:'两个分子被关在溶剂笼里，碰好几回才算数',pain:'笼效应不计，速率常数失真',gate:'未计笼效应的速率拒入',sign:'环境签署'},
+ code:'溶剂笼=观察核运行（A6↔A2）',
+ ref:'笼效应✅教科书锚'},
+{id:'B6',title:'位点运行',badge:['✅教科书锚'],clause:[],
+ d:{k:'counter',t:'让酶转1秒',per:1,calc:function(n){return 'ATP合酶运行 '+n+' 秒 ≈ 合成ATP '+(n*100)+' 个（约100次/秒）';},note:'工位运行读数：结合→转化→释放循环'},
+ card:{where:'B6格（观察·位置×运行）——工位开工',func:'位点运行=结合→转化→释放循环（约100次/秒）',plain:'酶的工位一秒开工一百次',pain:'位点不开工，催化读数为零',gate:'未运行的位点读数拒入',sign:'破缺签'},
+ code:'位点运行=counter（B6↔B4）',
+ ref:'ATP合酶✅教科书锚'},
+{id:'C6',title:'吸附运行',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['吸附速率','∝浓度×空位'],['脱附速率','∝占位'],['平衡','两率相等（占位恒定）'],['读法','表面读数=动态账']]},
+ card:{where:'C6格（观察·变化×运行）——表面吸附动态平衡',func:'吸附运行=吸附速率=脱附速率（占位平衡）',plain:'表面贴满一层，贴上的和掉下的相等',pain:'吸附动态不读，表面读数失真',gate:'未读吸附率的表面拒入',sign:'环境签署'},
+ code:'吸附运行=观察变化（C6↔C2/C4）',
+ ref:'Langmuir吸附✅教科书锚'},
+{id:'D6',title:'碰撞双签',badge:['✅教科书锚'],clause:[],
+ d:{k:'collide'},fx:'collide',
+ card:{where:'D6格（发生·对象×运行）——主格第六站：碰撞双签',func:'碰撞双签=能量签（E≥Ea）×方位签（几何正确）',plain:'撞得够狠、角度也对，反应才成立——缺一签白撞',pain:'只看能量不看方位→速率算高',gate:'无双签的碰撞事件拒记',sign:'双签（乘法结构）'},
+ code:'碰撞=双签事件（D6↔物理版双签）',
+ ref:'碰撞理论✅教科书锚；k=P·Z·e^(−Ea/RT)'},
+{id:'E6',title:'构象翻转',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['翻转','椅式↔船式'],['频率','室温~10⁸次/秒'],['读法','构象=动态库位'],['门闸','静态假设标“未校准”']]},
+ card:{where:'E6格（发生·位置×运行）——构象在跑',func:'构象运行=椅式↔船式高速翻转（室温~10⁸次/秒）',plain:'分子不是摆好姿势不动，它一直在翻',pain:'构象当静态，对接读数失真',gate:'静态构象假设的读数标“未校准”',sign:'破缺签'},
+ code:'构象运行（E6↔E4/E5）',
+ ref:'构象动力学✅教科书锚'},
+{id:'F6',title:'键断裂',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['断裂','产物','例子'],r:[['均裂','自由基各带一电子','Cl₂+hν→2Cl·'],['异裂','离子各归一边','NaCl→Na⁺+Cl⁻'],['读法','断裂方式定机理','F6↔F4']]},
+ card:{where:'F6格（发生·变化×运行）——键怎么断，账怎么记',func:'均裂（自由基）/异裂（离子）=两种断键记账法',plain:'一人一半叫均裂，全给一边叫异裂',pain:'断裂方式不记，机理没法推',gate:'断裂方式未标拒记',sign:'破缺签'},
+ code:'键断裂=运行事件（F6↔F4）',
+ ref:'均裂/异裂✅教科书锚'},
+{id:'G6',title:'同位素示踪',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['标记','¹⁸O标记水（H₂¹⁸O）'],['追踪','酯水解：¹⁸O进羧酸'],['结论','断的是酰氧键'],['读法','给原子挂标签=审计']]},
+ card:{where:'G6格（凭据·对象×运行）——给原子贴条码',func:'同位素示踪=¹⁸O标记，追踪原子流向',plain:'给氧原子挂个标签，看它最后进了哪瓶',pain:'无示踪，机理靠猜',gate:'未示踪的机理标“未验证”',sign:'审计签'},
+ code:'同位素示踪=审计技术（G6↔I1标签格式）',
+ ref:'¹⁸O酯水解✅教科书锚'},
+{id:'H6',title:'两相运行',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['步骤','操作','读数'],r:[['①','振荡混匀','两相接触'],['②','静置分层','界面出现'],['③','分液','各相分别放出'],['门闸','未静置拒分液','—']]},
+ card:{where:'H6格（凭据·位置×运行）——两相在跑',func:'两相运行=振荡→静置→分液',plain:'摇一摇、放一放、分一分，各回各家',pain:'分液不彻底，交叉污染',gate:'未静置分液拒记',sign:'破缺签'},
+ code:'两相运行（H6↔H2/H3）',
+ ref:'萃取操作✅教科书锚'},
+{id:'I6',title:'沉淀生成',badge:['✅教科书锚'],clause:[],
+ d:{k:'counter',t:'滴一滴AgNO₃',per:1,calc:function(n){return '第'+n+'滴：Ag⁺+Cl⁻→AgCl↓ 沉淀 '+(n*0.1).toFixed(1)+' mmol（已过Ksp）';},note:'Ksp越过→沉淀出生即固化'},
+ card:{where:'I6格（凭据·变化×运行）——沉淀出生即固化',func:'沉淀运行=越过Ksp→结晶格生长',plain:'浓度一过线，沉淀自己长出来',pain:'不看Ksp，沉淀时点算错',gate:'未过Ksp标“未饱和”',sign:'固化签'},
+ code:'沉淀运行=固化事件（I6↔I3）',
+ ref:'Ksp✅教科书锚'}
+);
+</script>
+<script>
+/* 段7·第7幕·统计（9格）——本幕自带渲染器：eq（平衡双账） */
+RD.eq=function(box){
+ box.innerHTML='<div style="font-size:12px;color:#8b93a3;margin-bottom:6px">A ⇌ B：正逆流水同时记——平衡=两流相等，不是流动为零</div>';
+ const c=P.canvas(box),ctx=c.ctx,W=c.W,H=c.H;
+ const bar=document.createElement('div');bar.style.cssText='margin-top:6px';
+ bar.innerHTML='<button class="cbtn" data-a="A" style="margin-right:8px">+10 A（勒夏特列）</button><button class="cbtn" data-a="B">+10 B</button>';
+ box.appendChild(bar);
+ const stat=document.createElement('div');stat.style.cssText='font-size:13px;margin-top:8px';box.appendChild(stat);
+ const kf=1.2,kr=0.3;
+ let parts=[];for(let i=0;i<20;i++)parts.push('A');for(let i=0;i<20;i++)parts.push('B');
+ let f=0,r=0,last=null,run=null;
+ function arrowR(x1,y,x2,y,col,v){ctx.strokeStyle=col;ctx.lineWidth=1+Math.min(6,v*0.5);ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2-8,y-5);ctx.lineTo(x2-8,y+5);ctx.closePath();ctx.fill();ctx.lineWidth=1;}
+ function arrowL(x1,y,x2,y,col,v){ctx.strokeStyle=col;ctx.lineWidth=1+Math.min(6,v*0.5);ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2+8,y-5);ctx.lineTo(x2+8,y+5);ctx.closePath();ctx.fill();ctx.lineWidth=1;}
+ function drawParts(arr,side,x,y,w,h,fill,stroke){
+  const list=arr.map((s,i)=>s===side?i:-1).filter(i=>i>=0);
+  list.forEach((idx,k)=>{
+   const row=Math.floor(k/10),colm=k%10;
+   const px=x+8+colm*((w-16)/10),py=y+10+row*((h-20)/6);
+   ctx.beginPath();ctx.arc(px,py,4,0,6.283);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.stroke();
+  });
+ }
+ function frame(t){
+  const dt=last===null?0:Math.min(0.05,t-last);last=t;
+  for(let i=0;i<parts.length;i++){
+   if(parts[i]==='A'&&Math.random()<kf*dt){parts[i]='B';f++;}
+   else if(parts[i]==='B'&&Math.random()<kr*dt){parts[i]='A';r++;}
+  }
+  const A=parts.filter(x=>x==='A').length,B=parts.length-A;
+  const vf=kf*A,vr=kr*B;
+  ctx.clearRect(0,0,W,H);
+  const top=H*0.14,bh=H*0.50;
+  ctx.strokeStyle='#8b93a3';ctx.strokeRect(W*0.05,top,W*0.36,bh);
+  ctx.strokeRect(W*0.59,top,W*0.36,bh);
+  ctx.fillStyle='#333c4b';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('A仓（反应物）',W*0.23,top-6);
+  ctx.fillText('B仓（产物）',W*0.77,top-6);
+  const y1=top+bh*0.30,y2=top+bh*0.70;
+  arrowR(W*0.44,y1,W*0.56,y1,'#4f8ef7',vf);
+  arrowL(W*0.56,y2,W*0.44,y2,'#c0392b',vr);
+  ctx.fillStyle='#2851b8';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('正 v='+vf.toFixed(1),W*0.5,y1-8);
+  ctx.fillStyle='#c0392b';ctx.fillText('逆 v='+vr.toFixed(1),W*0.5,y2+16);
+  drawParts(parts,'A',W*0.05,top,W*0.36,bh,'#eef3ff','#4f8ef7');
+  drawParts(parts,'B',W*0.59,top,W*0.36,bh,'#e8f8ee','#1f8a4c');
+  stat.innerHTML='[A]='+A+' ｜ [B]='+B+' ｜ K=k正/k逆='+(kf/kr).toFixed(1)+' ｜ 已记流水：正 '+f+' 笔 / 逆 '+r+' 笔（账平流不止）';
+ }
+ run=P.loop(frame);
+ bar.querySelector('[data-a=A]').onclick=()=>{for(let i=0;i<10;i++)parts.push('A');};
+ bar.querySelector('[data-a=B]').onclick=()=>{for(let i=0;i<10;i++)parts.push('B');};
+ return()=>{if(run)run();};
+};
+P.add(
+{id:'A7',title:'溶剂统计',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['溶剂','速率常数比','统计读数'],r:[['水','1（基准）','SN1最快'],['乙醇','0.3','中'],['丙酮','0.2','中'],['己烷','≈0','不反应']]},
+ card:{where:'A7格（观察·对象×统计）——溶剂的统计读数',func:'溶剂统计=同一反应换溶剂的速率常数分布',plain:'换一种溶剂，速率常数换一个读数',pain:'溶剂不统计，速率读数没基准',gate:'未标溶剂的速率常数拒收',sign:'环境签署'},
+ code:'溶剂统计=环境谱（A7↔A1/A4）',
+ ref:'溶剂效应定量✅教科书锚'},
+{id:'B7',title:'占用率统计',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['占用率θ','结合/(结合+解离)'],['读法','θ→1饱和；θ=0空闲'],['例子','酶饱和后速率封顶'],['门闸','未读θ拒收']]},
+ card:{where:'B7格（观察·位置×统计）——占用率报表',func:'占用率θ=结合/(结合+解离)',plain:'酶的工位，平均多少被占着',pain:'占用率不读，酶效率算不出',gate:'未读占用率的位点读数拒收',sign:'统计签'},
+ code:'占用率=位置统计（B7↔B1/B6）',
+ ref:'酶动力学✅教科书锚'},
+{id:'C7',title:'转换数TON',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['TON','转化数/催化剂'],['酶','~10⁶（超高）'],['读法','催化剂的成绩单'],['门闸','无TON标“未验证”']]},
+ card:{where:'C7格（观察·变化×统计）——催化剂的成绩单',func:'TON=转化数/催化剂（酶~10⁶）',plain:'一个催化剂分子能干多少次活',pain:'不统计TON，催化剂好坏没数',gate:'无TON的催化剂标“未验证”',sign:'统计签'},
+ code:'TON=催化统计（C7↔C5）',
+ ref:'转换数TON✅教科书锚'},
+{id:'D7',title:'平衡双账',badge:['✅教科书锚','【约束】'],clause:['平衡双账'],
+ d:{k:'eq'},fx:'eq',
+ card:{where:'D7格（发生·对象×统计）——主格第七站：平衡双账',func:'平衡=正逆速率相等（K=k正/k逆），微观笔笔仍在记',plain:'平衡不是反应停了，是正逆流水相等',pain:'把平衡当静止→统计读数错',gate:'只报正向流量的平衡读数=非法账目',sign:'双账并报'},
+ code:'平衡双账=统计引擎（D7↔I3对冲）',
+ ref:'质量作用定律✅教科书锚；K=k正/k逆✅'},
+{id:'E7',title:'布居统计',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['量','公式','例子'],r:[['布居比','e^(−ΔE/kT)','ΔE=5→约0.14'],['振动','配分函数求和','室温多在基态'],['读法','温度=入住率表','E7↔H4'],['门闸','未算布居拒读','—']]},
+ card:{where:'E7格（发生·位置×统计）——能级入住率报表',func:'布居统计=玻尔兹曼分配读数',plain:'温度一变，各层人数跟着变',pain:'布居不统计，谱线强度读不出',gate:'未统计布居的能级读数拒入',sign:'统计签'},
+ code:'布居统计=位置统计（E7↔H4）',
+ ref:'玻尔兹曼分布✅教科书锚'},
+{id:'F7',title:'速率方程',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['机理','速率方程','级数'],r:[['SN1','v=k[R–X]','一级'],['SN2','v=k[R–X][Nu⁻]','二级'],['读法','形状=机理投影','F7↔F4'],['门闸','无机理依据拒收','—']]},
+ card:{where:'F7格（发生·变化×统计）——速率方程是统计投影',func:'速率方程v=k[A]^a[B]^b——形状由机理决定',plain:'速率方程不是猜的，是工序表推导出来的',pain:'统计不读机理，速率方程写错',gate:'无机理依据的速率方程拒收',sign:'统计签'},
+ code:'速率方程=机理投影（F7↔F4/D5）',
+ ref:'质量作用定律✅教科书锚'},
+{id:'G7',title:'产率残差',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['产率','实测/理论×100%'],['残差','100%−产率'],['去向','副产物科目接收'],['门闸','无残差去向拒收']]},
+ card:{where:'G7格（凭据·对象×统计）——产率报表必有差额去向',func:'产率残差=100%−产率，差额必有副产物科目接收',plain:'账收不满，差额要有去处',pain:'产率不标残差，对不上账',gate:'无残差去向的产率拒收',sign:'科目签'},
+ code:'产率残差=凭据统计（G7↔G1/G5）',
+ ref:'产率分析✅教科书锚'},
+{id:'H7',title:'分布统计',badge:['✅教科书锚'],clause:[],
+ d:{k:'table',h:['分布','读数','例子'],r:[['颗粒度','粒径分布','结晶产品'],['同位素','丰度分布','¹⁸O标记'],['彩蛋','耗散结构斑图','BZ/贝纳尔'],['读法','分布=位置统计','点▶看彩蛋']]},fx:'bz',
+ card:{where:'H7格（凭据·位置×统计）——分布是位置的统计',func:'分布统计=颗粒/同位素分布读数',plain:'东西散在哪些“库位”上，也是一笔统计账',pain:'分布不读，纯度/丰度读数失真',gate:'未读分布的样品标“未表征”',sign:'统计签'},
+ code:'分布统计=位置统计（H7↔H2/H6）｜彩蛋：耗散结构斑图',
+ ref:'分布分析✅教科书锚；BZ反应/贝纳尔对流✅'},
+{id:'I7',title:'结晶产率',badge:['✅教科书锚'],clause:[],
+ d:{k:'kv',items:[['结晶产率','≤100%'],['差额','母液（未析出）'],['门闸','超100%拒收'],['读法','物料必守恒']]},
+ card:{where:'I7格（凭据·变化×统计）——结晶产率报表',func:'结晶产率≤100%，差额挂母液',plain:'晶体收了多少，剩下在母液里',pain:'结晶产率不标残差，物料不守恒',gate:'超100%的结晶产率拒收',sign:'固化签'},
+ code:'结晶产率=固化统计（I7↔I4/I6）',
+ ref:'结晶产率✅教科书锚'}
+);
+</script>
+                                                                                                                                                              
+<!-- ========== 数据段粘贴区结束 ========== -->
+
+<!-- ========== 弹窗动效粘贴区开始（段8a/8b/8c粘这里） ========== -->
+<script>
+/* 段8a·弹窗动效：collide（碰撞实验室）/ fs（飞秒拍照）/ orbit（轨道合成） */
+FX.collide=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ const ps=[];for(let i=0;i<60;i++)ps.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*140,vy:(Math.random()-0.5)*140,r:3+Math.random()*3,cd:0});
+ let col=0,suc=0,last=0;const flashes=[],dimers=[];
+ api.on('pointerdown',e=>{const rect=api.canvas.getBoundingClientRect();
+  flashes.push({x:e.clientX-rect.left,y:e.clientY-rect.top,t:0,c:'255,90,90'});
+  ps.forEach(p=>{p.vx*=1.12;p.vy*=1.12;});});
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.08)';
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ps.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.cd>0)p.cd-=dt;
+   if(p.x<p.r){p.x=p.r;p.vx=Math.abs(p.vx);}if(p.x>W-p.r){p.x=W-p.r;p.vx=-Math.abs(p.vx);}
+   if(p.y<p.r){p.y=p.r;p.vy=Math.abs(p.vy);}if(p.y>H-p.r){p.y=H-p.r;p.vy=-Math.abs(p.vy);}});
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+   const a=ps[i],b=ps[j];if(a.cd>0||b.cd>0)continue;
+   if(Math.hypot(b.x-a.x,b.y-a.y)<a.r+b.r){a.cd=b.cd=0.25;col++;
+    const rel=Math.hypot(a.vx-b.vx,a.vy-b.vy);
+    if(rel>130&&Math.random()<0.14){suc++;flashes.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0,c:'80,255,140'});dimers.push({a:a,b:b,t:0});}
+    const tx=a.vx,ty=a.vy;a.vx=b.vx;a.vy=b.vy;b.vx=tx;b.vy=ty;}}
+  for(let i=dimers.length-1;i>=0;i--){const dm=dimers[i];dm.t+=dt;if(dm.t>0.5){dimers.splice(i,1);continue;}
+   ctx.strokeStyle='rgba(80,255,140,'+(1-dm.t*2)+')';ctx.lineWidth=2;ctx.shadowColor='rgba(80,255,140,.8)';ctx.shadowBlur=10;
+   ctx.beginPath();ctx.moveTo(dm.a.x,dm.a.y);ctx.lineTo(dm.b.x,dm.b.y);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;}
+  ps.forEach(p=>{const sp=Math.hypot(p.vx,p.vy);const hue=200-Math.min(160,sp*0.35);
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);
+   ctx.fillStyle='hsla('+hue+',85%,65%,.9)';ctx.shadowColor='hsla('+hue+',85%,65%,.9)';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;});
+  for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];f.t+=dt;if(f.t>0.6){flashes.splice(i,1);continue;}
+   ctx.beginPath();ctx.arc(f.x,f.y,10+f.t*140,0,6.283);ctx.strokeStyle='rgba('+f.c+','+(1-f.t/0.6)+')';ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=1;}
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('碰撞实验室 · 双签=能量签×方位签',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('碰撞 '+col+' 次｜成功 '+suc+' 次｜成功率 '+(col?(suc/col*100).toFixed(1):'0')+'%（演示放大，真实~10⁻⁶）',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('点击画面注入能量（加热→碰撞更猛）',20,80);
+ });
+};
+FX.fs=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ let last=0;const trail=[];
+ api.raf(t=>{
+  const cyc=(t%2.6)/2.6;
+  const cx=0.06+cyc*0.88;
+  const cy=H*(0.62-0.24*Math.pow(Math.sin(Math.PI*cyc),2))-14;
+  const px=W*cx,py=cy;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.08)';
+  for(let gx=0;gx<W;gx+=50){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+  for(let gy=0;gy<H;gy+=50){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  ctx.strokeStyle='rgba(79,142,247,.9)';ctx.lineWidth=3;ctx.shadowColor='rgba(79,142,247,.8)';ctx.shadowBlur=18;
+  ctx.beginPath();
+  for(let i=0;i<=120;i++){const xx=i/120;const yy=H*(0.62-0.24*Math.pow(Math.sin(Math.PI*xx),2))-14;const X=W*(0.06+xx*0.88);if(i===0)ctx.moveTo(X,yy);else ctx.lineTo(X,yy);}
+  ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+  const peakX=W*0.5,peakY=H*(0.62-0.24)-14;
+  ctx.strokeStyle='rgba(255,120,120,.7)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(peakX,H*0.62);ctx.lineTo(peakX,peakY);ctx.stroke();ctx.setLineDash([]);
+  trail.push({x:px,y:py});if(trail.length>40)trail.shift();
+  trail.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,4,0,6.283);ctx.fillStyle='rgba(230,179,76,'+(i/trail.length*0.5)+')';ctx.fill();});
+  const g=ctx.createRadialGradient(px,py,2,px,py,14);g.addColorStop(0,'#fff3d0');g.addColorStop(1,'#e6b34c');
+  ctx.beginPath();ctx.arc(px,py,12,0,6.283);ctx.fillStyle=g;ctx.shadowColor='rgba(230,179,76,.9)';ctx.shadowBlur=25;ctx.fill();ctx.shadowBlur=0;
+  if(Math.abs(cyc-0.5)<0.04){
+   ctx.fillStyle='rgba(255,255,255,'+(0.22+0.1*Math.random())+')';ctx.fillRect(0,0,W,H);
+   ctx.fillStyle='#fff';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+   ctx.fillText('⚡ 飞秒探针闪光：t='+(t*1000%500).toFixed(0)+' fs',peakX,peakY-40);
+  }
+  ctx.fillStyle='#a9b2c4';ctx.font='13px sans-serif';
+  ctx.textAlign='left';ctx.fillText('反应物谷',W*0.06,H*0.70);
+  ctx.textAlign='center';ctx.fillText('过渡态（在途腿·两边仓都不收）',peakX,H*0.62+30);
+  ctx.textAlign='right';ctx.fillText('产物谷',W*0.94,H*0.70);
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;const m=20,L=36;
+  [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(c=>{ctx.beginPath();ctx.moveTo(c[0],c[1]+c[3]*L);ctx.lineTo(c[0],c[1]);ctx.lineTo(c[0]+c[2]*L,c[1]);ctx.stroke();});
+  ctx.lineWidth=1;ctx.fillStyle='rgba(255,80,80,.85)';ctx.font='bold 12px sans-serif';ctx.textAlign='right';
+  ctx.fillText('● REC  FEMTOSECOND PROBE',W-26,34);
+ });
+};
+FX.orbit=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ let last=0,burst=false;const sparks=[];
+ function lobe(x,y,rx,ry,rot,col,alpha,glow){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(1,ry/rx);
+  ctx.beginPath();ctx.arc(0,0,rx,0,6.283);ctx.fillStyle=col;ctx.globalAlpha=alpha;
+  ctx.shadowColor=col;ctx.shadowBlur=glow;ctx.fill();ctx.shadowBlur=0;ctx.restore();ctx.globalAlpha=1;}
+ function lineGlow(x1,x2,y,col){ctx.strokeStyle=col;ctx.lineWidth=3;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;}
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  const cyc=(t%7)/7;
+  const fade=Math.min(1,cyc/0.05,(1-cyc)/0.05);
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.07)';
+  for(let gx=0;gx<W;gx+=60){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+  const cy=H*0.40;
+  if(cyc<0.33)burst=false;
+  if(cyc<0.36){
+   const aoA=fade*Math.min(1,(0.36-cyc)/0.04);
+   const wob=Math.sin(t*2)*0.15;
+   [[W*0.20,wob],[W*0.30,-wob]].forEach(o=>{
+    lobe(o[0],cy-14,20,26,o[1],'rgba(224,90,90,.75)',aoA,18);
+    lobe(o[0],cy+14,20,26,o[1],'rgba(79,142,247,.75)',aoA,18);});
+   ctx.globalAlpha=aoA;ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';ctx.textAlign='center';
+   ctx.fillText('2 AO（靠近中）',W*0.25,cy+70);ctx.globalAlpha=1;
+  }
+  if(cyc>0.33&&!burst){burst=true;
+   for(let i=0;i<28;i++){const a=Math.random()*6.283,s=60+Math.random()*160;
+    sparks.push({x:W*0.40,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0});}}
+  if(cyc>=0.36){
+   const moA=fade*Math.max(0,Math.min(1,(cyc-0.36)/0.05,(0.94-cyc)/0.06));
+   if(moA>0){
+    lobe(W*0.40-16,cy,34,24,-0.25,'rgba(224,90,90,.8)',moA,22);
+    lobe(W*0.40+16,cy,34,24,0.25,'rgba(224,90,90,.8)',moA,22);
+    for(let k=0;k<8;k++){const ph=(t*1.2+k/8*6.283)%6.283;
+     const ex=W*0.40+Math.cos(ph)*30,ey=cy+Math.sin(ph)*16;
+     ctx.globalAlpha=moA;ctx.beginPath();ctx.arc(ex,ey,3,0,6.283);ctx.fillStyle='rgba(255,243,208,.95)';ctx.shadowColor='#e6b34c';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+    lobe(W*0.72-16,cy,28,20,-0.15,'rgba(224,90,90,.8)',moA,18);
+    lobe(W*0.72+16,cy,28,20,0.15,'rgba(79,142,247,.8)',moA,18);
+    ctx.globalAlpha=moA;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(W*0.72,cy-32);ctx.lineTo(W*0.72,cy+32);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.globalAlpha=moA;ctx.fillStyle='#eef1f6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText('成键MO（低）',W*0.40,cy+62);ctx.fillText('反键MO（高·节面）',W*0.72,cy+62);ctx.globalAlpha=1;
+    ctx.globalAlpha=moA;
+    lineGlow(W*0.30,W*0.50,H*0.72,'rgba(139,147,163,.8)');
+    lineGlow(W*0.28,W*0.52,H*0.86,'rgba(224,90,90,.9)');
+    lineGlow(W*0.62,W*0.84,H*0.60,'rgba(79,142,247,.9)');
+    ctx.fillStyle='#a9b2c4';ctx.font='11px sans-serif';
+    ctx.fillText('AO',W*0.24,H*0.72+4);ctx.fillText('成键',W*0.24,H*0.86+4);ctx.fillText('反键',W*0.88,H*0.60+4);
+    ctx.fillStyle='#7ee2a0';ctx.font='bold 16px sans-serif';ctx.fillText('↑↓',W*0.40,H*0.86+5);
+    ctx.globalAlpha=1;
+   }
+  }
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t+=dt;if(s.t>0.8){sparks.splice(i,1);continue;}
+   s.x+=s.vx*dt;s.y+=s.vy*dt;
+   ctx.globalAlpha=1-s.t/0.8;ctx.beginPath();ctx.arc(s.x,s.y,2.5,0,6.283);ctx.fillStyle='rgba(230,179,76,.9)';ctx.fill();ctx.globalAlpha=1;}
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('轨道合成 · LCAO-MO',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('2 AO → 1成键 + 1反键：轨道数守恒 2 → 2 ✓（能量重新分配）',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('循环：靠近→合并闪光→成键/反键展示→复位',20,80);
+ });
+};
+</script>
+<script>
+/* 段8b·弹窗动效：chain（链式风暴）/ cycle（催化循环引擎）/ chiral（手性偏振） */
+FX.chain=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ let rads=[],produced=0,prev=0,sparks=[];
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-prev);prev=t;
+  const cyc=t%6.4;
+  const phase=cyc<1?0:(cyc<4.2?1:2);
+  if(cyc<0.05&&t>1){rads=[];}
+  if(phase===0&&rads.length===0&&cyc>0.9){
+   rads.push({x:W/2,y:H/2,vx:(Math.random()-0.5)*60,vy:(Math.random()-0.5)*60});
+   rads.push({x:W/2+2,y:H/2,vx:(Math.random()-0.5)*60,vy:(Math.random()-0.5)*60});
+   sparks.push({x:W/2,y:H/2,t:0,c:'255,255,255',r:60});
+  }
+  if(phase===1&&rads.length>0&&rads.length<180){
+   const adds=[];
+   rads.forEach(r=>{if(Math.random()<dt*1.8&&rads.length+adds.length<180){
+    adds.push({x:r.x+(Math.random()-0.5)*24,y:r.y+(Math.random()-0.5)*24,vx:r.vx+(Math.random()-0.5)*90,vy:r.vy+(Math.random()-0.5)*90});produced++;}});
+   rads=rads.concat(adds);
+  }
+  rads.forEach(r=>{r.x+=r.vx*dt;r.y+=r.vy*dt;
+   if(phase===2){r.vx+=(W/2-r.x)*dt*2;r.vy+=(H/2-r.y)*dt*2;}
+   if(r.x<8){r.x=8;r.vx=Math.abs(r.vx);}if(r.x>W-8){r.x=W-8;r.vx=-Math.abs(r.vx);}
+   if(r.y<8){r.y=8;r.vy=Math.abs(r.vy);}if(r.y>H-8){r.y=H-8;r.vy=-Math.abs(r.vy);}});
+  if(phase===2&&rads.length>1){
+   for(let k=0;k<6&&rads.length>1;k++){
+    const i=Math.floor(Math.random()*rads.length);let j=-1,best=1e9;
+    for(let m=0;m<rads.length;m++){if(m===i)continue;
+     const d=Math.pow(rads[m].x-rads[i].x,2)+Math.pow(rads[m].y-rads[i].y,2);
+     if(d<best){best=d;j=m;}}
+    if(j>=0&&best<3600){
+     sparks.push({x:(rads[i].x+rads[j].x)/2,y:(rads[i].y+rads[j].y)/2,t:0,c:'80,255,140',r:36});
+     if(i>j){rads.splice(i,1);rads.splice(j,1);}else{rads.splice(j,1);rads.splice(i,1);}
+    }}
+  }
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.07)';
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  if(phase===0){
+   const pw=6+4*Math.sin(t*20);
+   const g=ctx.createLinearGradient(W/2,0,W/2,H/2);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');
+   ctx.fillStyle=g;ctx.fillRect(W/2-pw,0,pw*2,H/2);
+   ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+   ctx.fillText('hν 光照引发',W/2,H*0.12);
+  }
+  rads.forEach(r=>{
+   ctx.beginPath();ctx.arc(r.x,r.y,3.5,0,6.283);
+   ctx.fillStyle='hsla(20,95%,62%,.95)';ctx.shadowColor='rgba(255,140,60,.9)';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;});
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t+=dt;if(s.t>0.5){sparks.splice(i,1);continue;}
+   ctx.beginPath();ctx.arc(s.x,s.y,s.r*s.t*3,0,6.283);
+   ctx.strokeStyle='rgba('+s.c+','+(1-s.t*2)+')';ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=1;}
+  const pn=['①引发：光子点着','②增长：链自我复制','③终止：两链相消'];
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('链式风暴 · 引发→增长→终止',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('阶段：'+pn[phase]+'｜链数 '+rads.length+'｜累计产出事件 '+produced+'（量子产率10⁴–10⁶）',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('增长环净变化≠0：不受控=爆炸，受控=化工',20,80);
+ });
+};
+FX.cycle=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ const cx=W*0.5,cy=H*0.52,R=Math.min(W,H)*0.28;
+ let subs=[],ton=0,prev=0,spawnT=0;
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-prev);prev=t;
+  const ang=t*0.9;
+  const cxp=cx+Math.cos(ang)*R,cyp=cy+Math.sin(ang)*R;
+  spawnT+=dt;
+  if(spawnT>0.4&&subs.filter(s=>s.st==='free').length<4){spawnT=0;
+   const a=Math.random()*6.283,d=R+140+Math.random()*60;
+   subs.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,st:'free',tt:0,off:0});}
+  subs.forEach(s=>{
+   if(s.st==='free'){
+    const tx=cx+Math.cos(ang+0.9)*R,ty=cy+Math.sin(ang+0.9)*R;
+    const dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy)||1;
+    s.x+=dx/dd*90*dt;s.y+=dy/dd*90*dt;
+    if(Math.hypot(cxp-s.x,cyp-s.y)<22){s.st='bound';s.off=Math.atan2(s.y-cy,s.x-cx)-ang;}
+   }else if(s.st==='bound'){
+    s.tt+=dt;
+    if(s.tt>1.1){s.st='prod';s.tt=0;
+     const tang=ang+1.57;
+     s.vx=Math.cos(tang)*160;s.vy=Math.sin(tang)*160;ton++;}
+   }else if(s.st==='prod'){
+    s.tt+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
+   }});
+  subs=subs.filter(s=>s.st!=='prod'||s.tt<0.9);
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.07)';
+  for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.strokeStyle='rgba(79,142,247,.35)';ctx.lineWidth=2;ctx.shadowColor='rgba(79,142,247,.4)';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+  const sites=[['结合',-1.57],['转化',0.5],['释放',2.6]];
+  sites.forEach(s=>{const sx=cx+Math.cos(s[1])*R,sy=cy+Math.sin(s[1])*R;
+   ctx.fillStyle='#a9b2c4';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(s[0],sx,sy+16);});
+  subs.forEach(s=>{
+   let px=s.x,py=s.y,col;
+   if(s.st==='bound'){const a2=ang+s.off;px=cx+Math.cos(a2)*(R+10);py=cy+Math.sin(a2)*(R+10);
+    col='rgba(230,179,76,.95)';}
+   else if(s.st==='free')col='rgba(79,142,247,.9)';
+   else col='rgba(80,220,130,'+(1-s.tt/0.9)+')';
+   ctx.globalAlpha=s.st==='prod'?1-s.tt/0.9:1;
+   ctx.beginPath();ctx.arc(px,py,5,0,6.283);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;});
+  const g=ctx.createRadialGradient(cxp,cyp,2,cxp,cyp,16);g.addColorStop(0,'#fff3d0');g.addColorStop(1,'#e6b34c');
+  ctx.beginPath();ctx.arc(cxp,cyp,10,0,6.283);ctx.fillStyle=g;ctx.shadowColor='rgba(230,179,76,.9)';ctx.shadowBlur=22;ctx.fill();ctx.shadowBlur=0;
+  const turns=Math.floor(ang/6.283);
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('催化循环引擎 · 唯一合法环',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('循环 '+turns+' 圈｜TON 累计 '+ton+'｜催化剂净变化=0 ✓',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('底物（蓝）→结合（金）→产物（绿）飞出→催化剂复原',20,80);
+ });
+};
+FX.chiral=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ let chir=1;
+ api.on('pointerdown',()=>{chir*=-1;});
+ api.raf(t=>{
+  const cy=H*0.52,z1=W*0.36,z2=W*0.64,A=26;
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(z1,0,z2,0);
+  g.addColorStop(0,'rgba(0,0,0,0)');
+  g.addColorStop(0.5,chir>0?'rgba(224,90,90,.12)':'rgba(79,142,247,.12)');
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(z1,H*0.2,z2-z1,H*0.6);
+  ctx.fillStyle='#a9b2c4';ctx.font='11px sans-serif';ctx.textAlign='center';
+  ctx.fillText('手性介质',W*0.5,H*0.22);
+  for(let k=0;k<3;k++){
+   const mx=W*(0.42+k*0.08);
+   ctx.strokeStyle=chir>0?'rgba(224,90,90,.35)':'rgba(79,142,247,.35)';ctx.lineWidth=2;
+   ctx.beginPath();
+   for(let i=0;i<=24;i++){const yy=cy-30+i*2.5;const xx=mx+Math.sin(i*0.6+t*2*chir)*10;
+    if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}
+   ctx.stroke();ctx.lineWidth=1;}
+  for(let k=0;k<64;k++){
+   const x=((t*70+k*(W/64))%W+W)%W;
+   const m=x<z1?0:(x>z2?1:(x-z1)/(z2-z1));
+   const rot=chir*0.9*m;
+   const ph=t*3.2-x*0.02;
+   const px=x+A*Math.sin(ph)*Math.sin(rot);
+   const py=cy+A*Math.sin(ph)*Math.cos(rot);
+   ctx.beginPath();ctx.arc(px,py,3,0,6.283);
+   ctx.fillStyle=chir>0?'rgba(255,150,140,.9)':'rgba(120,170,255,.9)';
+   ctx.shadowColor=chir>0?'rgba(255,120,100,.8)':'rgba(100,150,255,.8)';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;}
+  const rot=chir*0.9,sx=W*0.82;
+  ctx.strokeStyle='rgba(255,255,255,.2)';ctx.strokeRect(sx-6,cy-70,12,140);
+  const ex=sx,ey=cy;
+  ctx.strokeStyle=chir>0?'rgba(255,150,140,.9)':'rgba(120,170,255,.9)';ctx.lineWidth=3;
+  ctx.shadowColor=chir>0?'rgba(255,120,100,.8)':'rgba(100,150,255,.8)';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.moveTo(ex-Math.cos(rot+1.57)*36,ey-Math.sin(rot+1.57)*36);
+  ctx.lineTo(ex+Math.cos(rot+1.57)*36,ey+Math.sin(rot+1.57)*36);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+  ctx.fillStyle='#a9b2c4';ctx.font='11px sans-serif';ctx.fillText('检测屏',sx,H*0.22);
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('手性偏振 · 旋光性',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText((chir>0?'D型（右旋 +）':'L型（左旋 −）')+'｜旋光角演示夸张（真实为°级）',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('点击画面切换 L / D 构型',20,80);
+ });
+};
+</script>
+<script>
+/* 段8c·弹窗动效：crystal（缓冷vs速冷）/ quench（骤冷淬灭四步）/ eq（平衡双向流水） */
+FX.crystal=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ const L={x:W*0.07,y:H*0.22,w:W*0.36,h:H*0.48},R2={x:W*0.57,y:H*0.22,w:W*0.36,h:H*0.48};
+ const cols=8,rows=6;
+ function mkPart(ch,imp){const x0=ch.x+10+Math.random()*(ch.w-20),y0=ch.y+10+Math.random()*(ch.h-20);
+  return {x0:x0,y0:y0,imp:imp};}
+ const Lp=[],Rp=[];
+ for(let i=0;i<cols*rows;i++)Lp.push(mkPart(L,false));
+ for(let i=0;i<cols*rows;i++)Rp.push(mkPart(R2,false));
+ for(let i=0;i<10;i++)Rp.push(mkPart(R2,true));
+ function slot(ch,i){const c=i%cols,r=Math.floor(i/cols);
+  return {x:ch.x+ch.w*(c+0.5)/cols,y:ch.y+ch.h*(r+0.5)/rows};}
+ const ease=x=>x*x*(3-2*x);
+ api.raf(t=>{
+  const cyc=t%9;
+  const TL=cyc<1?1:Math.max(0,1-(cyc-1)/5.5);
+  const TR=cyc<1?1:Math.max(0,1-(cyc-1)/1.8);
+  const pL=Math.max(0,Math.min(1,(0.55-TL)/0.4));
+  const pR=Math.max(0,Math.min(1,(0.55-TR)/0.25));
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.07)';
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  [[L,'缓冷（小时级）→纯晶体',pL,99],[R2,'速冷（秒级）→包藏杂质',pR,70]].forEach(cfg=>{
+   const ch=cfg[0];
+   ctx.strokeStyle='rgba(140,160,200,.5)';ctx.lineWidth=2;
+   ctx.strokeRect(ch.x,ch.y,ch.w,ch.h);ctx.lineWidth=1;
+   for(let i=0;i<cols*rows;i++){const s=slot(ch,i);
+    ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,6.283);ctx.fillStyle='rgba(140,160,200,.25)';ctx.fill();}
+   const tb={x:ch.x+ch.w+8,y:ch.y+4,w:8,h:ch.h-8};
+   const Temp=ch===L?TL:TR;
+   ctx.strokeStyle='rgba(140,160,200,.4)';ctx.strokeRect(tb.x,tb.y,tb.w,tb.h);
+   const grad=ctx.createLinearGradient(0,tb.y+tb.h,0,tb.y);
+   grad.addColorStop(0,'rgba(120,180,255,.9)');grad.addColorStop(1,'rgba(255,120,90,.9)');
+   ctx.fillStyle=grad;ctx.fillRect(tb.x,tb.y+tb.h*(1-Temp),tb.w,tb.h*Temp);
+   ctx.fillStyle='#a9b2c4';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText('T',tb.x+4,tb.y-6);
+   ctx.fillStyle='#eef1f6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+   ctx.fillText(cfg[1],ch.x+ch.w/2,ch.y-26);
+   ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';
+   ctx.fillText('纯度 '+(ch===L?(99*ease(pL)).toFixed(1):70)+'%｜T='+(Temp*80).toFixed(0)+'°C',ch.x+ch.w/2,ch.y-8);
+  });
+  Lp.forEach((p,i)=>{const s=slot(L,i);const e=ease(pL);
+   const x=p.x0+(s.x-p.x0)*e,y=p.y0+(s.y-p.y0)*e;
+   ctx.beginPath();ctx.arc(x,y,3.4,0,6.283);ctx.fillStyle='rgba(120,180,255,.95)';ctx.shadowColor='rgba(120,180,255,.7)';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;});
+  Rp.forEach((p,i)=>{const jitter=(1-pR)*3;
+   const x=p.x0+(Math.random()-0.5)*jitter,y=p.y0+(Math.random()-0.5)*jitter;
+   ctx.beginPath();ctx.arc(x,y,p.imp?3.8:3.4,0,6.283);
+   ctx.fillStyle=p.imp?'rgba(255,100,90,.95)':'rgba(120,180,255,.9)';
+   if(p.imp){ctx.shadowColor='rgba(255,100,90,.8)';ctx.shadowBlur=10;}
+   ctx.fill();ctx.shadowBlur=0;});
+  if(cyc<1){
+   ctx.fillStyle='rgba(255,120,90,'+(0.08*(1-cyc))+')';ctx.fillRect(L.x,L.y,L.w,L.h);ctx.fillRect(R2.x,R2.y,R2.w,R2.h);
+   ctx.fillStyle='#ffb0a0';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+   ctx.fillText('加热溶解 → 过饱和',W/2,H*0.14);}
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('结晶工序 · 缓冷 vs 速冷',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('左：慢降温→分子有时间排进晶格（纯）｜右：急冷→就地冻住，杂质被封进去',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('读法：结晶是工序，不是运气——冷却速率决定纯度',20,80);
+ });
+};
+FX.quench=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ const bx=W*0.12,by=H*0.24,bw=W*0.44,bh=H*0.5;
+ let parts=[],rings=[],prev=0;
+ function reset(){
+  parts=[];
+  const mk=(n,type)=>{for(let i=0;i<n;i++)parts.push({x:bx+15+Math.random()*(bw-30),y:by+15+Math.random()*(bh-30),
+   vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,type:type});};
+  mk(10,'int');mk(6,'prod');mk(6,'solv');mk(3,'byp');rings=[];}
+ reset();
+ let lastCyc=0;
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-prev);prev=t;
+  const cyc=t%9;
+  if(cyc<lastCyc){reset();}
+  lastCyc=cyc;
+  const speed=cyc<2?Math.exp(-1.4*cyc):0.06;
+  const converted=cyc<2?0:Math.min(10,Math.floor((cyc-2)/2*10));
+  parts.forEach((p,idx)=>{
+   if(p.type==='int'){const intIdx=parts.filter(q=>q.type==='int').indexOf(p);
+    if(cyc>=2&&intIdx>=0&&intIdx<converted&&p.type==='int'){
+     p.type='prod';rings.push({x:p.x,y:p.y,t:0});}}
+  });
+  if(cyc<6){
+   parts.forEach(p=>{p.x+=p.vx*dt*speed*3;p.y+=p.vy*dt*speed*3;
+    if(p.x<bx+8){p.x=bx+8;p.vx=Math.abs(p.vx);}if(p.x>bx+bw-8){p.x=bx+bw-8;p.vx=-Math.abs(p.vx);}
+    if(p.y<by+8){p.y=by+8;p.vy=Math.abs(p.vy);}if(p.y>by+bh-8){p.y=by+bh-8;p.vy=-Math.abs(p.vy);}});
+  }else{
+   const bins={prod:W*0.20,byp:W*0.40,solv:W*0.60,int:W*0.40};
+   parts.forEach(p=>{const tx=bins[p.type],ty=H*0.80;
+    const dx=tx-p.x,dy=ty-p.y,dd=Math.hypot(dx,dy)||1;
+    if(dd>4){p.x+=dx/dd*100*dt;p.y+=dy/dd*100*dt;}});
+  }
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.07)';
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.strokeStyle='rgba(140,160,200,.55)';ctx.lineWidth=2;
+  ctx.strokeRect(bx,by,bw,bh);ctx.lineWidth=1;
+  ctx.fillStyle='rgba(90,140,220,.08)';ctx.fillRect(bx+3,by+bh*0.35,bw-6,bh*0.65-3);
+  if(cyc<2){
+   ctx.fillStyle='rgba(120,180,255,.06)';ctx.fillRect(bx,by,bw,bh);
+   for(let k=0;k<3;k++){ctx.fillStyle='rgba(220,240,255,.9)';ctx.strokeStyle='rgba(160,200,255,.9)';
+    const ix=bx+bw*(0.25+k*0.25),iy=by+bh+12;
+    ctx.beginPath();ctx.rect(ix-8,iy-8,16,16);ctx.fill();ctx.stroke();}
+   ctx.fillStyle='#9fd0ff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+   ctx.fillText('冰浴 0°C：k 指数下降（×'+speed.toFixed(3)+'）',bx+bw/2,by-8);
+  }
+  parts.forEach(p=>{
+   const col=p.type==='prod'?'rgba(80,220,130,.95)':p.type==='int'?'rgba(255,170,60,.95)':p.type==='byp'?'rgba(255,100,90,.9)':'rgba(120,170,255,.9)';
+   ctx.beginPath();ctx.arc(p.x,p.y,4,0,6.283);ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;});
+  for(let i=rings.length-1;i>=0;i--){const r0=rings[i];r0.t+=dt;if(r0.t>0.5){rings.splice(i,1);continue;}
+   ctx.beginPath();ctx.arc(r0.x,r0.y,6+r0.t*40,0,6.283);ctx.strokeStyle='rgba(80,220,130,'+(1-r0.t*2)+')';ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1;}
+  if(cyc>=6){
+   ['产物科目','副产物科目','母液（溶剂）'].forEach((lb,k)=>{
+    const x=W*(0.20+k*0.20);
+    ctx.strokeStyle='rgba(140,160,200,.5)';ctx.strokeRect(x-30,H*0.84,60,26);
+    ctx.fillStyle='#a9b2c4';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(lb,x,H*0.84+16);});
+  }
+  const px=W*0.66;
+  ctx.strokeStyle='rgba(140,160,200,.5)';ctx.strokeRect(px,H*0.18,W*0.30,H*0.46);
+  ctx.fillStyle='#eef1f6';ctx.font='bold 13px sans-serif';ctx.textAlign='left';
+  ctx.fillText('封账（ledger）',px+12,H*0.18+22);
+  const rows=[['产物科目','8 mmol'],['副产物科目','3 mmol'],['母液','6 mL'],['残差','0.4 mmol 挂账']];
+  rows.forEach((rw,i)=>{
+   const on=cyc>4.2+i*0.35;
+   if(!on)return;
+   const y=H*0.18+50+i*28;
+   ctx.fillStyle='rgba(80,220,130,.08)';ctx.fillRect(px+10,y-14,W*0.30-20,22);
+   ctx.fillStyle='#7ee2a0';ctx.fillText('✓',px+16,y);
+   ctx.fillStyle='#cdd6e4';ctx.fillText(rw[0],px+34,y);
+   ctx.fillStyle='#8b93a3';ctx.textAlign='right';ctx.fillText(rw[1],px+W*0.30-14,y);ctx.textAlign='left';
+  });
+  const steps=['①停流','②清残','③封账','④散组织'];
+  const cur=cyc<2?0:(cyc<4?1:(cyc<6?2:3));
+  steps.forEach((s,i)=>{
+   ctx.fillStyle=i===cur?'#e6b34c':'#5a6474';ctx.font='bold 13px sans-serif';ctx.textAlign='left';
+   ctx.fillText(s,20+i*80,H*0.13);});
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('骤冷淬灭 · 四步关停',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('当前：'+steps[cur]+'｜'+(cur===0?'速率指数刹车':cur===1?'中间体走完变成产物':cur===2?'产物/副产物/母液各记各账':'按科目分堆，组织散场'),20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('只停流不封账=中间体悬着——四步不全禁关停',20,80);
+ });
+};
+FX.eq=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ const kf=1.1,kr=0.275;
+ const A={x:W*0.06,y:H*0.20,w:W*0.32,h:H*0.40},B={x:W*0.62,y:H*0.20,w:W*0.32,h:H*0.40};
+ let nA=14,nB=14,f=0,r=0,flights=[],hist=[],hT=0,prev=0;
+ api.on('pointerdown',e=>{const rect=api.canvas.getBoundingClientRect();const x=e.clientX-rect.left;
+  if(x<W*0.45){nA+=8;}else if(x>W*0.55){nB+=8;}});
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-prev);prev=t;
+  if(Math.random()<kf*nA*dt){nA--;f++;flights.push({d:1,p:0});}
+  if(Math.random()<kr*nB*dt){nB--;r++;flights.push({d:-1,p:0});}
+  flights.forEach(fl=>{fl.p+=dt*1.5;
+   if(fl.p>=1){fl.done=true;if(fl.d>0){nB++;}else{nA++;}}});
+  flights=flights.filter(fl=>!fl.done);
+  hT+=dt;if(hT>0.12){hT=0;hist.push(nA);if(hist.length>110)hist.shift();}
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.07)';
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  [[A,'A仓（反应物）',nA,'rgba(120,180,255,.9)'],[B,'B仓（产物）',nB,'rgba(80,220,130,.9)']].forEach(cf=>{
+   const ch=cf[0];
+   ctx.fillStyle='rgba(30,40,58,.6)';ctx.strokeStyle='rgba(140,160,200,.45)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.rect(ch.x,ch.y,ch.w,ch.h);ctx.fill();ctx.stroke();ctx.lineWidth=1;
+   ctx.fillStyle='#a9b2c4';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+   ctx.fillText(cf[1]+'  ['+cf[2]+']',ch.x+ch.w/2,ch.y-8);
+   for(let k=0;k<Math.min(60,cf[2]);k++){
+    const row=Math.floor(k/10),colm=k%10;
+    const px=ch.x+10+colm*((ch.w-20)/10),py=ch.y+12+row*((ch.h-24)/6);
+    ctx.beginPath();ctx.arc(px,py,3.4,0,6.283);ctx.fillStyle=cf[3];
+    ctx.shadowColor=cf[3];ctx.shadowBlur=7;ctx.fill();ctx.shadowBlur=0;}
+  });
+  const vf=kf*nA,vr=kr*nB,cy=H*0.42;
+  ctx.strokeStyle='rgba(120,180,255,.85)';ctx.lineWidth=1+Math.min(6,vf*0.4);
+  ctx.beginPath();ctx.moveTo(W*0.40,cy-14);ctx.lineTo(W*0.60,cy-14);ctx.stroke();
+  ctx.fillStyle='rgba(120,180,255,.85)';
+  ctx.beginPath();ctx.moveTo(W*0.60,cy-14);ctx.lineTo(W*0.52,cy-19);ctx.lineTo(W*0.52,cy-9);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,120,100,.85)';ctx.lineWidth=1+Math.min(6,vr*0.4);
+  ctx.beginPath();ctx.moveTo(W*0.60,cy+14);ctx.lineTo(W*0.40,cy+14);ctx.stroke();
+  ctx.fillStyle='rgba(255,120,100,.85)';
+  ctx.beginPath();ctx.moveTo(W*0.40,cy+14);ctx.lineTo(W*0.48,cy+9);ctx.lineTo(W*0.48,cy+19);ctx.closePath();ctx.fill();ctx.lineWidth=1;
+  flights.forEach(fl=>{
+   const x1=fl.d>0?W*0.38:W*0.62,x2=fl.d>0?W*0.62:W*0.38;
+   const cyv=fl.d>0?cy-60:cy+60;
+   const p=fl.p,q=1-p;
+   const x=q*q*x1+2*q*p*(W*0.5)+p*p*x2;
+   const y=q*q*cy+2*q*p*cyv+p*p*cy;
+   const col=fl.d>0?'rgba(140,200,255,':'rgba(255,140,110,';
+   for(let k=3;k>=0;k--){const pp=Math.max(0,p-k*0.06),qq=1-pp;
+    const xx=qq*qq*x1+2*qq*pp*(W*0.5)+pp*pp*x2;
+    const yy=qq*qq*cy+2*qq*pp*cyv+pp*pp*cy;
+    ctx.beginPath();ctx.arc(xx,yy,4-k*0.8,0,6.283);ctx.fillStyle=col+(0.9-k*0.22)+')';
+    if(k===0){ctx.shadowColor=col+'0.9)';ctx.shadowBlur=12;}
+    ctx.fill();ctx.shadowBlur=0;}
+  });
+  const gx=W*0.10,gy=H*0.72,gw=W*0.80,gh=H*0.16;
+  ctx.strokeStyle='rgba(140,160,200,.35)';ctx.strokeRect(gx,gy,gw,gh);
+  ctx.fillStyle='#8b93a3';ctx.font='10px sans-serif';ctx.textAlign='left';
+  ctx.fillText('[A] 走势（点击加A/B看失衡→回平衡）',gx,gy-6);
+  ctx.strokeStyle='rgba(230,179,76,.9)';ctx.lineWidth=2;
+  ctx.beginPath();
+  hist.forEach((v,i)=>{const x=gx+i/(110)*gw,y=gy+gh-(v/60)*gh;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('平衡双账 · 正逆流水同时记',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('正 v='+vf.toFixed(1)+' ｜ 逆 v='+vr.toFixed(1)+' ｜ K=k正/k逆='+(kf/kr).toFixed(1)+' ｜ 流水：正 '+f+' 笔 / 逆 '+r+' 笔',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('账平流不止：宏观浓度不再变，微观笔笔照记',20,80);
+ });
+};
+</script>
+<script>
+/* 段8d·弹窗动效：bz（耗散结构彩蛋·BZ振荡） */
+FX.bz=function(api){
+ const ctx=api.ctx,W=api.W,H=api.H;
+ const cx=W*0.5,cy=H*0.46,R=Math.min(W,H)*0.36;
+ let seeds=[],prev=0;
+ api.on('pointerdown',e=>{const rect=api.canvas.getBoundingClientRect();
+  seeds.push({x:e.clientX-rect.left,y:e.clientY-rect.top,t:0});});
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-prev);prev=t;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.06)';
+  for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();
+  const N=64;
+  for(let i=N;i>=1;i--){
+   const r=i/N*R;
+   const v=Math.sin(r*0.09-t*2.6)*0.5+0.5;
+   const rr=Math.round(60+195*v),gg=Math.round(90+80*v),bb=Math.round(220-190*v);
+   ctx.beginPath();ctx.arc(cx,cy,r,0,6.283);
+   ctx.strokeStyle='rgba('+rr+','+gg+','+bb+',0.55)';
+   ctx.lineWidth=R/N+1.2;ctx.stroke();
+  }
+  const pulse=0.25+0.2*Math.sin(t*4);
+  const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*0.35);
+  cg.addColorStop(0,'rgba(255,240,200,'+pulse+')');cg.addColorStop(1,'rgba(255,240,200,0)');
+  ctx.fillStyle=cg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+  seeds.forEach(s=>{s.t+=dt;
+   for(let k=0;k<3;k++){const rr2=s.t*130-k*24;if(rr2<=0)continue;
+    ctx.beginPath();ctx.arc(s.x,s.y,rr2,0,6.283);
+    ctx.strokeStyle='rgba(230,179,76,'+Math.max(0,0.9-k*0.25-s.t*0.5)+')';
+    ctx.lineWidth=2.5;ctx.stroke();}
+  });
+  seeds=seeds.filter(s=>s.t<2);
+  ctx.restore();
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;
+  ctx.shadowColor='rgba(140,160,200,.5)';ctx.shadowBlur=15;ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+  ctx.fillStyle='#8b93a3';ctx.font='12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('培养皿：BZ反应（贝洛乌索夫-扎鲍京斯基）',cx,cy+R+22);
+  ctx.fillStyle='#eef1f6';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('耗散结构彩蛋 · BZ振荡（H7格）',20,34);
+  ctx.font='13px sans-serif';ctx.fillStyle='#a9b2c4';
+  ctx.fillText('红蓝周期互换：局部反应钟+扩散→时空斑图｜普里高津1977诺奖',20,58);
+  ctx.fillStyle='#e6b34c';ctx.fillText('点击画面投放涟漪种子｜同族：贝纳尔对流（流体卷筒）',20,80);
+ });
+};
+</script>
+
+<!-- ========== 弹窗动效粘贴区结束 ========== -->
+</body>
+</html>

@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天文演示版 · 63格 · 账本自持</title>
+<style>
+:root{--dark:#10141b;--dark2:#1a2029;--light:#f5f6f8;--gold:#e6b34c;--blue:#4f8ef7;--ink:#1c2330;--muted:#8b93a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:64px 0 78px}
+/* 顶部不动区（深色） */
+header#top{position:fixed;top:0;left:0;right:0;height:64px;background:var(--dark);color:#eef1f6;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:50}
+#brand{font-weight:800;white-space:nowrap}
+#brand .sub{color:#8b93a3;font-weight:400;font-size:12px;margin-left:8px}
+#steps{display:flex;gap:6px;margin-left:6px;flex-wrap:nowrap}
+#steps button{background:var(--dark2);color:#cfd6e2;border:1px solid #2b3342;border-radius:8px;padding:9px 11px;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s}
+#steps button:hover{border-color:var(--gold);color:#fff;transform:translateY(-1px)}
+#steps button.act{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+#check{margin-left:auto;font-size:12px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#check.ok{color:#7ee2a0}#check.bad{color:#ff9c9c}
+/* 中间演示区（浅色） */
+main{display:flex;gap:16px;padding:0 16px;align-items:flex-start}
+#stage{flex:1;min-width:0}
+#stage.in>*{animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cellhead{background:#fff;border:1px solid #e3e6ec;border-radius:12px 12px 0 0;padding:12px 16px 8px}
+#ctitle{font-size:19px;font-weight:800}
+#cmeta{margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmeta b{color:#3b4557;font-weight:600}
+#cmeta .chip{background:#eef3ff;border:1px solid #c9d8ff;color:#2851b8;border-radius:4px;padding:0 4px;margin:0 2px}
+#cmeta .goldchip{background:#fff7e0;border-color:#f0dca4;color:#a5761a}
+#demo{background:#fff;border:1px solid #e3e6ec;border-top:0;padding:14px 16px;min-height:180px}
+#fxrow{padding:10px 16px;background:#fff;border:1px solid #e3e6ec;border-top:0;display:none}
+#fxbtn{background:linear-gradient(90deg,#e6b34c,#f2cd7a);color:#241703;border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(230,179,76,.35)}
+#fxbtn:active{transform:scale(.97)}
+#fxbtn:disabled{opacity:.45;cursor:not-allowed}
+#card{list-style:none;margin:0;padding:10px 16px 14px;background:#fff;border:1px solid #e3e6ec;border-radius:0 0 12px 12px}
+#card li{display:flex;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0;border-bottom:1px dashed #eef0f4}
+#card li:last-child{border-bottom:0}
+#card li b{color:var(--blue);flex:0 0 auto}
+#card li span{color:#333c4b;overflow:hidden;text-overflow:ellipsis}
+/* 右侧63格总图 */
+aside#side{width:340px;flex:0 0 340px;background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:12px}
+#side h3{margin:0 0 8px;font-size:13px;color:#5a6474}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#grid button{position:relative;height:30px;border-radius:6px;border:1px solid #d7dce4;background:#f2f4f7;color:#444c5c;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;padding:0}
+#grid button:hover{transform:scale(1.12);border-color:var(--blue);z-index:2}
+#grid button.miss{border-style:dashed;color:#c3c9d4;background:#fbfcfd;cursor:not-allowed}
+#grid button.main{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#grid button.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+#grid button.act:not(.cur){background:#eef3ff}
+#grid button .fx{position:absolute;right:2px;top:0;font-size:9px;color:var(--gold)}
+#legend{font-size:11px;color:var(--muted);margin-top:8px}
+/* 底部操作区（深色反色） */
+footer#ops{position:fixed;bottom:0;left:0;right:0;height:78px;background:var(--dark);display:flex;align-items:center;justify-content:center;gap:18px;z-index:50}
+#ops button{background:linear-gradient(90deg,#e6b34c,#f2cd7a);color:#241703;border:0;border-radius:999px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#ops button:active{transform:scale(.97)}
+#pos{color:#cfd6e2;font-size:13px;min-width:130px;text-align:center}
+/* 通用演示样式 */
+.dbox table{border-collapse:collapse;width:100%;font-size:13px}
+.dbox td,.dbox th{border:1px solid #e0e4ec;padding:6px 8px;text-align:left}
+.dbox th{background:#f3f5f9}
+.kvrow{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed #eef0f4;font-size:14px}
+.kvrow b{flex:0 0 30%;color:#3b4557}
+.steps li{margin:4px 0;font-size:14px}
+.judge .opts button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border-radius:8px;border:1px solid #d7dce4;background:#f8fafc;cursor:pointer;font-size:14px}
+.judge .opts button:hover{border-color:var(--blue)}
+.judge .opts button.right{background:#e8f8ee;border-color:#63c58a}
+.judge .opts button.wrong{background:#fdeaea;border-color:#e08a8a}
+.judge .rule{margin-top:8px;font-size:12px;color:#a5761a;background:#fff7e0;border:1px solid #f0dca4;border-radius:6px;padding:6px 8px}
+.cbtn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.cbtn:active{transform:scale(.96)}
+.cout{margin-top:8px;font-size:14px;font-weight:600}
+.rangebar{height:10px;background:#eef0f4;border-radius:999px;overflow:hidden;margin:8px 0}
+.rangebar i{display:block;height:100%;background:linear-gradient(90deg,#4f8ef7,#8ab8ff);width:50%;transition:width .1s}
+.abtns button{background:#eef3ff;border:1px solid #b9cef7;color:#2851b8;border-radius:8px;padding:8px 14px;margin:0 6px 0 0;cursor:pointer;font-weight:600;font-size:13px}
+.abtns button:hover{border-color:#4f8ef7}
+.warn{color:#c0392b;background:#fdeaea;border:1px solid #e8b4b4;padding:8px 10px;border-radius:6px;font-size:13px}
+/* ===== 名称可视化补丁：九域表头 + 63格名称索引条 ===== */
+#names{margin:16px 16px 0;background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:12px}
+#ntitle{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#ntitle h3{margin:0;font-size:14px;color:#5a6474}
+#ntitle .hint{font-size:12px;color:var(--muted)}
+#ntoggle{margin-left:auto;background:#eef3ff;border:1px solid #b9cef7;color:#2851b8;border-radius:999px;padding:4px 14px;font-size:12px;font-weight:700;cursor:pointer}
+#nbody{overflow-x:auto}
+#nhead,#ngrid .nrow{display:grid;grid-template-columns:64px repeat(9,minmax(96px,1fr));gap:6px;min-width:980px}
+#nhead{margin-bottom:6px}
+.ncorner{font-size:11px;color:var(--muted);align-self:center;text-align:center}
+.nh{font-size:11px;font-weight:700;text-align:center;padding:5px 4px;border-radius:6px;border:1px solid;line-height:1.35}
+.nh i{font-style:normal;font-weight:400;opacity:.85;font-size:10px}
+.cA{border-color:#b9cef7;background:#f0f5ff;color:#2851b8}
+.cD{border-color:#f0dca4;background:#fff7e0;color:#a5761a}
+.cG{border-color:#d9c2f5;background:#f6efff;color:#6b3fa0}
+.nstep{font-size:12px;font-weight:800;color:#3b4557;line-height:1.3;align-self:center}
+.nstep i{font-style:normal;font-weight:400;color:var(--muted);font-size:10px}
+.nc{display:block;width:100%;text-align:left;font-size:11px;line-height:1.3;padding:5px 6px;border-radius:6px;border:1px solid #d7dce4;background:#fff;color:#333c4b;cursor:pointer;transition:all .15s}
+.nc b{display:block;font-size:10px;color:var(--muted)}
+.nc:hover{transform:scale(1.05);z-index:2;border-color:var(--blue)}
+.nc.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.nc.cur b{color:#dbe7ff}
+.nc.miss{border-style:dashed;color:#c3c9d4;background:#fbfcfd;cursor:not-allowed}
+/* 弹窗动效（层2） */
+#modal{position:fixed;inset:0;background:rgba(8,10,15,.86);display:none;align-items:center;justify-content:center;z-index:100}
+#modal.on{display:flex}
+#mbox{width:min(1180px,96vw);height:90vh;background:#0d1119;border:1px solid #2b3342;border-radius:14px;color:#eef1f6;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+#mhead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#141a24}
+#mtitle{font-weight:700;font-size:16px}
+#mclose{background:#2b3342;border:1px solid #3a4353;color:#eef1f6;border-radius:999px;padding:6px 14px;cursor:pointer}
+#msub{padding:6px 16px;font-size:13px;color:#a9b2c4;background:#10151e}
+#mstage{flex:1;position:relative;min-height:0}
+#fcv{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:1000px){
+ body{padding-bottom:70px}
+ main{flex-direction:column}
+ aside#side{width:100%;flex:none}
+ #brand .sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div id="brand">天文演示版 · 63格<span class="sub">｜账本自持：DNA既是账本又是资源 · 保真与变异</span></div>
+  <nav id="steps"></nav>
+  <div id="check">自检待启动…</div>
+</header>
+
+<main>
+  <section id="stage">
+    <div class="cellhead">
+      <div id="ctitle">天文演示版 · 63格</div>
+      <div id="cmeta"></div>
+    </div>
+    <div id="demo"></div>
+    <div id="fxrow"><button id="fxbtn">▶ 动效</button></div>
+    <ol id="card"></ol>
+  </section>
+  <aside id="side">
+    <h3>63格总图（行=九域 A–I × 列=七步 1–7）</h3>
+    <div id="grid"></div>
+    <div id="legend">金框=D列主格（账本自持之旅）｜▶=有弹窗动效｜虚线=格待数据段｜每格名称见下方索引条</div>
+  </aside>
+</main>
+
+<section id="names">
+  <div id="ntitle">
+    <h3>63格名称索引（九域 × 七步 · 点击任意格名直达该格）</h3>
+    <span class="hint">列头=九域（按三核着色）·行头=七步</span>
+    <button id="ntoggle">收起</button>
+  </div>
+  <div id="nbody">
+    <div id="nhead"></div>
+    <div id="ngrid"></div>
+  </div>
+</section>
+
+<footer id="ops">
+  <button id="prev">◀ 上一格</button>
+  <div id="pos">—</div>
+  <button id="next">下一格 ▶</button>
+</footer>
+
+<div id="modal">
+  <div id="mbox">
+    <div id="mhead">
+      <div id="mtitle">动效</div>
+      <button id="mclose">✕ 关闭（Esc）</button>
+    </div>
+    <div id="msub"></div>
+    <div id="mstage"><canvas id="fcv"></canvas></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   天文演示版 段0·骨架（冻结改法：换段不改骨架）
+   数据段（段2–4）粘到本文件底部标记之间
+   弹窗动效段（段5a/5b/5c/5d）粘到动效标记之间
+   ============================================================ */
+const DATA=[],IDX={},ORDER=[];
+const G=['table','kv','steps','judge','counter','slider','action']; // 通用演示
+const RD={},FF={},AF={},FX={}; // RD=每幕自定义渲染器 FF=滑块公式 AF=动作 FX=弹窗动效
+let cur=null,stopFn=null,FX_run=null;
+const $=id=>document.getElementById(id);
+const CN=['①','②','③','④','⑤','⑥'];
+const STEP_NAMES=['定义','组合','配对','编制','编排','运行','统计'];
+const STEP_SUB=['冻结字典','生成发动机','对称清账','工序时间表','乘法损失网','双签落账','基线读数'];
+/* 九域元数据：[列字母, 核名, 域名, 副题] */
+const DOM_META=[
+ ['A','观察者核','对象','谁在看'],['B','观察者核','位置','在哪看'],['C','观察者核','变化','怎么看'],
+ ['D','客体核','对象','被看的·主格'],['E','客体核','位置','它在哪'],['F','客体核','变化','它怎么变'],
+ ['G','记录核','对象','凭据'],['H','记录核','位置','存哪'],['I','记录核','变化','怎么固化']
+];
+function coreClass(l){return l<'D'?'cA':(l<'G'?'cD':'cG');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+window.P={
+ add(...cells){
+  cells.forEach(c=>{if(!c||!c.id)return;const i=DATA.findIndex(x=>x.id===c.id);if(i>=0)DATA[i]=c;else DATA.push(c);IDX[c.id]=c;});
+  this.reorder();
+  if(!cur&&ORDER.length)select(ORDER[0]);
+ },
+ reorder(){ORDER.length=0;DATA.slice().sort((a,b)=>{const na=+a.id.slice(1),nb=+b.id.slice(1);return na-nb||a.id.charCodeAt(0)-b.id.charCodeAt(0);}).forEach(c=>ORDER.push(c.id));},
+ canvas(box){const cv=document.createElement('canvas');cv.style.cssText='display:block;width:100%;height:260px';box.appendChild(cv);
+  const w=(box.clientWidth||600),dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=w*dpr;cv.height=260*dpr;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  return{cv,ctx,W:w,H:260};},
+ loop(frame){let id;const t0=performance.now();const step=t=>{frame((t-t0)/1000);id=requestAnimationFrame(step);};id=requestAnimationFrame(step);return()=>cancelAnimationFrame(id);},
+ RD,FF,AF,FX,DATA,ORDER,select,recheck
+};
+
+/* ---------- 通用演示渲染器 ---------- */
+const MK={
+ table(box,d){let h='<table><tr>'+d.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>';
+  d.r.forEach(r=>{h+='<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>';});
+  box.innerHTML=h+'</table>';},
+ kv(box,d){box.innerHTML=d.items.map(it=>'<div class="kvrow"><b>'+esc(it[0])+'</b><span>'+esc(it[1])+'</span></div>').join('');},
+ steps(box,d){box.innerHTML='<ol class="steps">'+d.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';},
+ judge(box,d){box.classList.add('judge');
+  box.innerHTML='<div>'+esc(d.q)+'</div><div class="opts">'+d.opts.map((o,i)=>'<button data-i="'+i+'">'+esc(o.t)+'</button>').join('')+'</div><div class="fb"></div><div class="rule" style="display:none">'+esc(d.rule||'')+'</div>';
+  const fb=box.querySelector('.fb'),rule=box.querySelector('.rule');
+  box.querySelectorAll('.opts button').forEach(btn=>{btn.onclick=()=>{const o=d.opts[+btn.dataset.i];btn.className=o.ok?'right':'wrong';fb.textContent=o.fb;fb.style.color=o.ok?'#1f8a4c':'#c0392b';if(o.ok)rule.style.display='block';};});},
+ counter(box,d,c){if(c._n===undefined)c._n=0;
+  box.innerHTML='<button class="cbtn">'+esc(d.t)+'</button><div class="cout"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">'+esc(d.note||'')+'</div>';
+  const out=box.querySelector('.cout');const upd=()=>{out.textContent=d.calc?d.calc(c._n):('计数 '+c._n);};upd();
+  box.querySelector('.cbtn').onclick=()=>{c._n+=d.per||1;upd();};},
+ slider(box,d){box.innerHTML='<div>'+esc(d.label)+' <b class="sv"></b></div><input type="range" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+d.val+'" style="width:100%"><div class="rangebar" style="display:'+(d.bar?'block':'none')+'"><i></i></div><div style="font-size:12px;color:#8b93a3">'+esc(d.note||'')+'</div>';
+  const inp=box.querySelector('input'),sv=box.querySelector('.sv'),bar=box.querySelector('.rangebar i');
+  const upd=()=>{const v=parseFloat(inp.value);sv.textContent=FF[d.f]?FF[d.f](v):v;if(d.bar&&bar)bar.style.width=(100*(v-d.min)/(d.max-d.min))+'%';};upd();inp.oninput=upd;},
+ action(box,d){box.innerHTML='<div class="abtns">'+d.buttons.map((b,i)=>'<button data-fn="'+esc(b.fn)+'">'+esc(b.t)+'</button>').join('')+'</div><div class="astat" style="margin-top:8px"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">'+esc(d.note||'')+'</div>';
+  const stat=box.querySelector('.astat');
+  box.querySelectorAll('.abtns button').forEach(btn=>{btn.onclick=()=>{const fn=AF[btn.dataset.fn];if(!fn){stat.innerHTML='<span class="warn">动作待段</span>';return;}fn(box,c,t=>{stat.textContent=t;});};});}
+};
+
+function renderDemo(c,box){
+ const d=c.d||{k:'kv',items:[['（空）','数据段未加载']]};
+ try{
+  if(G.includes(d.k)){MK[d.k](box,d,c);}
+  else if(RD[d.k]){const r=RD[d.k](box,d,c);if(typeof r==='function')stopFn=r;}
+  else box.innerHTML='<div class="warn">演示渲染器缺：'+esc(d.k)+'（待对应段）</div>';
+ }catch(e){box.innerHTML='<div class="warn">演示出错：'+esc(e.message)+'</div>';}
+}
+
+/* ---------- 选格渲染 ---------- */
+function select(id){
+ const c=IDX[id];if(!c)return;
+ cur=id;
+ if(stopFn){try{stopFn();}catch(e){}stopFn=null;}
+ $('ctitle').textContent=c.id+' · '+c.title;
+ let m='';
+ (c.badge||[]).forEach(b=>{m+='<span class="chip">'+esc(b)+'</span>';});
+ (c.clause||[]).forEach(b=>{m+='<span class="chip goldchip">'+esc(b)+'</span>';});
+ if(c.code)m+=' 代码映射：<b>'+esc(c.code)+'</b>';
+ if(c.ref)m+=' ｜ 引用：<b>'+esc(c.ref)+'</b>';
+ $('cmeta').innerHTML=m;
+ const demo=$('demo');demo.innerHTML='';
+ const box=document.createElement('div');box.className='dbox';demo.appendChild(box);
+ renderDemo(c,box);
+ const row=$('fxrow'),btn=$('fxbtn');
+ if(c.fx){row.style.display='block';btn.disabled=!FX[c.fx];btn.textContent=FX[c.fx]?'▶ 动效 · '+c.fx:'▶ 动效（待段5）';}
+ else row.style.display='none';
+ const items=[[c.card.where,'走到哪'],[c.card.func,'核心功能'],[c.card.plain,'白话'],[c.card.pain,'不做的痛'],[c.card.gate,'门闸'],[c.card.sign,'签署']];
+ $('card').innerHTML=items.map((it,i)=>'<li title="'+esc(it[0])+'"><b>'+CN[i]+' '+it[1]+'</b><span>'+esc(it[0])+'</span></li>').join('');
+ buildGrid();buildNames();updatePos();updateSteps();
+ const st=$('stage');st.classList.remove('in');void st.offsetWidth;st.classList.add('in');
+}
+
+/* ---------- 63格总图 / 导航 ---------- */
+function buildGrid(){
+ const g=$('grid');g.innerHTML='';
+ const curStep=cur?+cur.slice(1):0;
+ for(let di=0;di<9;di++)for(let s=1;s<=7;s++){
+  const id=String.fromCharCode(65+di)+s,c=IDX[id];
+  const b=document.createElement('button');
+  if(c){b.title=c.title;if(c.fx)b.innerHTML=id+'<span class="fx">▶</span>';else b.textContent=id;b.onclick=()=>select(id);}
+  else{b.className='miss';b.textContent=id;b.title='待数据段';}
+  if(id[0]==='D')b.classList.add('main');
+  if(s===curStep)b.classList.add('act');
+  if(id===cur)b.classList.add('cur');
+  g.appendChild(b);
+ }
+}
+/* ---------- 名称索引条（补丁核心：九域列头 + 63格名称） ---------- */
+function buildNames(){
+ const nh=$('nhead'),ng=$('ngrid');
+ nh.innerHTML='<div class="ncorner">步＼域</div>'+DOM_META.map(mm=>'<div class="nh '+coreClass(mm[0])+'"><b>'+mm[0]+'</b>·'+mm[2]+'<br><i>'+mm[3]+'</i></div>').join('');
+ let html='';
+ for(let s=1;s<=7;s++){
+  html+='<div class="nrow"><div class="nstep">'+s+'·'+STEP_NAMES[s-1]+'<br><i>'+STEP_SUB[s-1]+'</i></div>';
+  for(let di=0;di<9;di++){
+   const id=String.fromCharCode(65+di)+s,c=IDX[id];
+   const cls='nc '+coreClass(id[0])+(c?'':' miss')+(id===cur?' cur':'');
+   html+=c
+    ?'<button class="'+cls+'" title="'+esc(c.title)+'" onclick="select(\''+id+'\')"><b>'+id+(c.fx?' ▶':'')+'</b>'+esc(c.title)+'</button>'
+    :'<button class="'+cls+'" title="待数据段"><b>'+id+'</b>待段</button>';
+  }
+  html+='</div>';
+ }
+ ng.innerHTML=html;
+}
+$('ntoggle').onclick=()=>{const b=$('nbody');const off=b.style.display==='none';b.style.display=off?'':'none';$('ntoggle').textContent=off?'收起':'展开';};
+
+function initSteps(){
+ const n=$('steps');n.innerHTML='';
+ STEP_NAMES.forEach((nm,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'·'+nm;b.dataset.s=i+1;
+  b.onclick=()=>{const want='A'+(i+1);if(IDX[want])select(want);else{const alt=ORDER.find(x=>+x.slice(1)===i+1);if(alt)select(alt);}};
+  n.appendChild(b);});
+}
+function updateSteps(){
+ const cs=cur?+cur.slice(1):0;
+ $('steps').querySelectorAll('button').forEach(b=>{if(+b.dataset.s===cs)b.classList.add('act');else b.classList.remove('act');});
+}
+function updatePos(){
+ const i=ORDER.indexOf(cur);
+ $('pos').textContent=cur+' · '+(i+1)+'/'+ORDER.length;
+}
+$('prev').onclick=()=>{const i=ORDER.indexOf(cur);if(i>0)select(ORDER[i-1]);};
+$('next').onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)select(ORDER[i+1]);};
+$('fxbtn').onclick=()=>{if(cur&&IDX[cur]&&FX[IDX[cur].fx])openFX(IDX[cur]);};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeFX();
+ if($('modal').classList.contains('on'))return;
+ if(e.key==='ArrowLeft')$('prev').click();
+ if(e.key==='ArrowRight')$('next').click();
+});
+
+/* ---------- 自检 ---------- */
+function recheck(){
+ const missing=[],noRD=[],noFX=[];
+ for(let di=0;di<9;di++)for(let s=1;s<=7;s++){const id=String.fromCharCode(65+di)+s;if(!IDX[id])missing.push(id);}
+ DATA.forEach(c=>{if(c.d&&!G.includes(c.d.k)&&!RD[c.d.k])noRD.push(c.id+':'+c.d.k);if(c.fx&&!FX[c.fx])noFX.push(c.id+':'+c.fx);});
+ const el=$('check');
+ if(!missing.length&&!noRD.length&&!noFX.length){el.className='ok';el.textContent='63格齐备 ✓ 九域九名 ✓ 自检通过';}
+ else{el.className='bad';el.textContent='缺格'+missing.length+'个'+(missing.length?'['+missing.join(' ')+']':'')+(noRD.length?' 渲染缺:'+noRD.join(' '):'')+(noFX.length?' 动效缺:'+noFX.join(' '):'');}
+}
+P.recheck=recheck;
+
+/* ---------- 弹窗动效（层2） ---------- */
+function openFX(cell){
+ const fn=FX[cell.fx];if(!fn)return;
+ $('mtitle').textContent=cell.id+'·'+cell.title+' ▶ '+cell.fx;
+ $('msub').textContent=cell.card?cell.card.plain:'';
+ $('modal').classList.add('on');
+ requestAnimationFrame(()=>{
+  const stg=$('mstage'),cv=$('fcv');
+  const r=stg.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(320,Math.floor(r.width*dpr));cv.height=Math.max(240,Math.floor(r.height*dpr));
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cleanups=[];
+  const api={canvas:cv,ctx:ctx,W:r.width,H:r.height,
+   addCleanup(f){cleanups.push(f);},
+   on(type,f){cv.addEventListener(type,f);cleanups.push(()=>cv.removeEventListener(type,f));},
+   raf(frame){let id;const t0=performance.now();const loop=t=>{frame((t-t0)/1000);id=requestAnimationFrame(loop);};id=requestAnimationFrame(loop);cleanups.push(()=>cancelAnimationFrame(id));}
+  };
+  FX_run={cleanups:cleanups};
+  try{fn(api);}catch(e){ctx.fillStyle='#ff9c9c';ctx.font='15px sans-serif';ctx.fillText('动效出错：'+e.message,20,40);}
+ });
+}
+function closeFX(){
+ if(!$('modal').classList.contains('on'))return;
+ $('modal').classList.remove('on');
+ if(FX_run){FX_run.cleanups.forEach(f=>{try{f();}catch(e){}});FX_run=null;}
+}
+$('mclose').onclick=closeFX;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeFX();});
+
+/* ---------- 启动 ---------- */
+window.addEventListener('load',()=>{
+ initSteps();buildNames();
+ if(ORDER.length){select(cur||ORDER[0]);}
+ else{$('ctitle').textContent='天文演示版 · 63格';$('demo').innerHTML='<div class="warn">数据段未加载：请把段2–4粘入下方“数据段粘贴区”</div>';}
+ recheck();
+});
+</script>
+
+<!-- ========== 数据段粘贴区开始（段2–4粘这里） ========== -->
+<script>
+/* ================= 段2：天文演示版 63格数据 ================= */
+const AST_C=(id,title,badge,clause,code,ref,rows,where,func,plain,pain,gate,sign,fx)=>
+  ({id,title,badge,clause,code,ref,fx:fx||"",
+    d:{k:"table",h:["项","内容"],r:rows},
+    card:{where,func,plain,pain,gate,sign}});
+
+const AST_CELLS=[
+
+/* ---------- A 观察者核·对象·谁在看 ---------- */
+AST_C("A1","望远镜入册",["✅例证锚"],["不可干预"],"Registry.register","EHT/LIGO/VLBI",
+  [["仪器","望远镜阵列与探测器"],["例证","光学巡天、射电干涉阵、引力波探测器"],["注册","未入册不收数据"]],
+  "观察者·对象×定义：把“谁在看”写成有身份的仪器",
+  "reg.register：望远镜/探测器类型与通道入册",
+  "先给望远镜上户口，才有资格收数据",
+  "没入册，读数再漂亮也进不了账",
+  "只登记已定义通道；超范围拒收",
+  "EHT/LIGO/VLBI：先注册、后观测",""),
+
+AST_C("A2","阵列张量积",["✅例证锚"],[],"combine_code/release_code","EHT=地球口径虚拟望远镜",
+  [["阵列","多台望远镜合成虚拟口径"],["维度","基线×波段相乘"],["例证","事件视界望远镜"]],
+  "观察者·对象×组合：望远镜不是单镜，是阵列",
+  "combine：阵列基线张量积，分辨率由最长基线决定",
+  "几台望远镜拼起来，等于一台地球那么大的虚拟望远镜",
+  "只算单镜，会漏掉阵列的分辨率",
+  "基线先校准再组合",
+  "EHT：地球口径的虚拟望远镜",""),
+
+AST_C("A3","接收流量配平",["✅教科书锚"],[],"Whitelist.add/check","接收流量=天体发出−沿途消光",
+  [["收账","接收流量=天体发出−沿途消光"],["配平","发出、消光、接收三腿"],["例证","星际消光改正"]],
+  "观察者·对象×配对：收到的光要和发出的光对账",
+  "wl.check：流量配平，逐波段清账",
+  "你看到的光，是发出后一路被吃掉一部分才到的",
+  "不扣消光，会把天体亮度算低",
+  "同波段约束；跨波段换算先登记",
+  "星际消光：接收流量的必要扣减",""),
+
+AST_C("A4","曝光读出工序",["✅例证锚"],[],"decomp/post_child","JWST曝光读出",
+  [["曝光","积分时间/读出模式"],["工序","曝光—读出—下传"],["例证","JWST NIRCam/MIRI"]],
+  "观察者·对象×编制：曝光和读出是工序",
+  "decomp：把一次观测拆成曝光、读出、下传",
+  "拍一张照，其实是走一条流水线",
+  "没有工序，曝光和读出会对不上",
+  "曝光参数先定义再执行",
+  "JWST：曝光读出的标准工序",""),
+
+AST_C("A5","观测DAG",["✅例证锚"],[],"seq/sew","GW alert follow-up",
+  [["编排","触发—跟进—归档"],["顺序","时标单调"],["例证","GW170817多信使跟进"]],
+  "观察者·对象×编排：观测是一张有向无环图",
+  "sew：把触发、跟进、归档连成DAG",
+  "先触发、再跟进、最后归档，不能倒着来",
+  "没有DAG，多信使跟进会乱序",
+  "sew禁环；时标单调",
+  "GW170817：触发链的宇宙级演示",""),
+
+AST_C("A6","一次读出",["✅教科书锚"],[],"post/Event","一次观测=单次读出",
+  [["读出","一次曝光=一次读数"],["身份","仪器定标同时落账"],["例证","单次CCD读出"]],
+  "观察者·对象×运行：一次读出就是一笔账",
+  "post：一次读出，定标同时落账",
+  "按一次快门，账本上就多一条",
+  "不落账，这次观测等于没发生",
+  "无定标读数禁止入账",
+  "单次读出：观测的最小记账单位",""),
+
+AST_C("A7","探测效率/系统误差",["✅例证锚"],[],"rollup/drilldown","survey completeness",
+  [["效率","探测效率/完备性"],["系统误差","选择效应"],["例证","巡天完备性"]],
+  "观察者·对象×统计：读数不是全样本",
+  "rollup：带探测效率和选择效应标记",
+  "你看到的星表，只是能看见的那部分",
+  "不标完备性，统计会系统性偏",
+  "选择效应未申报=非法账目",
+  "巡天完备性：天文统计的第一课",""),
+
+/* ---------- B 观察者核·位置·在哪看 ---------- */
+AST_C("B1","观测窗口注册",["✅教科书锚"],[],"Registry.register","大气窗/L2",
+  [["窗口","光学/射电可见，红外被水汽挡"],["例证","高原、太空、L2"],["注册","窗口先登记"]],
+  "观察者·位置×定义：在哪看，先登记窗口",
+  "reg.register：观测窗口入册",
+  "想看红外，就得把窗口搬到高原或太空",
+  "不登记窗口，观测会选错波段",
+  "窗口外读数拒收",
+  "JWST驻扎L2：窗口决定位置",""),
+
+AST_C("B2","多窗口组合",["✅例证锚"],[],"combine_code/release_code","multi-wavelength",
+  [["并存","光学/红外/射电/X射线多窗口"],["组合","多波段联合"],["例证","多波段巡天"]],
+  "观察者·位置×组合：多个窗口一起看",
+  "combine：多窗口张量积，联合约束",
+  "同一片天，不同波段各看一面，拼起来才完整",
+  "只看一个窗口，会漏掉另一半",
+  "窗口先注册再组合",
+  "多波段天文：窗口组合的标准做法",""),
+
+AST_C("B3","透过率配平",["✅教科书锚"],[],"Whitelist.add/check","天顶透过率=Σ透过−Σ吸收",
+  [["透过率","天顶透过率=Σ透过−Σ吸收"],["配平","大气窗口逐线配平"],["例证","水汽/CO₂吸收线"]],
+  "观察者·位置×配对：窗口也有配平",
+  "wl.check：透过率逐波段配平",
+  "大气不是透明玻璃，它有自己的吸收账",
+  "不配平，地外流量会被算错",
+  "吸收线逐条扣减",
+  "大气窗：位置决定能看见多少",""),
+
+AST_C("B4","高原/太空工单",["✅教科书锚"],[],"decomp/post_child","JWST L2",
+  [["工单","上高原/进太空"],["参数","L2、轨道、热环境"],["例证","JWST"]],
+  "观察者·位置×编制：换观测位置是工序",
+  "decomp：把窗口需求拆成选址工单",
+  "地面被水汽封死，就把望远镜搬到L2",
+  "没有工单，选址会拍脑袋",
+  "窗口需求先定义再选址",
+  "JWST：一张选址工单的成果",""),
+
+AST_C("B5","多路观测DAG",["✅例证锚"],[],"seq/sew","multi-messenger follow-up",
+  [["编排","多路同时观测"],["DAG","触发—跟进—合并"],["例证","GW/GRB/光学跟进"]],
+  "观察者·位置×编排：多路观测要排DAG",
+  "sew：多路观测连成有向无环图",
+  "几个台站一起看，先后顺序要排好",
+  "没有DAG，多路数据会对不上",
+  "sew禁环",
+  "多信使跟进：多路DAG的标准例",""),
+
+AST_C("B6","光行时间",["✅教科书锚"],[],"post/Event","光行时间=在途腿",
+  [["在途","一切天文观测都是读在途腿"],["距离","距离=在途时长"],["例证","GN-z11 134亿年"]],
+  "观察者·位置×运行：光行时间就是距离",
+  "post：光行时间记为在途腿",
+  "看得越远，看到的越早",
+  "不扣光行时间，会把过去当现在",
+  "时标单调；在途腿必标",
+  "望远镜就是时间机器","lighttime"),
+
+AST_C("B7","接受度×√N",["✅例证锚"],[],"rollup/drilldown","survey selection",
+  [["接受度","几何/曝光接受度"],["涨落","√N统计"],["例证","巡天深度"]],
+  "观察者·位置×统计：位置决定样本",
+  "rollup：接受度×√N",
+  "看多久、看多大天区，决定你数到多少",
+  "不扣接受度，统计会偏",
+  "√N双身份必须标",
+  "巡天深度：接受度的账",""),
+
+/* ---------- C 观察者核·变化·怎么看 ---------- */
+AST_C("C1","耦合通道注册",["✅例证锚"],[],"Registry.register","电磁/引力波/中微子/宇宙线",
+  [["通道","电磁/引力波/中微子/宇宙线"],["注册","每通道独立入册"],["例证","GW170817三通道"]],
+  "观察者·变化×定义：怎么看，先注册通道",
+  "reg.register：耦合通道入册",
+  "观察之前，先说清楚你用哪条通道去碰它",
+  "不注册通道，读数无法归因",
+  "未注册通道不参与测量",
+  "四通道：多信使的户口",""),
+
+AST_C("C2","探测器增益",["✅例证锚"],[],"post/Event","PMT/超导探测器",
+  [["增益","Σ输出/Σ输入"],["例证","PMT/超导隧道结"],["限制","增益不增信息"]],
+  "观察者·变化×组合：弱信号放大成可读数",
+  "post：增益=Σ输出/Σ输入",
+  "一个光子进来，最后变成可读的电信号",
+  "不放大，单光子信号读不出来",
+  "增益再大也不能凭空造信息",
+  "PMT/超导探测器：增益的边界",""),
+
+AST_C("C3","信号-定标配对",["✅教科书锚"],[],"Whitelist.add/check","信号+仪器定标",
+  [["双签","信号+仪器定标"],["配平","无定标读数禁止入账"],["例证","定标源/黑体"]],
+  "观察者·变化×配对：读出也要配对",
+  "wl.check：信号-定标配对",
+  "读数和定标要一起记，不然不知道偏了多少",
+  "不定标，读数不能入账",
+  "无定标读数禁止入账",
+  "观测双签：信号+定标",""),
+
+AST_C("C4","触发工序",["✅例证锚"],[],"decomp/post_child","transient alert",
+  [["阈值","何时报警"],["死时间","记完要歇一下"],["例证","暂现源警报"]],
+  "观察者·变化×编制：触发是工序参数",
+  "decomp：阈值、死时间、保持时间",
+  "不是每次闪都记，得达到门槛才算",
+  "没有触发，数据会被噪声撑爆",
+  "死时间内新事例拒收",
+  "暂现源巡天：触发工序",""),
+
+AST_C("C5","多信使编排",["✅例证锚"],["多信使"],"seq/sew","解析解/N体数值",
+  [["引擎","解析解（两体） vs N体数值"],["编排","多通道并行/串行"],["例证","GW170817多信使"]],
+  "观察者·变化×编排：多信使要排编排",
+  "sew：解析/数值双轨＋多通道编排",
+  "能算解析的算解析，算不了的跑N体，多通道再会签",
+  "不分轨，要么算不完，要么漏通道",
+  "以可解析性为界；多通道时间戳互核",
+  "多信使=多签：C5的宇宙版","multimessenger"),
+
+AST_C("C6","仪器响应读出",["✅例证锚"],[],"post/Event","PSF/响应矩阵",
+  [["响应","仪器响应函数/PSF"],["读出","读数=真值⊗响应"],["例证","望远镜PSF"]],
+  "观察者·变化×运行：读数被仪器卷积",
+  "post：仪器响应卷积",
+  "你看到的星像，是仪器模糊过的",
+  "不标响应，反卷积会放大噪声",
+  "响应未标定禁止反推真值",
+  "PSF：仪器响应的指纹",""),
+
+AST_C("C7","贝叶斯推断",["✅教科书锚"],["唯一历史"],"rollup/drilldown","唯一历史→贝叶斯",
+  [["唯一历史","宇宙不可重演"],["推断","贝叶斯后验"],["例证","宇宙学参数"]],
+  "观察者·变化×统计：唯一历史只能贝叶斯",
+  "rollup：带后验的汇总；drilldown标重构值",
+  "宇宙只有一个，不能重复实验，只能对参数做后验",
+  "用频率学派“重复重演”，在宇宙学没有对象",
+  "后验必标先验；下钻标重构值",
+  "宇宙学：单例系统的统计学",""),
+
+/* ---------- D 客体核·对象·被看的 ---------- */
+AST_C("D1","星表与分类",["✅教科书锚"],[],"Registry.register","Messier/NGC/Gaia DR4 28亿",
+  [["星表","Messier 110/NGC 7840/Gaia DR4"],["分类","OBAFGKM/行星判据"],["例证","冥王星2006降级"]],
+  "客体·对象×定义：星表就是Registry",
+  "reg.register：星表＋分类＋IAU命名",
+  "先给天体上户口，才有后面的统计",
+  "星表不统一，同一颗星会有多个身份",
+  "主键=坐标＋历元；判据变更留痕",
+  "Gaia DR4：28亿目标的户口普查","starcat"),
+
+AST_C("D2","层级张量积",["✅教科书锚"],[],"combine_code/release_code","双星→星系团",
+  [["层级","双星→星团→星系→星系团"],["维度","组合相乘"],["例证","拉尼亚凯亚超星系团"]],
+  "客体·对象×组合：层级组合",
+  "combine：层级张量积",
+  "小系统拼成大系统，维度是乘出来的",
+  "只算单体，会漏掉集团效应",
+  "层级先定义再组合",
+  "拉尼亚凯亚：层级组合的宇宙版","hierarchy"),
+
+AST_C("D3","引力配对",["✅教科书锚"],[],"Whitelist.add/check","开普勒第三定律",
+  [["配对","引力两体=配对原型"],["公式","T²=4π²a³/[G(M+m)]"],["例证","月球退行3.82cm/yr"]],
+  "客体·对象×配对：引力就是配对",
+  "wl.check：开普勒配平",
+  "两个天体互相绕，周期和距离锁死",
+  "不配平，轨道会算飘",
+  "轨道六根数必填",
+  "开普勒：配对的教科书公式","kepler"),
+
+AST_C("D4","恒星演化CTMC·主格",["✅教科书锚"],["CascadeGuard"],"decomp/post_child","质量参数化路径",
+  [["参数","初始质量＋金属丰度"],["路径","主序→红巨星→白矮星/中子星/黑洞"],["例证","太阳100亿年；>40M☉黑洞"]],
+  "客体·对象×编制：恒星演化=质量参数化CTMC",
+  "decomp：按质量/金属丰度走工序，驻留时间必填",
+  "一颗恒星怎么活、怎么死，出生质量就定了大半",
+  "不按模板，逐星人工维护会漂",
+  "驻留时间必填；点火失败留档",
+  "主格：正常四步死亡＋安静版N6946-BH1","stellar"),
+
+AST_C("D5","并合树",["✅教科书锚"],[],"seq/sew","Gaia-Sausage/45亿年",
+  [["并合","小并大、大再并"],["例证","Gaia–Sausage"],["未来","银河系–仙女座45亿年"]],
+  "客体·对象×编排：并合树是层级排单",
+  "sew：并合树排单，环检测",
+  "星系不是一下子长成的，是一口一口吃出来的",
+  "不排并合树，会把吸积史当原生",
+  "引力全连接；远场粗粒化",
+  "Gaia–Sausage：并合史挂在轨道上","merger"),
+
+AST_C("D6","多信使事件",["✅教科书锚"],["多信使"],"post/Event","GW170817 1.7s",
+  [["三签","引力波＋伽马暴＋千新星"],["时差","1.7秒"],["例证","GW170817"]],
+  "客体·对象×运行：一次事件多通道会签",
+  "post：多通道独立落账、时间戳互核",
+  "引力波先到，1.7秒后伽马暴，十天级千新星",
+  "单通道落账，会被误认成两个事件",
+  "通道独立＋时间戳互核",
+  "GW170817：三通道会签首例","gw170817"),
+
+AST_C("D7","巡天统计",["✅教科书锚"],[],"rollup/drilldown","Malmquist/ξ(r)",
+  [["抽样","Malmquist偏置"],["相关","ξ(r)=(r/r₀)^−1.8"],["例证","SDSS/DESI"]],
+  "客体·对象×统计：巡天是抽样审计",
+  "rollup：带选择效应的统计",
+  "巡天偏爱亮天体，不改正就会把亮样本当全样本",
+  "选择效应未申报=非法账目",
+  "√N必标；下钻标重构值",
+  "两点相关函数：星系成团的指纹","survey"),
+
+/* ---------- E 客体核·位置·它在哪 ---------- */
+AST_C("E1","轨道六根数",["✅教科书锚"],[],"Registry.register","配对户口",
+  [["六根数","半长轴/偏心率/倾角/升交点/近点幅角/平近点角"],["户口","缺根数=悬空账"],["例证","开普勒轨道"]],
+  "客体·位置×定义：轨道六根数=配对户口",
+  "reg.register：轨道六根数入册",
+  "想知道它在哪，得有六个数",
+  "缺根数，轨道就是悬空账",
+  "六根数必填",
+  "开普勒轨道：位置的户口",""),
+
+AST_C("E2","相空间张量积",["✅例证锚"],[],"combine_code/release_code","轨道×自转",
+  [["相空间","位置×速度"],["组合","轨道×自转"],["例证","星系盘位相"]],
+  "客体·位置×组合：位置×速度=相空间",
+  "combine：相空间张量积",
+  "只记位置不够，还要记它往哪走",
+  "漏掉速度，轨道会算错",
+  "相空间先定义再组合",
+  "Gaia：相空间的户口",""),
+
+AST_C("E3","开普勒配平",["✅教科书锚"],[],"Whitelist.add/check","T²=4π²a³/G(M+m)",
+  [["配平","周期与半长轴锁死"],["守恒","角动量L=mvr"],["例证","拉普拉斯–隆格–楞次矢量"]],
+  "客体·位置×配对：轨道配平",
+  "wl.check：开普勒配平＋角动量守恒",
+  "轨道闭合不是巧合，是额外守恒量的礼品",
+  "不配平，轨道会漂",
+  "角动量守恒必标",
+  "开普勒：配对的教科书公式",""),
+
+AST_C("E4","轨道演化工序",["✅教科书锚"],[],"decomp/post_child","潮汐/进动",
+  [["工序","进动、潮汐演化、吸积"],["参数","时标/耗散率"],["例证","月球退行3.82cm/yr"]],
+  "客体·位置×编制：轨道演化是工序",
+  "decomp：轨道演化拆成工序",
+  "轨道不是一成不变的，它在慢慢改",
+  "不记演化，会把今天当永远",
+  "时标必填；绝热/非绝热分账",
+  "月球退行：一笔正在进行的转账",""),
+
+AST_C("E5","三体混沌/李雅普诺夫",["✅教科书锚"],[],"seq/sew","三体无一般解析解",
+  [["解析","两体可解，三体无一般解析解"],["混沌","初值指数放大"],["时限","李雅普诺夫时限"]],
+  "客体·位置×编排：三体混沌",
+  "sew：N体数值编排＋李雅普诺夫时限",
+  "三个天体互相拽，长期不可预言",
+  "不给时限，会把短期外推当长期",
+  "混沌条款：输出必带李雅普诺夫时限",
+  "三体：计算不可约的引力显影","chaos"),
+
+AST_C("E6","潮汐撕裂/并合",["✅教科书锚"],[],"post/Event","TDE ASASSN-14li",
+  [["事件","恒星越过洛希极限被撕开"],["例证","ASASSN-14li"],["留档","force留breach"]],
+  "客体·位置×运行：轨道极端事件",
+  "post：TDE事件落账，force留档",
+  "靠太近，恒星会被黑洞撕成面条",
+  "不记TDE，会漏掉一类吸积账",
+  "极端事件force留档",
+  "ASASSN-14li：TDE样本",""),
+
+AST_C("E7","相空间统计",["✅例证锚"],[],"rollup/drilldown","Gaia相空间",
+  [["统计","相空间分布"],["例证","Gaia–Sausage偏心轨道"],["限制","下钻标重构值"]],
+  "客体·位置×统计：相空间也要统计",
+  "rollup：相空间分布",
+  "一群星怎么在相空间里排，能读出它的历史",
+  "只看位置分布，会漏掉运动学",
+  "下钻标重构值",
+  "Gaia–Sausage：相空间里的并合化石",""),
+
+/* ---------- F 客体核·变化·它怎么变 ---------- */
+AST_C("F1","演化道注册",["✅例证锚"],[],"Registry.register","OBAFGKM/光谱分类",
+  [["分类","OBAFGKM"],["注册","每颗恒星一个类字母户口"],["例证","光谱分类"]],
+  "客体·变化×定义：恒星类型先注册",
+  "reg.register：光谱分类入册",
+  "给恒星定类，就是给它发身份证",
+  "不分类，演化道无法索引",
+  "分类判据显式",
+  "OBAFGKM：恒星的字典",""),
+
+AST_C("F2","演化链",["✅教科书锚"],[],"decomp/post_child","主序→红巨星→白矮星",
+  [["链","主序→红巨星→行星状星云→白矮星"],["驻留","每阶段必有时标"],["例证","太阳100亿年"]],
+  "客体·变化×组合：演化链是账的接力",
+  "decomp：逐阶段拆子单",
+  "恒星的一生是一条流水线，每站都要停多久",
+  "不记阶段，演化会算成一步到位",
+  "驻留时间必填",
+  "太阳：主序约100亿年",""),
+
+AST_C("F3","洛希瓣/潮汐锁定",["✅教科书锚"],[],"Whitelist.add/check","洛希瓣/钱德拉塞卡",
+  [["配对","密近双星按对家双记"],["转移","洛希瓣质量转移"],["例证","白矮星吸积到1.44M☉"]],
+  "客体·变化×配对：双星要配对记账",
+  "wl.check：洛希瓣配平",
+  "一颗星把物质喂给另一颗，账要两边一起记",
+  "单边记，会漏掉转移的质量",
+  "密接双星禁单边记",
+  "钱德拉塞卡：转账到临界值触发结算","chandra"),
+
+AST_C("F4","驻留时间工序",["✅教科书锚"],[],"decomp/post_child","主序寿命/自由落时标",
+  [["驻留","主序寿命/自由落时标"],["工序","每阶段必有时标"],["例证","大质量星烧得快"]],
+  "客体·变化×编制：驻留时间必填",
+  "decomp：阶段驻留时间必填",
+  "恒星每个阶段待多久，是工序参数",
+  "不标时标，演化会失去时间感",
+  "驻留时间必填",
+  "大质量星：两头烧的蜡烛",""),
+
+AST_C("F5","并合树排单",["✅教科书锚"],[],"seq/sew","层级并合",
+  [["排单","小并大、大再并"],["例证","Gaia–Sausage"],["约束","引力全连接"]],
+  "客体·变化×编排：并合树是排单",
+  "sew：并合树排单，环检测",
+  "星系长大的顺序，是一张排单",
+  "不排单，会把并合史当一团乱麻",
+  "引力全连接；远场粗粒化",
+  "并合树：层级排单的总账",""),
+
+AST_C("F6","核合成铁拐点",["✅教科书锚"],[],"post/Event","铁之后吸能/超新星支付",
+  [["工序","氢→氦→碳→…→铁"],["拐点","铁之后不放能、改吸能"],["例证","SN1987A中微子先泄"]],
+  "客体·变化×运行：核合成逐层记账",
+  "post：逐层点燃，铁是拐点",
+  "烧到铁，账本从“放能”翻成“吸能”",
+  "不知道拐点，会把超新星当普通爆炸",
+  "铁之后必须借账，由超新星支付",
+  "SN1987A：99%能量走中微子",""),
+
+AST_C("F7","IMF/寿命统计",["✅教科书锚"],[],"rollup/drilldown","Salpeter -2.35",
+  [["分布","ξ(M)∝M^−2.35"],["统计","IMF＝工单比例"],["例证","Salpeter 1955"]],
+  "客体·变化×统计：IMF是工单比例",
+  "rollup：IMF/寿命统计",
+  "恒星工厂按固定比例发大单小单",
+  "不按IMF，星族统计会偏",
+  "IMF必标；下钻标重构值",
+  "Salpeter：恒星工厂的订单比例","imf"),
+
+/* ---------- G 记录核·对象·凭据 ---------- */
+AST_C("G1","光子入册",["✅例证锚"],[],"Registry.register","光子计数",
+  [["凭证","光子/引力波/中微子/陨石"],["注册","记录量子入册"],["例证","CCD光子计数"]],
+  "记录·对象×定义：光子=凭证",
+  "reg.register：光子入册",
+  "一次观测留下的痕迹，就是一张凭证",
+  "凭证不入册，事后无法追溯",
+  "无凭证不认账",
+  "光子计数：凭证的最小单位",""),
+
+AST_C("G2","多信使组合",["✅教科书锚"],["多信使"],"combine_code/release_code","四通道",
+  [["组合","电磁/引力波/中微子/宇宙线"],["独立","各通道独立落账"],["例证","GW170817"]],
+  "记录·对象×组合：多信使组合",
+  "combine：四通道组合，时间戳互核",
+  "同一场宇宙事件，四条通道各记一本账",
+  "只认一条通道，会漏掉其他证据",
+  "通道独立＋时间戳互核",
+  "GW170817：四通道会签",""),
+
+AST_C("G3","光子数守恒",["✅教科书锚"],[],"Whitelist.add/check","只红移不灭",
+  [["守恒","光子数沿途守恒"],["红移","只红移、不涂改"],["例证","宇宙学红移"]],
+  "记录·对象×配对：光子数也要配平",
+  "wl.check：光子数守恒",
+  "光子一路走，数量不丢，只是波长变长",
+  "不守恒，账本会被凭空改",
+  "光子数守恒；红移改正另记",
+  "真空：最不易篡改的账本通道",""),
+
+AST_C("G4","光谱线系",["✅教科书锚"],[],"decomp/post_child","凭证挂科目",
+  [["线系","每条谱线=一个科目"],["例证","氢线系/金属线"],["匹配","光谱指纹"]],
+  "记录·对象×编制：光谱线系=科目",
+  "decomp：光谱线系分类",
+  "每条谱线像一个科目，能读出元素和温度",
+  "不分类，光谱只是一堆线",
+  "线系先定义再匹配",
+  "光谱：不可伪造的出生证明",""),
+
+AST_C("G5","append-only真空",["✅教科书锚"],[],"seq/sew","真空通道只读",
+  [["时标","单调"],["操作","append-only"],["例证","真空光子只红移不灭"]],
+  "记录·对象×编排：真空通道只追加",
+  "sew：append-only",
+  "光子一旦发出，沿途只红移，不涂改",
+  "允许改写，宇宙账本就不可信",
+  "时标单调；sew禁环",
+  "真空：全宇宙最干净的账本通道",""),
+
+AST_C("G6","多签记录",["✅教科书锚"],["多信使"],"post/Event","GW170817三签",
+  [["双签","信号＋定标"],["多签","引力波＋伽马暴＋光学"],["例证","GW170817"]],
+  "记录·对象×运行：多签才有效",
+  "post：多通道同时落账",
+  "一条记录要几条通道都签字才算数",
+  "只签一条，会被误认成孤立事件",
+  "时间戳互核",
+  "GW170817：三签记录",""),
+
+AST_C("G7","冗余度/陨石同位素",["🔶结构对应"],[],"rollup/drilldown","N=N₀e^(−λt)",
+  [["冗余","副本数=签名者数"],["测年","N=N₀e^(−λt)"],["例证","陨石同位素"]],
+  "记录·对象×统计：冗余换可靠",
+  "rollup：同位素测年/冗余度",
+  "留多少份副本，才能在坏掉时救回来",
+  "不算冗余，归档可能一次就丢",
+  "冗余受通道容量约束",
+  "陨石：46亿年的固体档案","isotope"),
+
+/* ---------- H 记录核·位置·存哪 ---------- */
+AST_C("H1","存储位置注册",["🔶结构对应"],[],"Registry.register","星际空间/月壤",
+  [["存哪","星际空间/月壤/陨石"],["注册","地址先登记"],["例证","月球样本"]],
+  "记录·位置×定义：存哪先登记",
+  "reg.register：存储位置入册",
+  "记录存在哪，得先有个地址",
+  "地址不登记，副本会乱",
+  "未登记位置不存",
+  "月壤：存储位置的自然实体",""),
+
+AST_C("H2","多档案组合",["🔶结构对应"],[],"combine_code/release_code","陨石+光谱",
+  [["组合","陨石＋光谱＋撞击坑"],["互证","多档案交叉"],["例证","化学标签法"]],
+  "记录·位置×组合：多档案组合",
+  "combine：多档案组合",
+  "同一个事件，可能留下陨石、光谱、坑三类档案",
+  "只认一类，会丢交叉证据",
+  "档案一致才可组合",
+  "化学标签：多档案互证",""),
+
+AST_C("H3","同位素一致性",["🔶结构对应"],[],"Whitelist.add/check","交叉测年",
+  [["一致","多副本同位素一致"],["校验","交叉测年"],["例证","CAI 45.673亿年"]],
+  "记录·位置×配对：同位素要对账",
+  "wl.check：同位素一致性",
+  "几份样本的时钟要对得上，不然就是假账",
+  "不校验，坏样本会污染整本账",
+  "同事件多副本必须一致",
+  "CAI：太阳系时间零点",""),
+
+AST_C("H4","撞击坑固化",["✅教科书锚"],[],"decomp/post_child","月球撞击坑40亿年",
+  [["固化","撞击坑=事件固化"],["例证","月球40亿年保存"],["约束","无风化无板块"]],
+  "记录·位置×编制：撞击坑是归档工序",
+  "decomp：撞击坑固化",
+  "一次撞击，就在月面上盖一个永久的章",
+  "没有固化，历史会被抹掉",
+  "append-only；只读",
+  "月球：太阳系日志冷备份",""),
+
+AST_C("H5","存储DAG/只读锁",["🔶结构对应"],[],"seq/sew","真空只读",
+  [["只读","真空通道只读"],["DAG","存储DAG"],["例证","光子只红移"]],
+  "记录·位置×编排：存储DAG+只读锁",
+  "sew：存储DAG，只读锁",
+  "档案封好就只能读，不能改",
+  "不锁，138亿年的快照会被改花",
+  "archived后六路全封",
+  "真空：只读锁的自然版",""),
+
+AST_C("H6","光谱指纹",["✅教科书锚"],[],"replay_hash","化学标签法",
+  [["指纹","光谱=不可伪造的出生证明"],["考古","化学标签法"],["例证","Gaia–Sausage成员"]],
+  "记录·位置×运行：写入即固化",
+  "replay_hash：光谱指纹",
+  "每颗恒星的光谱，是它的出生证明",
+  "没有指纹，记录可被替换",
+  "哈希一致才认",
+  "化学标签：读光谱即读家谱",""),
+
+AST_C("H7","月球冷备份",["✅教科书锚"],[],"rollup/drilldown","append-only自然实体",
+  [["备份","月球=太阳系日志冷备份"],["保存","40亿年撞击坑"],["例证","阿波罗样本"]],
+  "记录·位置×统计：冷备份的性价比",
+  "rollup：副本数/可恢复度",
+  "月球把太阳系40亿年的日志冻在原地",
+  "不承认冷备份，会丢掉唯一历史",
+  "只读；不可干预",
+  "月球：append-only的自然实体",""),
+
+/* ---------- I 记录核·变化·怎么存 ---------- */
+AST_C("I1","红移改正",["✅教科书锚"],["红移汇兑"],"Registry.register","红移=汇率改写",
+  [["汇兑","红移=汇率改写"],["改正","跨红移读数必改正"],["例证","宇宙学红移"]],
+  "记录·变化×定义：红移就是汇率",
+  "reg.register：红移改正规则入册",
+  "看远处的光，要先按开票时刻的汇率折算",
+  "不改正，距离和亮度会全错",
+  "跨红移必改正",
+  "红移汇兑：天文包的全量执行",""),
+
+AST_C("I2","快照+事件链",["🔶结构对应"],[],"snapshot/replay_from","星系快照",
+  [["快照","星系/宇宙快照"],["重放","replay_from"],["例证","深场巡天"]],
+  "记录·变化×组合：快照+事件链",
+  "snapshot/replay_from",
+  "先拍一张快照，再接一串事件",
+  "没有快照，重放会从头跑很久",
+  "快照只读；事件链追加",
+  "深场巡天：宇宙的快照",""),
+
+AST_C("I3","视界外拒读",["🔶结构对应"],["光锥"],"post/Event","视界外不可读",
+  [["光锥","视界外不可读"],["存在","不因不可读而不存在"],["例证","可观测视界"]],
+  "记录·变化×配对：视界外不许读",
+  "post：视界外拒读",
+  "看不见的账不等于不存在，只是读不到",
+  "把视界外当不存在，会漏掉暗账",
+  "光锥管辖；不可读不记",
+  "可观测视界：光锥的最硬形式",""),
+
+AST_C("I4","四步关停/失败超新星",["✅教科书锚"],["CascadeGuard"],"CascadeGuard.advance","SN1987A/N6946-BH1",
+  [["四步","停流→清残→封账→散组织"],["正常版","超新星；中微子先泄"],["安静版","N6946-BH1直接坍缩"]],
+  "记录·变化×编制：恒星死亡四步关停",
+  "advance：四步关停",
+  "先停、再清、再封、最后散；也有不爆发直接消失的",
+  "跳步，账会带着在途腿封进去",
+  "四步严格顺序；候选例证标未定论",
+  "N6946-BH1：账面一直平、账本无声消失",""),
+
+AST_C("I5","并合树快照",["✅教科书锚"],[],"snapshot/replay_from","并合树快照",
+  [["快照","并合树快照"],["重放","replay_from"],["例证","Gaia–Sausage"]],
+  "记录·变化×编排：并合树快照",
+  "sew：快照树编排",
+  "并合史不是一张图，是一棵能分叉的树",
+  "没有树，分支历史会丢",
+  "子快照只读",
+  "Gaia–Sausage：并合树的化石",""),
+
+AST_C("I6","熵增/退相干",["🔶结构对应"],[],"post/Event","局部熵增",
+  [["扩散","记录伴随熵增"],["例证","退相干扩散"],["约束","dS≥0"]],
+  "记录·变化×运行：记录伴随熵增",
+  "post：熵增/退相干扩散",
+  "信息散出去，熵就涨，这是记录的代价",
+  "不算熵，会误以为记录无成本",
+  "dS≥0",
+  "熵增：记录的热账",""),
+
+AST_C("I7","宇宙学统计/哈勃张力",["✅教科书锚"],["悬账在册","唯一历史"],"rollup/drilldown","67.4 vs 73.2, 5σ",
+  [["两法","Planck 67.4±0.5 vs SH0ES 73.2±0.9"],["张力","约5σ，未结案"],["裁决","标准汽笛等第三路"]],
+  "记录·变化×统计：哈勃张力=悬账",
+  "rollup：两法不平必须显式挂账",
+  "两条路量同一个膨胀率，至今没有碰头",
+  "取平均抹平，就是假平账",
+  "悬账在册；禁取平均",
+  "标准汽笛：为裁决这笔悬账而生","hubble")
+];
+
+P.add(...AST_CELLS);
+if(P&&P.recheck)P.recheck();
+</script>
+<script>
+/* ================= 段5a：天文弹窗 1/4（starcat / hierarchy / kepler / stellar） ================= */
+(function(){
+"use strict";
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>1-Math.pow(1-clamp(t,0,1),3);
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+
+function txt(ctx,s,x,y,size,color,align,weight,font){
+  ctx.save();
+  ctx.font=(weight||"600")+" "+size+"px "+(font||"ui-sans-serif,system-ui");
+  ctx.fillStyle=color;ctx.textAlign=align||"left";
+  ctx.fillText(s,x,y);ctx.restore();
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||1;ctx.setLineDash(dash||[]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+function dot(ctx,x,y,r,color,glow){
+  ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=glow||0;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function circle(ctx,x,y,r,color,width){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||1.5;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+function starGlow(ctx,x,y,r,c1,c2){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);
+  g.addColorStop(0,c1);
+  g.addColorStop(.28,c2||"rgba(0,0,0,0)");
+  g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*3.2,0,Math.PI*2);ctx.fill();
+}
+function sky(ctx,W,H,t,opt){
+  opt=opt||{};
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#02040a");g.addColorStop(.55,"#050a14");g.addColorStop(1,"#010207");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(opt.milky!==false){
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.32);
+    const mg=ctx.createLinearGradient(0,-H*.26,0,H*.26);
+    mg.addColorStop(0,"rgba(18,30,52,0)");
+    mg.addColorStop(.28,"rgba(38,58,92,.10)");
+    mg.addColorStop(.5,"rgba(92,112,150,.16)");
+    mg.addColorStop(.72,"rgba(38,58,92,.08)");
+    mg.addColorStop(1,"rgba(18,30,52,0)");
+    ctx.fillStyle=mg;ctx.fillRect(-W,-H*.3,W*2,H*.6);
+    ctx.strokeStyle="rgba(0,0,0,.16)";ctx.lineWidth=H*.02;
+    for(let i=0;i<4;i++){
+      ctx.beginPath();ctx.moveTo(-W,-H*.12+i*H*.07);
+      ctx.bezierCurveTo(-W*.3,-H*.2+i*H*.1,W*.3,-H*.05+i*H*.06,W,H*.12+i*H*.04);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(opt.nebula){
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    opt.nebula.forEach(n=>{
+      const rg=ctx.createRadialGradient(n[0]*W,n[1]*H,0,n[0]*W,n[1]*H,n[3]*Math.min(W,H));
+      rg.addColorStop(0,n[2]);rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+    });
+    ctx.restore();
+  }
+  for(let i=0;i<280;i++){
+    const x=hash(i)*W,y=hash(i+77)*H;
+    const r=.35+hash(i+154)*1.25;
+    const q=hash(i+231);
+    const tw=.6+.4*Math.sin(t*(.4+q*1.2)+hash(i+308)*6.283);
+    const col=q<.16?"#9fc4ff":q<.34?"#ffe0b0":q<.52?"#ff9f7a":"#dfeaff";
+    ctx.globalAlpha=(.22+.78*hash(i+462))*tw;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
+    if(r>.95){
+      ctx.globalAlpha*=.32;ctx.strokeStyle=col;ctx.lineWidth=.55;
+      ctx.beginPath();ctx.moveTo(x-r*4,y);ctx.lineTo(x+r*4,y);
+      ctx.moveTo(x,y-r*4);ctx.lineTo(x,y+r*4);ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+function spiral(ctx,cx,cy,r,t,color){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.06);
+  for(let arm=0;arm<2;arm++){
+    ctx.strokeStyle=color;ctx.lineWidth=1.1;ctx.beginPath();
+    for(let i=0;i<=90;i++){
+      const th=i/90*Math.PI*2.2;
+      const rr=r*Math.exp(-th*.28);
+      const x=Math.cos(th+arm*Math.PI)*rr,y=Math.sin(th+arm*Math.PI)*rr*.55;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- D1 星表 = Registry ---------- */
+FX.starcat=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[
+    [.18,.35,"rgba(20,70,110,.28)",.28],
+    [.78,.62,"rgba(90,30,80,.22)",.24]
+  ]});
+  txt(ctx,"星表 = Registry",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"Gaia DR4：28亿目标 · 2026-12-02 发布",W/2,H*.165,12,"#8ea6bd","center");
+  for(let i=0;i<140;i++){
+    const q=hash(i+3);
+    const x=W*.20+q*W*.18+(hash(i+91)-.5)*W*.025;
+    const y=H*.26+q*H*.18+(hash(i+153)-.5)*H*.025;
+    ctx.fillStyle=`hsl(${lerp(215,18,q)},70%,75%)`;
+    ctx.globalAlpha=.5+.5*hash(i+219);
+    ctx.beginPath();ctx.arc(x,y,.6+q*.9,0,6.283);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  const x0=W*.18,w=W*.64,y=H*.585;
+  for(let i=0;i<70;i++){
+    const q=i/70;
+    ctx.fillStyle=`hsl(${lerp(215,18,q)},72%,70%)`;
+    ctx.fillRect(x0+q*w,y,w/70,9);
+  }
+  ["O","B","A","F","G","K","M"].forEach((s,i)=>
+    txt(ctx,s,x0+(i+.5)*w/7,y+20,11,"#cfe3ff","center"));
+  if(t%6>3){
+    ctx.save();ctx.strokeStyle="#f5c451";ctx.setLineDash([4,4]);ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(W*.79,H*.40,12,0,6.283);ctx.stroke();ctx.restore();
+    txt(ctx,"冥王星 2006：判据变更，降级留痕",W*.79,H*.45,11,"#f5c451","center");
+  }
+  txt(ctx,"Messier 110 · NGC 7840 · Gaia DR4 28亿",W/2,H*.79,12,"#cfe3ff","center");
+  txt(ctx,"主键=坐标＋历元；判据变更走红冲，不撕旧页",W/2,H*.90,11,"#8ea6bd","center");
+});
+
+/* ---------- D2 层级组合 ---------- */
+FX.hierarchy=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.55,.45,"rgba(80,50,120,.20)",.30]]});
+  const nodes=Array.from({length:55},(_,i)=>({x:hash(i+7)*W,y:hash(i+67)*H}));
+  ctx.strokeStyle="rgba(90,140,190,.13)";ctx.lineWidth=.7;
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+    const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y;
+    if(dx*dx+dy*dy<70*70){
+      ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);
+      ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();
+    }
+  }
+  [[.2,.3],[.7,.6],[.45,.75]].forEach(([x,y])=>{
+    const g=ctx.createRadialGradient(x*W,y*H,0,x*W,y*H,W*.08);
+    g.addColorStop(0,"rgba(120,170,255,.18)");g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g;ctx.fillRect(x*W-W*.1,y*H-W*.1,W*.2,W*.2);
+  });
+  spiral(ctx,W*.5,H*.48,Math.min(W,H)*.20,t,"rgba(160,200,255,.55)");
+  const g=ctx.createRadialGradient(W*.5,H*.48,0,W*.5,H*.48,W*.05);
+  g.addColorStop(0,"rgba(255,240,200,.9)");
+  g.addColorStop(.35,"rgba(180,200,255,.25)");
+  g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(W*.5,H*.48,W*.05,0,6.283);ctx.fill();
+  const labels=["双星","星团","星系","星系团","纤维"];
+  labels.forEach((s,i)=>txt(ctx,s,W*.12+i*W*.19,H*.78,11,"#8ea6bd","center"));
+  const q=(t%5)/5;
+  dot(ctx,W*.12+q*W*.76,H*.78,3,"#f5c451",8);
+  txt(ctx,"层级组合：维度相乘",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"拉尼亚凯亚超星系团：约10万个星系",W/2,H*.90,12,"#8ea6bd","center");
+});
+
+/* ---------- D3 开普勒配对 ---------- */
+FX.kepler=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.70,.25,"rgba(20,70,100,.22)",.26]]});
+  txt(ctx,"开普勒第三定律：T² = 4π²a³/[G(M+m)]",W/2,H*.10,15,"#f5c451","center");
+  const sx=W*.27,sy=H*.47;
+  starGlow(ctx,sx,sy,14,"rgba(255,240,190,1)","rgba(255,180,80,.25)");
+  dot(ctx,sx,sy,9,"#ffe8b0",16);
+  ctx.strokeStyle="rgba(120,170,220,.35)";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.ellipse(sx,sy,W*.17,H*.14,0,0,6.283);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(sx,sy,W*.31,H*.24,0,0,6.283);ctx.stroke();
+  const a1=W*.17,a2=W*.31,p2=Math.sqrt(8);
+  const ang1=t*Math.PI*2,ang2=t*Math.PI*2/p2;
+  const x1=sx+Math.cos(ang1)*a1,y1=sy+Math.sin(ang1)*H*.14;
+  const x2=sx+Math.cos(ang2)*a2,y2=sy+Math.sin(ang2)*H*.24;
+  dot(ctx,x1,y1,4.5,"#7ee2a0",8);
+  dot(ctx,x2,y2,5.5,"#43e0ff",8);
+  txt(ctx,"a=1，T=1",x1,y1-10,10,"#7ee2a0","center");
+  txt(ctx,"a=2，T=√8≈2.83",x2,y2-10,10,"#43e0ff","center");
+  const my=H*.82,mx=W*.18;
+  circle(ctx,mx,my,8,"#9fc4ff",2);
+  const dist=W*.10+((t%6)/6)*W*.035;
+  dot(ctx,mx+dist,my,3,"#dfeaff",4);
+  txt(ctx,"月球退行 3.82 cm/年（激光测月）",mx+dist+8,my+4,11,"#cfe3ff");
+  txt(ctx,"配平：轨道六根数必填；角动量守恒",W/2,H*.90,11,"#8ea6bd","center");
+});
+
+/* ---------- D4 主格：恒星演化 ---------- */
+FX.stellar=api=>{
+  const masses=[
+    {m:"0.05 M☉",r:7,c:"#ff8b6b",label:"褐矮星：点火失败",stage:"闸拒记录保留"},
+    {m:"1 M☉",r:11,c:"#ffe0b0",label:"白矮星",stage:"主序约100亿年"},
+    {m:"8 M☉",r:15,c:"#cfe0ff",label:"中子星",stage:"超新星"},
+    {m:"25 M☉",r:19,c:"#9fc4ff",label:"失败超新星候选",stage:"N6946-BH1：无声消失"},
+    {m:"40 M☉",r:23,c:"#7fb0ff",label:"黑洞",stage:"直接坍缩"}
+  ];
+  let manual=null,now=0;
+  api.on("pointerdown",()=>{
+    manual=((manual===null?Math.floor(now/5):manual)+1)%5;
+  });
+  api.raf(t=>{
+    now=t;
+    const{ctx,W,H}=api;
+    sky(ctx,W,H,t,{nebula:[
+      [.25,.35,"rgba(120,40,50,.25)",.30],
+      [.75,.55,"rgba(30,70,110,.20)",.26]
+    ]});
+    const idx=manual!==null?manual:Math.floor(t/5)%5;
+    const m=masses[idx];
+    txt(ctx,"恒星演化 = 质量参数化 CTMC",W/2,H*.09,17,"#f5c451","center");
+    txt(ctx,"初始质量＋金属丰度 → 工序路径与驻留时间",W/2,H*.15,11,"#8ea6bd","center");
+    const cx=W*.30,cy=H*.43;
+    starGlow(ctx,cx,cy,m.r*1.1,m.c,"rgba(0,0,0,0)");
+    dot(ctx,cx,cy,m.r,m.c,20);
+    ctx.save();ctx.strokeStyle=m.c;ctx.globalAlpha=.25;ctx.lineWidth=1;
+    for(let i=0;i<10;i++){
+      const a=i/10*6.283+t*.2;
+      ctx.beginPath();
+      ctx.moveTo(cx+Math.cos(a)*m.r*1.2,cy+Math.sin(a)*m.r*1.2);
+      ctx.lineTo(cx+Math.cos(a)*m.r*2.0,cy+Math.sin(a)*m.r*2.0);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const ph=Math.floor((t%6)/1.5);
+    if(ph===3&&m.r>=15){
+      if(idx===3){
+        const rr=Math.max(2,m.r*(1-((t%6)-4.5)/1.5));
+        ctx.fillStyle="#000";ctx.beginPath();ctx.arc(cx,cy,rr*1.15,0,6.283);ctx.fill();
+        ctx.strokeStyle="rgba(255,200,120,.5)";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(cx,cy,rr*1.45,0,6.283);ctx.stroke();
+        txt(ctx,"无声消失：没有爆发",cx,cy-m.r*2.2-8,10,"#ff8b6b","center");
+      }else{
+        const q=((t%6)-4.5)/1.5;
+        ctx.strokeStyle=`rgba(255,200,120,${.5*(1-q)})`;ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(cx,cy,m.r*(1+q*2.2),0,6.283);ctx.stroke();
+      }
+    }
+    const ax=W*.12,ay=H*.72,aw=W*.76;
+    line(ctx,ax,ay,ax+aw,ay,"rgba(90,140,190,.4)",1);
+    masses.forEach((mm,i)=>{
+      const x=ax+i/(masses.length-1)*aw;
+      dot(ctx,x,ay,3,i===idx?"#f5c451":"#4f8ef7",i===idx?10:0);
+      txt(ctx,mm.m,x,ay+14,9,i===idx?"#f5c451":"#8ea6bd","center");
+    });
+    ["停流","清残","封账","散组织"].forEach((s,i)=>
+      txt(ctx,s,W*.14+i*W*.18,H*.80,11,i===ph?"#f5c451":"#8ea6bd","center"));
+    txt(ctx,m.label,W*.30,H*.60,13,m.c,"center");
+    txt(ctx,m.stage,W*.30,H*.65,10,"#8ea6bd","center");
+    txt(ctx,"驻留时间必填；点火失败留档；N6946-BH1 为候选例证",
+      W/2,H*.90,10,"#8ea6bd","center");
+  });
+};
+
+if(P&&P.recheck)P.recheck();
+})();
+</script>
+<script>
+/* ================= 段5b：天文弹窗 2/4（merger / gw170817 / survey / lighttime） ================= */
+(function(){
+"use strict";
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>1-Math.pow(1-clamp(t,0,1),3);
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+
+function txt(ctx,s,x,y,size,color,align,weight,font){
+  ctx.save();
+  ctx.font=(weight||"600")+" "+size+"px "+(font||"ui-sans-serif,system-ui");
+  ctx.fillStyle=color;ctx.textAlign=align||"left";
+  ctx.fillText(s,x,y);ctx.restore();
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||1;ctx.setLineDash(dash||[]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+function dot(ctx,x,y,r,color,glow){
+  ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=glow||0;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function starGlow(ctx,x,y,r,c1,c2){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);
+  g.addColorStop(0,c1);
+  g.addColorStop(.28,c2||"rgba(0,0,0,0)");
+  g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*3.2,0,Math.PI*2);ctx.fill();
+}
+function sky(ctx,W,H,t,opt){
+  opt=opt||{};
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#02040a");g.addColorStop(.55,"#050a14");g.addColorStop(1,"#010207");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(opt.milky!==false){
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.32);
+    const mg=ctx.createLinearGradient(0,-H*.26,0,H*.26);
+    mg.addColorStop(0,"rgba(18,30,52,0)");
+    mg.addColorStop(.28,"rgba(38,58,92,.10)");
+    mg.addColorStop(.5,"rgba(92,112,150,.16)");
+    mg.addColorStop(.72,"rgba(38,58,92,.08)");
+    mg.addColorStop(1,"rgba(18,30,52,0)");
+    ctx.fillStyle=mg;ctx.fillRect(-W,-H*.3,W*2,H*.6);
+    ctx.strokeStyle="rgba(0,0,0,.16)";ctx.lineWidth=H*.02;
+    for(let i=0;i<4;i++){
+      ctx.beginPath();ctx.moveTo(-W,-H*.12+i*H*.07);
+      ctx.bezierCurveTo(-W*.3,-H*.2+i*H*.1,W*.3,-H*.05+i*H*.06,W,H*.12+i*H*.04);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(opt.nebula){
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    opt.nebula.forEach(n=>{
+      const rg=ctx.createRadialGradient(n[0]*W,n[1]*H,0,n[0]*W,n[1]*H,n[3]*Math.min(W,H));
+      rg.addColorStop(0,n[2]);rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+    });
+    ctx.restore();
+  }
+  for(let i=0;i<280;i++){
+    const x=hash(i)*W,y=hash(i+77)*H;
+    const r=.35+hash(i+154)*1.25;
+    const q=hash(i+231);
+    const tw=.6+.4*Math.sin(t*(.4+q*1.2)+hash(i+308)*6.283);
+    const col=q<.16?"#9fc4ff":q<.34?"#ffe0b0":q<.52?"#ff9f7a":"#dfeaff";
+    ctx.globalAlpha=(.22+.78*hash(i+462))*tw;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
+    if(r>.95){
+      ctx.globalAlpha*=.32;ctx.strokeStyle=col;ctx.lineWidth=.55;
+      ctx.beginPath();ctx.moveTo(x-r*4,y);ctx.lineTo(x+r*4,y);
+      ctx.moveTo(x,y-r*4);ctx.lineTo(x,y+r*4);ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+function spiral(ctx,cx,cy,r,t,color,rot){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate((rot||0)+t*.06);
+  for(let arm=0;arm<2;arm++){
+    ctx.strokeStyle=color;ctx.lineWidth=1.1;ctx.beginPath();
+    for(let i=0;i<=90;i++){
+      const th=i/90*Math.PI*2.2;
+      const rr=r*Math.exp(-th*.28);
+      const x=Math.cos(th+arm*Math.PI)*rr,y=Math.sin(th+arm*Math.PI)*rr*.55;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- D5 并合树 ---------- */
+FX.merger=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.5,.5,"rgba(80,50,120,.25)",.35]]});
+  const q=ease((t%8)/8);
+  const sep=lerp(W*.34,W*.05,q);
+  const cx=W*.5,cy=H*.44;
+  const drawGal=(x,y,r,col,rot)=>{
+    spiral(ctx,x,y,r,t,col,rot);
+    const g=ctx.createRadialGradient(x,y,0,x,y,r*.35);
+    g.addColorStop(0,"rgba(255,240,200,.9)");
+    g.addColorStop(.4,"rgba(180,200,255,.25)");
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*.35,0,6.283);ctx.fill();
+  };
+  drawGal(cx-sep/2,cy,Math.min(W,H)*.13,"rgba(140,190,255,.55)",0);
+  drawGal(cx+sep/2,cy,Math.min(W,H)*.10,"rgba(255,220,160,.55)",Math.PI);
+  ctx.strokeStyle="rgba(140,190,255,.18)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx-sep/2,cy);
+  ctx.bezierCurveTo(cx-sep*.2,cy-H*.15,cx+sep*.2,cy-H*.15,cx+sep/2,cy);ctx.stroke();
+  if(q>.7){
+    ctx.save();ctx.globalAlpha=(q-.7)/.3;
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,W*.10);
+    g.addColorStop(0,"rgba(255,240,200,.7)");g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,W*.10,H*.05,0,0,6.283);ctx.fill();
+    ctx.restore();
+  }
+  txt(ctx,"并合树 = 层级排单",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"银河系–仙女座：约45亿年后并合",W/2,H*.165,12,"#8ea6bd","center");
+  txt(ctx,"Gaia–Sausage：约80–100亿年前吞噬矮星系",W/2,H*.80,12,"#cfe3ff","center");
+  txt(ctx,"并合史挂在轨道上：读轨道即读家谱",W/2,H*.90,11,"#8ea6bd","center");
+});
+
+/* ---------- D6 GW170817 三通道会签 ---------- */
+FX.gw170817=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.5,.45,"rgba(90,40,90,.25)",.30]]});
+  txt(ctx,"GW170817：多信使 = 多签",W/2,H*.10,17,"#f5c451","center");
+  txt(ctx,"引力波先行 → 1.7秒后伽马暴 → 十天级千新星",W/2,H*.165,11,"#8ea6bd","center");
+  const cx=W*.5,cy=H*.42,p=t%8;
+  const sep=lerp(W*.13,W*.02,clamp(p/3,0,1));
+  let flash=0;
+  if(p>3&&p<4.2)flash=Math.sin((p-3)/1.2*Math.PI);
+  const ang=p*(1.5+p*.8);
+  const x1=cx+Math.cos(ang)*sep,y1=cy+Math.sin(ang)*sep*.6;
+  const x2=cx-Math.cos(ang)*sep,y2=cy-Math.sin(ang)*sep*.6;
+  if(p<3){
+    dot(ctx,x1,y1,5,"#9fc4ff",10);dot(ctx,x2,y2,5,"#ffe0b0",10);
+  }else{
+    starGlow(ctx,cx,cy,10,"rgba(255,255,255,.9)","rgba(255,200,120,.25)");
+    dot(ctx,cx,cy,6,"#fff",20);
+  }
+  for(let i=0;i<4;i++){
+    const q=((t*.35+i*.25)%1);
+    ctx.strokeStyle=`rgba(120,200,255,${.18*(1-q)})`;
+    ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(cx,cy,q*W*.22,0,6.283);ctx.stroke();
+  }
+  if(flash>0){
+    ctx.fillStyle=`rgba(255,255,255,${.5*flash})`;
+    ctx.beginPath();ctx.arc(cx,cy,W*.05*flash,0,6.283);ctx.fill();
+  }
+  const wy=H*.72,ww=W*.72,wx=W*.14;
+  line(ctx,wx,wy,wx+ww,wy,"rgba(90,140,190,.3)",1);
+  ctx.strokeStyle="rgba(120,220,255,.8)";ctx.lineWidth=1.2;ctx.beginPath();
+  for(let i=0;i<=120;i++){
+    const q=i/120;
+    const ph=q*q*40;
+    const amp=(.2+q)*H*.025;
+    const y=wy+Math.sin(ph)*amp;
+    i?ctx.lineTo(wx+q*ww,y):ctx.moveTo(wx+q*ww,y);
+  }
+  ctx.stroke();
+  ["引力波","并合","伽马暴","千新星"].forEach((s,i)=>
+    txt(ctx,s,W*.18+i*W*.21,H*.82,10,i===Math.floor(p/2)?"#f5c451":"#8ea6bd","center"));
+  txt(ctx,"三通道独立落账，时间戳互核",W/2,H*.90,11,"#8ea6bd","center");
+});
+
+/* ---------- D7 巡天统计 ---------- */
+FX.survey=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.25,.35,"rgba(20,60,100,.22)",.28]]});
+  txt(ctx,"巡天 = 抽样审计",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"选择效应必申报；两点相关函数 ξ(r)=(r/r₀)^−1.8",W/2,H*.165,11,"#8ea6bd","center");
+  const px=W*.10,py=H*.24,pw=W*.38,ph=H*.42;
+  ctx.strokeStyle="rgba(90,140,190,.35)";ctx.lineWidth=1;
+  ctx.strokeRect(px,py,pw,ph);
+  for(let i=0;i<180;i++){
+    const x=px+hash(i+5)*pw,y=py+hash(i+55)*ph;
+    const br=hash(i+105);
+    dot(ctx,x,y,.5+br*1.6,br>.8?"#ffe0b0":"#cfe3ff",br>.8?4:0);
+  }
+  const sx=px+((t%4)/4)*pw;
+  line(ctx,sx,py,sx,py+ph,"rgba(245,196,81,.5)",1,[3,3]);
+  const qx=W*.54,qy=H*.24,qw=W*.36,qh=H*.42;
+  ctx.strokeStyle="rgba(90,140,190,.35)";
+  ctx.strokeRect(qx,qy,qw,qh);
+  line(ctx,qx,qy+qh,qx+qw,qy+qh,"rgba(90,140,190,.5)",1);
+  line(ctx,qx,qy,qx,qy+qh,"rgba(90,140,190,.5)",1);
+  ctx.strokeStyle="rgba(120,220,255,.85)";ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<=60;i++){
+    const q=i/60;
+    const lr=-1+q*3;
+    const ly=-.8+q*(-3.6);
+    const x=qx+(lr+1)/3*qw;
+    const y=qy+qh-(ly+4.4)/3.6*qh;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.stroke();
+  txt(ctx,"log r",qx+qw-4,qy+qh+12,9,"#8ea6bd","right");
+  txt(ctx,"log ξ",qx-4,qy+10,9,"#8ea6bd","right");
+  ctx.save();ctx.strokeStyle="#ff8b6b";ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.arc(px+pw*.72,py+ph*.28,14,0,6.283);ctx.stroke();ctx.restore();
+  txt(ctx,"Malmquist：亮天体被偏爱",px+pw*.72,py+ph*.28-20,10,"#ff8b6b","center");
+  txt(ctx,"暗天体漏掉 → 亮样本≠全样本",W/2,H*.80,11,"#cfe3ff","center");
+  txt(ctx,"选择效应未申报=非法账目；√N必标",W/2,H*.90,11,"#8ea6bd","center");
+});
+
+/* ---------- B6 光行时间 ---------- */
+FX.lighttime=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.5,.3,"rgba(20,60,100,.25)",.30]]});
+  txt(ctx,"光行时间 = 在途腿",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"看得越远，看到的越早；距离=在途时长",W/2,H*.165,11,"#8ea6bd","center");
+  const cx=W*.5,apexY=H*.82;
+  ctx.save();
+  ctx.strokeStyle="rgba(120,220,255,.35)";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(cx,apexY);ctx.lineTo(cx-W*.30,H*.18);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,apexY);ctx.lineTo(cx+W*.30,H*.18);ctx.stroke();
+  ctx.fillStyle="rgba(80,180,255,.06)";
+  ctx.beginPath();ctx.moveTo(cx,apexY);
+  ctx.lineTo(cx-W*.30,H*.18);ctx.lineTo(cx+W*.30,H*.18);ctx.closePath();ctx.fill();
+  ctx.restore();
+  dot(ctx,cx,apexY,4,"#f5c451",10);
+  txt(ctx,"观测者",cx,apexY+14,10,"#f5c451","center");
+  const q=(t%5)/5;
+  const x=lerp(cx-W*.28,cx,q),y=lerp(H*.20,apexY,q);
+  dot(ctx,x,y,3,"#ffe0b0",8);
+  txt(ctx,"GN-z11：134亿年前",cx-W*.18,H*.20,10,"#cfe3ff","right");
+  txt(ctx,"仙女座：254万年前",cx+W*.18,H*.34,10,"#cfe3ff","left");
+  txt(ctx,"现在",cx,apexY+30,9,"#8ea6bd","center");
+  txt(ctx,"越远越早",cx,H*.16,9,"#8ea6bd","center");
+  txt(ctx,"光锥管辖：视界外的账不可读，但不因不可读而不存在",
+    W/2,H*.90,11,"#8ea6bd","center");
+});
+
+if(P&&P.recheck)P.recheck();
+})();
+</script>
+<script>
+/* ================= 段5c：天文弹窗 3/4（multimessenger / chaos / imf / chandra） ================= */
+(function(){
+"use strict";
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+
+function txt(ctx,s,x,y,size,color,align,weight,font){
+  ctx.save();
+  ctx.font=(weight||"600")+" "+size+"px "+(font||"ui-sans-serif,system-ui");
+  ctx.fillStyle=color;ctx.textAlign=align||"left";
+  ctx.fillText(s,x,y);ctx.restore();
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||1;ctx.setLineDash(dash||[]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+function dot(ctx,x,y,r,color,glow){
+  ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=glow||0;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function ellipse(ctx,x,y,rx,ry,color,width,dash){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||1;ctx.setLineDash(dash||[]);
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+function starGlow(ctx,x,y,r,c1,c2){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);
+  g.addColorStop(0,c1);
+  g.addColorStop(.28,c2||"rgba(0,0,0,0)");
+  g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*3.2,0,Math.PI*2);ctx.fill();
+}
+function sky(ctx,W,H,t,opt){
+  opt=opt||{};
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#02040a");g.addColorStop(.55,"#050a14");g.addColorStop(1,"#010207");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(opt.milky!==false){
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.32);
+    const mg=ctx.createLinearGradient(0,-H*.26,0,H*.26);
+    mg.addColorStop(0,"rgba(18,30,52,0)");
+    mg.addColorStop(.28,"rgba(38,58,92,.10)");
+    mg.addColorStop(.5,"rgba(92,112,150,.16)");
+    mg.addColorStop(.72,"rgba(38,58,92,.08)");
+    mg.addColorStop(1,"rgba(18,30,52,0)");
+    ctx.fillStyle=mg;ctx.fillRect(-W,-H*.3,W*2,H*.6);
+    ctx.strokeStyle="rgba(0,0,0,.16)";ctx.lineWidth=H*.02;
+    for(let i=0;i<4;i++){
+      ctx.beginPath();ctx.moveTo(-W,-H*.12+i*H*.07);
+      ctx.bezierCurveTo(-W*.3,-H*.2+i*H*.1,W*.3,-H*.05+i*H*.06,W,H*.12+i*H*.04);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(opt.nebula){
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    opt.nebula.forEach(n=>{
+      const rg=ctx.createRadialGradient(n[0]*W,n[1]*H,0,n[0]*W,n[1]*H,n[3]*Math.min(W,H));
+      rg.addColorStop(0,n[2]);rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+    });
+    ctx.restore();
+  }
+  for(let i=0;i<280;i++){
+    const x=hash(i)*W,y=hash(i+77)*H;
+    const r=.35+hash(i+154)*1.25;
+    const q=hash(i+231);
+    const tw=.6+.4*Math.sin(t*(.4+q*1.2)+hash(i+308)*6.283);
+    const col=q<.16?"#9fc4ff":q<.34?"#ffe0b0":q<.52?"#ff9f7a":"#dfeaff";
+    ctx.globalAlpha=(.22+.78*hash(i+462))*tw;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
+    if(r>.95){
+      ctx.globalAlpha*=.32;ctx.strokeStyle=col;ctx.lineWidth=.55;
+      ctx.beginPath();ctx.moveTo(x-r*4,y);ctx.lineTo(x+r*4,y);
+      ctx.moveTo(x,y-r*4);ctx.lineTo(x,y+r*4);ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+
+/* ---------- C5 多信使编排 ---------- */
+FX.multimessenger=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.5,.45,"rgba(80,40,90,.22)",.30]]});
+  txt(ctx,"多信使 = 多签",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"解析解（两体） vs N体数值；多通道时间戳互核",W/2,H*.165,11,"#8ea6bd","center");
+  const cx=W*.5,cy=H*.46;
+  const chans=[
+    {r:W*.13,c:"#43e0ff",name:"电磁",off:0},
+    {r:W*.20,c:"#9fc4ff",name:"引力波",off:.06},
+    {r:W*.27,c:"#ffe0b0",name:"中微子",off:.03},
+    {r:W*.34,c:"#ff9f7a",name:"宇宙线",off:.10}
+  ];
+  chans.forEach(ch=>{
+    ellipse(ctx,cx,cy,ch.r,ch.r*.55,ch.c+"55",1.2);
+    const q=((t*.25+ch.off)%1);
+    const a=q*Math.PI*2-Math.PI/2;
+    dot(ctx,cx+Math.cos(a)*ch.r,cy+Math.sin(a)*ch.r*.55,3,ch.c,8);
+    txt(ctx,ch.name,cx+Math.cos(a)*ch.r*1.08,
+      cy+Math.sin(a)*ch.r*.55*1.08+4,9,ch.c,"center");
+  });
+  const flash=Math.max(0,Math.sin((t%4)*Math.PI));
+  starGlow(ctx,cx,cy,8+flash*3,"rgba(255,255,255,.9)","rgba(255,200,120,.3)");
+  dot(ctx,cx,cy,5,"#fff",18);
+  txt(ctx,"四通道独立落账",W/2,H*.80,11,"#cfe3ff","center");
+  txt(ctx,"以可解析性为界；sew 禁环；时间戳互核",W/2,H*.90,10,"#8ea6bd","center");
+});
+
+/* ---------- E5 三体混沌 ---------- */
+FX.chaos=api=>{
+  let bs=init(),tr=[[],[],[]],last=0;
+  api.on("pointerdown",()=>{
+    bs=init();bs[0].vx+=.02;tr=[[],[],[]];
+  });
+  api.raf(t=>{
+    const dt=Math.min(.05,t-last);last=t;
+    step(bs,dt);
+    const{ctx,W,H}=api;
+    sky(ctx,W,H,t,{nebula:[[.2,.3,"rgba(60,40,90,.20)",.25]]});
+    for(let i=0;i<3;i++){
+      if(tr[i].length>1){
+        ctx.strokeStyle=bs[i].c+"66";ctx.lineWidth=1;ctx.beginPath();
+        tr[i].forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+        ctx.stroke();
+      }
+    }
+    bs.forEach((b,i)=>{
+      const x=W*.5+b.x*W*.32,y=H*.44+b.y*H*.30;
+      starGlow(ctx,x,y,b.r*1.2,b.c,"rgba(0,0,0,0)");
+      dot(ctx,x,y,b.r,b.c,10);
+      tr[i].push([x,y]);
+      if(tr[i].length>80)tr[i].shift();
+    });
+    if(bs.some(b=>Math.hypot(b.x,b.y)>1.8)){bs=init();tr=[[],[],[]];}
+    txt(ctx,"三体混沌：两体可解，三体无一般解析解",W/2,H*.10,17,"#f5c451","center");
+    txt(ctx,"初值差 10⁻⁶ → 轨道指数发散",W/2,H*.165,11,"#8ea6bd","center");
+    const q=(t%10)/10;
+    line(ctx,W*.15,H*.80,W*.85,H*.80,"rgba(90,140,190,.3)",2);
+    ctx.fillStyle="rgba(245,196,81,.5)";ctx.fillRect(W*.15,H*.80,W*.70*q,2);
+    txt(ctx,"李雅普诺夫时限",W/2,H*.78,10,"#f5c451","center");
+    txt(ctx,"点击画布扰动初值；输出必带李雅普诺夫时限",W/2,H*.90,10,"#8ea6bd","center");
+  });
+  function init(){
+    return [
+      {x:-.25,y:-.10,vx:.12,vy:.18,m:1.2,r:7,c:"#9fc4ff"},
+      {x:.25,y:-.10,vx:-.12,vy:-.18,m:1.0,r:6,c:"#ffe0b0"},
+      {x:0,y:.22,vx:0,vy:0,m:.8,r:5,c:"#ff9f7a"}
+    ];
+  }
+  function step(bs,dt){
+    const h=Math.min(.02,dt/2);
+    for(let s=0;s<2;s++){
+      const ax=[],ay=[];
+      for(let i=0;i<3;i++){
+        let fx=0,fy=0;
+        for(let j=0;j<3;j++)if(i!==j){
+          const dx=bs[j].x-bs[i].x,dy=bs[j].y-bs[i].y;
+          const r2=dx*dx+dy*dy+.002;
+          const inv=bs[j].m/Math.pow(r2,1.5);
+          fx+=dx*inv;fy+=dy*inv;
+        }
+        ax[i]=fx;ay[i]=fy;
+      }
+      for(let i=0;i<3;i++){
+        bs[i].vx+=ax[i]*h;bs[i].vy+=ay[i]*h;
+        bs[i].x+=bs[i].vx*h;bs[i].y+=bs[i].vy*h;
+      }
+    }
+  }
+};
+
+/* ---------- F7 IMF ---------- */
+FX.imf=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.25,.4,"rgba(120,40,60,.22)",.28]]});
+  txt(ctx,"IMF：ξ(M) ∝ M^−2.35",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"Salpeter 1955：恒星工厂按固定比例发大单小单",W/2,H*.165,11,"#8ea6bd","center");
+  const cx=W*.28,cy=H*.42,rad=W*.17;
+  const q=(t%5)/5;
+  for(let i=0;i<160;i++){
+    if(i>q*160)break;
+    const u=hash(i+31);
+    const m=clamp(.08*Math.pow(u,-1/1.35),.08,100);
+    const ang=hash(i+77)*6.283,rr=Math.sqrt(hash(i+153))*rad;
+    const x=cx+Math.cos(ang)*rr,y=cy+Math.sin(ang)*rr*.7;
+    const r=clamp(.5+Math.log10(m)*1.1,.5,4);
+    const c=m>8?"#9fc4ff":m>2?"#ffe0b0":"#ff9f7a";
+    dot(ctx,x,y,r,c,r>2.5?6:0);
+  }
+  const qx=W*.55,qy=H*.26,qw=W*.38,qh=H*.38;
+  ctx.strokeStyle="rgba(90,140,190,.35)";ctx.lineWidth=1;
+  ctx.strokeRect(qx,qy,qw,qh);
+  line(ctx,qx,qy+qh,qx+qw,qy+qh,"rgba(90,140,190,.5)",1);
+  line(ctx,qx,qy,qx,qy+qh,"rgba(90,140,190,.5)",1);
+  ctx.strokeStyle="rgba(120,220,255,.85)";ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<=60;i++){
+    const q2=i/60;
+    const lr=-1+q2*3;
+    const ly=-2.35*lr-1;
+    const x=qx+(lr+1)/3*qw;
+    const y=qy+qh-(ly+3.35)/3.35*qh;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.stroke();
+  txt(ctx,"log M",qx+qw-4,qy+qh+12,9,"#8ea6bd","right");
+  txt(ctx,"log ξ",qx-4,qy+10,9,"#8ea6bd","right");
+  txt(ctx,"O星少，M星多",W*.28,H*.68,10,"#cfe3ff","center");
+  txt(ctx,"大单小单比例固定",W/2,H*.80,11,"#cfe3ff","center");
+  txt(ctx,"IMF必标；下钻标重构值",W/2,H*.90,10,"#8ea6bd","center");
+});
+
+/* ---------- F3 钱德拉塞卡/Ia ---------- */
+FX.chandra=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.35,.4,"rgba(120,40,50,.22)",.28]]});
+  txt(ctx,"钱德拉塞卡极限 1.44 M☉ → Ia 标准烛光",W/2,H*.10,16,"#f5c451","center");
+  txt(ctx,"白矮星吸积到临界值 → 热失控 → Ia型超新星",W/2,H*.165,11,"#8ea6bd","center");
+  const cx=W*.36,cy=H*.44;
+  starGlow(ctx,cx,cy,15,"rgba(220,240,255,1)","rgba(140,180,255,.25)");
+  dot(ctx,cx,cy,11,"#e8f4ff",18);
+  ctx.strokeStyle="rgba(255,220,160,.35)";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.ellipse(cx,cy,W*.10,H*.045,-.25,0,6.283);ctx.stroke();
+  const bx=W*.12,by=H*.44;
+  starGlow(ctx,bx,by,10,"rgba(255,200,120,1)","rgba(255,140,60,.2)");
+  dot(ctx,bx,by,7,"#ffe0b0",12);
+  ctx.strokeStyle="rgba(255,220,160,.25)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(bx,by);
+  ctx.bezierCurveTo(W*.20,H*.30,W*.28,H*.30,cx-W*.02,cy-3);ctx.stroke();
+  const q=(t%8)/8,mass=q*1.44;
+  const gx=W*.62,gy=H*.30,gw=W*.26,gh=H*.045;
+  ctx.strokeStyle="rgba(90,140,190,.4)";ctx.strokeRect(gx,gy,gw,gh);
+  ctx.fillStyle="rgba(245,196,81,.55)";
+  ctx.fillRect(gx,gy,gw*clamp(mass/1.44,0,1),gh);
+  txt(ctx,"白矮星质量 "+mass.toFixed(2)+" / 1.44 M☉",gx,gy-8,10,"#cfe3ff");
+  if(mass>=1.44){
+    const f=(q-0.89)/.11;
+    ctx.strokeStyle=`rgba(255,200,120,${.7*(1-f)})`;ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(cx,cy,20+f*W*.12,0,6.283);ctx.stroke();
+  }
+  const lx=W*.15,ly=H*.72,lw=W*.70,lh=H*.10;
+  line(ctx,lx,ly+lh,lx+lw,ly+lh,"rgba(90,140,190,.3)",1);
+  ctx.strokeStyle="rgba(120,220,255,.8)";ctx.lineWidth=1.5;ctx.beginPath();
+  for(let i=0;i<=80;i++){
+    const q2=i/80;
+    const y=ly+lh-(Math.exp(-Math.pow((q2-.12)/.06,2))+.35*Math.exp(-q2*2))*lh;
+    i?ctx.lineTo(lx+q2*lw,y):ctx.moveTo(lx+q2*lw,y);
+  }
+  ctx.stroke();
+  txt(ctx,"Ia 光变：临界值保证重复性",lx+lw,ly-4,10,"#cfe3ff","right");
+  txt(ctx,"转账到临界值触发结算；标准烛光=制度是预付的观察",
+    W/2,H*.90,10,"#8ea6bd","center");
+});
+
+if(P&&P.recheck)P.recheck();
+})();
+</script>
+<script>
+/* ================= 段5d：天文弹窗 4/4（isotope / hubble） ================= */
+(function(){
+"use strict";
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+
+function txt(ctx,s,x,y,size,color,align,weight,font){
+  ctx.save();
+  ctx.font=(weight||"600")+" "+size+"px "+(font||"ui-sans-serif,system-ui");
+  ctx.fillStyle=color;ctx.textAlign=align||"left";
+  ctx.fillText(s,x,y);ctx.restore();
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||1;ctx.setLineDash(dash||[]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+}
+function dot(ctx,x,y,r,color,glow){
+  ctx.save();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=glow||0;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function starGlow(ctx,x,y,r,c1,c2){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);
+  g.addColorStop(0,c1);
+  g.addColorStop(.28,c2||"rgba(0,0,0,0)");
+  g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*3.2,0,Math.PI*2);ctx.fill();
+}
+function sky(ctx,W,H,t,opt){
+  opt=opt||{};
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#02040a");g.addColorStop(.55,"#050a14");g.addColorStop(1,"#010207");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(opt.milky!==false){
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.32);
+    const mg=ctx.createLinearGradient(0,-H*.26,0,H*.26);
+    mg.addColorStop(0,"rgba(18,30,52,0)");
+    mg.addColorStop(.28,"rgba(38,58,92,.10)");
+    mg.addColorStop(.5,"rgba(92,112,150,.16)");
+    mg.addColorStop(.72,"rgba(38,58,92,.08)");
+    mg.addColorStop(1,"rgba(18,30,52,0)");
+    ctx.fillStyle=mg;ctx.fillRect(-W,-H*.3,W*2,H*.6);
+    ctx.strokeStyle="rgba(0,0,0,.16)";ctx.lineWidth=H*.02;
+    for(let i=0;i<4;i++){
+      ctx.beginPath();ctx.moveTo(-W,-H*.12+i*H*.07);
+      ctx.bezierCurveTo(-W*.3,-H*.2+i*H*.1,W*.3,-H*.05+i*H*.06,W,H*.12+i*H*.04);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(opt.nebula){
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    opt.nebula.forEach(n=>{
+      const rg=ctx.createRadialGradient(n[0]*W,n[1]*H,0,n[0]*W,n[1]*H,n[3]*Math.min(W,H));
+      rg.addColorStop(0,n[2]);rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+    });
+    ctx.restore();
+  }
+  for(let i=0;i<280;i++){
+    const x=hash(i)*W,y=hash(i+77)*H;
+    const r=.35+hash(i+154)*1.25;
+    const q=hash(i+231);
+    const tw=.6+.4*Math.sin(t*(.4+q*1.2)+hash(i+308)*6.283);
+    const col=q<.16?"#9fc4ff":q<.34?"#ffe0b0":q<.52?"#ff9f7a":"#dfeaff";
+    ctx.globalAlpha=(.22+.78*hash(i+462))*tw;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
+    if(r>.95){
+      ctx.globalAlpha*=.32;ctx.strokeStyle=col;ctx.lineWidth=.55;
+      ctx.beginPath();ctx.moveTo(x-r*4,y);ctx.lineTo(x+r*4,y);
+      ctx.moveTo(x,y-r*4);ctx.lineTo(x,y+r*4);ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.55)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+
+/* ---------- G7 陨石同位素 ---------- */
+FX.isotope=api=>{
+  let mode=0;
+  api.on("pointerdown",()=>{mode=1-mode;});
+  api.raf(t=>{
+    const{ctx,W,H}=api;
+    sky(ctx,W,H,t,{nebula:[[.2,.3,"rgba(80,60,40,.20)",.26]]});
+    txt(ctx,"陨石同位素：N=N₀e^(−λt)",W/2,H*.10,17,"#f5c451","center");
+    txt(ctx,"同位素时钟只走不回；CAI 45.673亿年 = 太阳系 T0",
+      W/2,H*.165,11,"#8ea6bd","center");
+    const cx=W*.22,cy=H*.42,rr=Math.min(W,H)*.13;
+    ctx.save();
+    ctx.beginPath();
+    for(let i=0;i<14;i++){
+      const a=i/14*6.283,rad=rr*(.82+.18*hash(i+7));
+      const x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*.8;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();
+    const g=ctx.createRadialGradient(cx-rr*.3,cy-rr*.3,0,cx,cy,rr);
+    g.addColorStop(0,"#5a4a3a");g.addColorStop(.6,"#2c211a");g.addColorStop(1,"#120d09");
+    ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle="#8a7055";ctx.lineWidth=1.2;ctx.stroke();
+    ctx.restore();
+    for(let i=0;i<90;i++){
+      const a=hash(i+11)*6.283,rad=Math.sqrt(hash(i+23))*rr*.75;
+      const x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*.75;
+      dot(ctx,x,y,.6+hash(i+31)*1.2,
+        hash(i+41)>.7?"#f5c451":"#cfe3ff",hash(i+51)>.9?4:0);
+    }
+    ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx-rr*.4,cy-rr*.2);
+    ctx.lineTo(cx-rr*.05,cy+rr*.05);ctx.lineTo(cx+rr*.25,cy-rr*.1);ctx.stroke();
+    txt(ctx,"陨石：46亿年固体档案",cx,H*.60,10,"#cfe3ff","center");
+    const qx=W*.48,qy=H*.24,qw=W*.44,qh=H*.40;
+    ctx.strokeStyle="rgba(90,140,190,.35)";ctx.strokeRect(qx,qy,qw,qh);
+    line(ctx,qx,qy+qh,qx+qw,qy+qh,"rgba(90,140,190,.5)",1);
+    line(ctx,qx,qy,qx,qy+qh,"rgba(90,140,190,.5)",1);
+    const iso=[
+      {name:"U–Pb",lam:.45,c:"#43e0ff"},
+      {name:"K–Ar",lam:.90,c:"#f5c451"}
+    ];
+    iso.forEach((it,i)=>{
+      ctx.strokeStyle=it.c+(i===mode?"":"66");ctx.lineWidth=i===mode?2:1;
+      ctx.beginPath();
+      for(let j=0;j<=80;j++){
+        const tt=j/80*4.5;
+        const y=qy+qh-Math.exp(-it.lam*tt)*qh;
+        const x=qx+tt/4.5*qw;
+        j?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      }
+      ctx.stroke();
+    });
+    const it=iso[mode],th=Math.log(2)/it.lam;
+    const px=qx+th/4.5*qw;
+    line(ctx,px,qy,px,qy+qh,it.c+"66",1,[4,4]);
+    const tt=(t%6)/6*4.5,py=qy+qh-Math.exp(-it.lam*tt)*qh,pxx=qx+tt/4.5*qw;
+    dot(ctx,pxx,py,3.5,it.c,8);
+    txt(ctx,"t½="+th.toFixed(2),px,qy-4,10,it.c,"center");
+    txt(ctx,it.name+"  λ="+it.lam.toFixed(2),qx+qw-6,qy+14,10,it.c,"right");
+    txt(ctx,"点击切换同位素",qx+qw-6,qy+qh-8,9,"#8ea6bd","right");
+    txt(ctx,"冗余度=副本数=签名者数；坏一份，其他仍可校验",
+      W/2,H*.90,10,"#8ea6bd","center");
+  });
+};
+
+/* ---------- I7 哈勃张力 ---------- */
+FX.hubble=api=>api.raf(t=>{
+  const{ctx,W,H}=api;
+  sky(ctx,W,H,t,{nebula:[[.2,.3,"rgba(20,40,90,.25)",.28]]});
+  txt(ctx,"哈勃张力：会师律的真实悬账",W/2,H*.10,18,"#f5c451","center");
+  txt(ctx,"两条路量同一个膨胀率，至今没有碰头",W/2,H*.165,11,"#8ea6bd","center");
+  const px=W*.08,py=H*.24,pw=W*.38,ph=H*.22;
+  ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
+  for(let i=0;i<40;i++)for(let j=0;j<24;j++){
+    const v=hash(i*31+j*7+t*.02);
+    ctx.fillStyle=`hsl(${200+v*60},${50+v*20}%,${25+v*20}%)`;
+    ctx.fillRect(px+i/40*pw,py+j/24*ph,pw/40+1,ph/24+1);
+  }
+  ctx.restore();
+  ctx.strokeStyle="rgba(90,140,190,.4)";ctx.strokeRect(px,py,pw,ph);
+  txt(ctx,"Planck / CMB：67.4 ± 0.5",px+pw/2,py+ph+16,11,"#cfe3ff","center");
+  const lx=W*.56,ly=H*.24,lw=W*.36,lh=H*.22;
+  ctx.strokeStyle="rgba(90,140,190,.4)";ctx.strokeRect(lx,ly,lw,lh);
+  ["造父变星","Ia 超新星","距离阶梯"].forEach((s,i)=>{
+    const x=lx+lw*.12+i*lw*.30;
+    line(ctx,x,ly+lh*.2,x,ly+lh*.8,"rgba(245,196,81,.5)",1.5);
+    dot(ctx,x,ly+lh*(.25+i*.2),3,"#f5c451",6);
+    txt(ctx,s,x,ly+lh*.92,9,"#cfe3ff","center");
+  });
+  txt(ctx,"SH0ES：73.2 ± 0.9",lx+lw/2,ly+lh+16,11,"#cfe3ff","center");
+  const ax=W*.12,ay=H*.72,aw=W*.76,ah=H*.10;
+  line(ctx,ax,ay+ah,ax+aw,ay+ah,"rgba(90,140,190,.5)",1);
+  for(let i=0;i<=10;i++){
+    const v=65+i,x=ax+i/10*aw;
+    line(ctx,x,ay+ah,x,ay+ah+4,"rgba(90,140,190,.4)",1);
+    txt(ctx,v,x,ay+ah+16,9,"#8ea6bd","center");
+  }
+  const gauss=(mu,sig,c)=>{
+    ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<=100;i++){
+      const v=65+i/100*10;
+      const y=ay+ah-Math.exp(-Math.pow((v-mu)/sig,2))*ah;
+      const x=ax+(v-65)/10*aw;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.stroke();
+  };
+  gauss(67.4,.5,"#43e0ff");
+  gauss(73.2,.9,"#ff8b6b");
+  line(ctx,ax+(67.4-65)/10*aw,ay,ax+(67.4-65)/10*aw,ay+ah,"#43e0ff66",1,[4,4]);
+  line(ctx,ax+(73.2-65)/10*aw,ay,ax+(73.2-65)/10*aw,ay+ah,"#ff8b6b66",1,[4,4]);
+  txt(ctx,"5σ 未结案",ax+(70.3-65)/10*aw,ay-6,12,"#f5c451","center");
+  txt(ctx,"标准汽笛 ~70（第三路）",ax+(70-65)/10*aw,ay+ah+30,9,"#8ea6bd","center");
+  txt(ctx,"悬账在册；禁取平均抹平；等第三路裁决",
+    W/2,H*.90,10,"#8ea6bd","center");
+});
+
+if(P&&P.recheck)P.recheck();
+})();
+</script>
+
+<!-- ========== 数据段粘贴区结束 ========== -->
+
+<!-- ========== 弹窗动效粘贴区开始（段5a/5b/5c/5d粘这里） ========== -->
+<!-- ========== 弹窗动效粘贴区结束 ========== -->
+</body>
+</html>

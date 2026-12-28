@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>科技公司·智慧写字楼项目演示·7幕63格全剧（演示版V24.0）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",sans-serif;background:#f2f4f8;color:#222;padding:12px}
+.top{background:#1a2f5a;color:#fff;padding:12px 20px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px}
+.top h1{font-size:18px}
+.top .sub{font-size:12px;color:#bcd0f5;margin-top:3px}
+.topbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prog{font-size:12px;background:#0d1f45;padding:7px 14px;border-radius:16px}
+.navbtn{padding:9px 16px;border:none;border-radius:4px;background:#fff;color:#1a2f5a;font-size:13px;font-weight:bold;cursor:pointer}
+.navbtn:hover{background:#ffe082}
+.actbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.actbtn{flex:1;min-width:96px;padding:8px 4px;border:none;border-radius:6px;background:#e3e7ee;color:#444;font-size:12.5px;cursor:pointer}
+.actbtn:hover{background:#d3dae6}
+.actbtn.on{background:#1a2f5a;color:#fff;font-weight:bold}
+.mid{display:flex;gap:12px;align-items:flex-start}
+.menu{width:152px;flex-shrink:0;background:#fff;border-radius:8px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.grp{font-size:12px;font-weight:bold;color:#1a2f5a;padding:8px 6px 4px;border-bottom:1px solid #e3e7ee}
+.mi{font-size:13px;padding:6px 8px;border-radius:4px;cursor:pointer;color:#444;margin:2px 0}
+.mi:hover{background:#eef2fb}
+.mi.on{background:#1a2f5a;color:#fff;font-weight:bold}
+.main{flex:1;min-width:0}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{flex:1;text-align:center;font-size:13px;padding:8px 0;border-radius:6px 6px 0 0;background:#e3e7ee;color:#666;cursor:pointer}
+.tab:hover{background:#d3dae6}
+.tab.on{background:#1a2f5a;color:#fff;font-weight:bold}
+.stage{background:#fff;border-radius:0 0 8px 8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08);min-height:250px}
+.stage h2{font-size:17px;margin-bottom:6px}
+.tag{display:inline-block;background:#eef2fb;color:#1a2f5a;font-size:12px;padding:2px 10px;border-radius:10px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+th,td{border:1px solid #ddd;padding:6px 10px;text-align:left}
+th{background:#f5f7fa}
+input,select{padding:6px 8px;border:1px solid #bbb;border-radius:4px;font-size:13px;margin-right:6px}
+button{padding:7px 16px;border:none;border-radius:4px;background:#1a2f5a;color:#fff;font-size:13px;cursor:pointer;margin:4px 6px 4px 0}
+button:hover{background:#2a4a8f}
+button.warnb{background:#b71c1c}
+button.warnb:hover{background:#d32f2f}
+.msg{margin-top:10px;padding:10px 14px;border-radius:6px;font-size:14px;display:none}
+.msg.ok{display:block;background:#e8f5e9;border-left:4px solid #4caf50;color:#1b5e20}
+.msg.bad{display:block;background:#fdecea;border-left:4px solid #e53935;color:#b71c1c}
+.msg.info{display:block;background:#e3f2fd;border-left:4px solid #1e88e5;color:#0d47a1}
+.tree{font-family:Consolas,monospace;font-size:14px;background:#fafafa;padding:12px 16px;border:1px dashed #ccc;border-radius:6px;line-height:1.9;white-space:pre}
+.jf{color:#e65100;font-weight:bold}
+.note{font-size:13px;color:#555;margin-top:10px;border-top:1px dashed #ccc;padding-top:8px}
+.bottom{display:flex;gap:18px;background:#0d1f45;color:#dfe7f5;padding:14px;border-radius:8px;margin-top:12px;align-items:flex-start}
+.idx{width:325px;flex-shrink:0}
+.mx{display:grid;grid-template-columns:22px repeat(9,1fr);gap:3px}
+.mxh{height:22px;font-size:9px;display:flex;align-items:center;justify-content:center;color:#7288b8}
+.cell{height:22px;border-radius:3px;font-size:9px;display:flex;align-items:center;justify-content:center;background:#22355e;color:#7288b8}
+.cell.lit{background:#4a2c00;border:1px solid #ff9800;cursor:pointer;font-weight:bold;color:#ffc66d}
+.cell.done{background:#1b4d2b;border:1px solid #4caf50;color:#a5d6a7}
+.cell.cur{outline:2px solid #fff;outline-offset:1px}
+.card{flex:1;min-width:0}
+.card h4{font-size:14px;color:#ffd54f;border-bottom:2px solid #ffd54f;padding-bottom:6px;margin-bottom:8px}
+.cl{font-size:13.5px;line-height:1.7;margin:4px 0}
+.cl b{display:inline-block;width:78px;color:#90caf9;font-weight:normal}
+.foot{text-align:center;font-size:12px;color:#888;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>科技公司 · 智慧写字楼项目演示</h1>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="topbtns">
+    <div class="prog" id="prog"></div>
+    <button class="navbtn" id="btnPrev" onclick="nav(-1)">◀ 上一格</button>
+    <button class="navbtn" id="btnNext" onclick="nav(1)">下一格 ▶</button>
+  </div>
+</div>
+
+<div class="actbar" id="actbar"></div>
+
+<div class="mid">
+  <div class="menu" id="menu"></div>
+  <div class="main">
+    <div class="tabs" id="tabs"></div>
+    <div class="stage" id="stage"></div>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="idx"><div class="mx" id="mx"></div></div>
+  <div class="card" id="card"></div>
+</div>
+<div class="foot" id="foot"></div>
+
+<!-- ★ 全局登记表（必须在所有幕之前，勿动） -->
+<script>
+var ACTS = [];
+var DOM = [{k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},{k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},{k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}];
+var GRPS = [{t:'观察核 · 用户',ks:['A','B','C']},{t:'发生核 · 业务',ks:['D','E','F']},{t:'凭据核 · 财务',ks:['G','H','I']}];
+var STEPS7 = ['定义','组合','配对','编制','编排','运行','统计'];
+</script>
+
+<!-- ================= 第1幕 贴入区 ================= -->
+<script>
+/* ↓↓↓ 打开《第1幕.html》，从「// ---------- 基础数据 ----------」那行起，
+   一直选到「var RENDER = {...};」这一行为止（含），原样贴到下面这行之后。
+   注意：不要带 <script> 标签；贴到 var RENDER 行就停，后面的主控不要贴！ ↓↓↓ */
+// ---------- 基础数据 ----------
+var DOMAINS = [
+  {k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},
+  {k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},
+  {k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}
+];
+var GROUPS = [
+  {t:'观察核 · 用户',ks:['A','B','C']},
+  {t:'发生核 · 业务',ks:['D','E','F']},
+  {t:'凭据核 · 财务',ks:['G','H','I']}
+];
+var STEPS = ['定义','组合','配对','编制','编排','运行','统计'];
+var STEP2ACT = [1,2,3,4,4,5,5];
+var ORDER = ['A1','B1','C1','D1','E1','F1','G1','H1','I1'];
+var SHORT = {A1:'员工建档',B1:'岗位表',C1:'人事批权',D1:'设备字典',E1:'仓库树',F1:'库单五类',G1:'凭证类型',H1:'科目表',I1:'借贷铁律'};
+var visited = {};
+var cur = 'A1';
+
+var CARDS = {
+  A1:{pos:'A1格（A＝观察·对象，1＝定义）——全片开张第一格',core:'建花名册发工号，人事户口开张',plain:'给每个员工上户口：张工小李登记编号，系统从此认得他是谁',pain:'临时工外包是黑户，出事找不到人——现在人人有编号，谁干的活都追得到人',gate:'重号拒登：一号一人，登错当场拦'},
+  B1:{pos:'B1格（B＝观察·位置，1＝定义）——组织架构开张',core:'建岗位表，立签署位',plain:'公司设哪些岗、谁归谁管，一张岗位树画清楚',pain:'职责不清，出了事互相推——岗位就是责任座位，一个萝卜一个坑',gate:'岗位码唯一；批权只挂岗位不挂具体人——人走了制度还在'},
+  C1:{pos:'C1格（C＝观察·变化，1＝定义）',core:'定入转调离规则：谁有权批',plain:'入职离职调岗怎么走流程、谁签字，先立规矩再动人',pain:'人事乱动没人管——现在越权批无效，调动全程留痕',gate:'批权白名单：事管岗才有批权，别人批了系统不认'},
+  D1:{pos:'D1格（D＝发生·对象，1＝定义）',core:'建设备字典，物料户口开张',plain:'摄像头300一台、门禁1200一台，把家底编成册',pain:'采购买错型号、仓库记不清货——现在一物一码，全系统认得',gate:'重码拒登；没建档的东西进不了任何单据'},
+  E1:{pos:'E1格（E＝发生·位置，1＝定义）',core:'建仓库树：总仓→项目仓→楼栋→弱电井',plain:'货放哪，一层层画成树，最细到弱电井那个格子',pain:'货在哪儿说不清、盘点对不上——位置树让每件货有地址',gate:'无父节点拒挂；甲方暂存区单独标界份——别人的货不混自己账'},
+  F1:{pos:'F1格（F＝发生·变化，1＝定义）',core:'定库单五类：申购、入库、领料、调拨、退库',plain:'货的一切动作先分好类，动货必有一张单',pain:'口头拿货、白条领料——现在没单不动货',gate:'白名单外的单据系统不认，自创单据无效'},
+  G1:{pos:'G1格（G＝凭据·对象，1＝定义）',core:'定凭证类型：发票、验收单、收款单、暂估单',plain:'钱的证据分好类，每笔钱都有对应单据的长相',pain:'钱往来没凭据、口头结账——现在无据不认钱',gate:'类型外单据拒收；暂估单必须挂冲回条件，不许永远悬着'},
+  H1:{pos:'H1格（H＝凭据·位置，1＝定义）',core:'建科目表：库存、工程施工、应收、质保金',plain:'账本的目录先编好，每笔钱记哪一页提前定死',pain:'记账随手拍科目、月底对不上——现在每笔钱有固定户口',gate:'挂错层级拒记；过渡科目必配转出条件，不许永久挂账'},
+  I1:{pos:'I1格（I＝凭据·变化，1＝定义）——第1幕收官',core:'定借贷平衡铁律，全域统一',plain:'记账只有一条铁律：借多少贷多少，两边必须平',pain:'账平了业务却对不上——平账只是底线，横切验证在后面等着',gate:'借贷不平当场拒记；删除键不存在，改账只能红冲'}
+};
+
+// ---------- 演示数据 ----------
+var roster = [
+  {no:'001',name:'张工',post:'项目经理'},
+  {no:'002',name:'小李',post:'技术员'},
+  {no:'003',name:'老王',post:'施工员'},
+  {no:'004',name:'刘经理',post:'甲方对接'}
+];
+var posts = [
+  {code:'JL',name:'项目经理岗',right:'签项目单据'},
+  {code:'JS',name:'技术员岗',right:'编施工工序'},
+  {code:'SG',name:'施工员岗',right:'开领料单'},
+  {code:'KG',name:'库管岗',right:'管仓库树'},
+  {code:'RS',name:'事管岗',right:'批人事异动'},
+  {code:'KJ',name:'会计岗',right:'制凭证'}
+];
+var devices = [
+  {code:'SP-01',name:'摄像头',price:300},
+  {code:'SP-02',name:'门禁一体机',price:1200},
+  {code:'SP-03',name:'车位引导屏',price:2500},
+  {code:'SP-04',name:'NVR录像机',price:2000},
+  {code:'SP-05',name:'网线（每米）',price:2}
+];
+var vtypes = [
+  {t:'采购发票',note:'三单匹配用'},
+  {t:'验收单',note:'进度款前置'},
+  {t:'进度款申请',note:'凭验收单制证'},
+  {t:'收款单',note:'核销应收'},
+  {t:'暂估单',note:'冲回条件：票到自动冲',j:true}
+];
+
+// ---------- 演示区渲染（九格） ----------
+function rA1(){
+  var html = '<h2>演示：员工建档（花名册）</h2><span class="tag">观察·对象 × 定义 · 无户口不入账</span>';
+  html += '<table><tr><th>工号</th><th>姓名</th><th>岗位</th></tr>';
+  for(var i=0;i<roster.length;i++){
+    html += '<tr><td>'+roster[i].no+'</td><td>'+roster[i].name+'</td><td>'+roster[i].post+'</td></tr>';
+  }
+  html += '</table>';
+  html += '<div>工号：<input id="a1no" style="width:70px" placeholder="如005"> 姓名：<input id="a1name" style="width:90px"> <button onclick="a1reg()">登记入册</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试重号：工号输入001，看系统拦不拦</div>';
+  html += '<div class="msg" id="a1msg"></div>';
+  return html;
+}
+function a1reg(){
+  var no = document.getElementById('a1no').value.trim();
+  var nm = document.getElementById('a1name').value.trim();
+  var m = document.getElementById('a1msg');
+  if(!no || !nm){ m.className='msg info'; m.innerHTML='请先填工号和姓名（缺项系统不收）'; return; }
+  var dup = null;
+  for(var i=0;i<roster.length;i++){ if(roster[i].no === no){ dup = roster[i]; break; } }
+  if(dup){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒登：工号'+no+'已被'+dup.name+'占用——一号一人，人事户口不重号';
+  }else{
+    roster.push({no:no,name:nm,post:'待分配'});
+    show('A1');
+    var m2 = document.getElementById('a1msg');
+    m2.className='msg ok';
+    m2.innerHTML='✅ 登记成功：'+no+'·'+nm+'，人事户口开张（表格已加行）';
+  }
+}
+
+function rB1(){
+  var html = '<h2>演示：岗位表（组织架构开张）</h2><span class="tag">观察·位置 × 定义 · 岗位＝签署位</span>';
+  html += '<table><tr><th>岗位码</th><th>岗位名</th><th>本岗签署权</th></tr>';
+  for(var i=0;i<posts.length;i++){
+    html += '<tr><td>'+posts[i].code+'</td><td>'+posts[i].name+'</td><td>'+posts[i].right+'</td></tr>';
+  }
+  html += '</table>';
+  html += '<div>新岗位：码<input id="b1code" style="width:60px" placeholder="如CW"> 名<input id="b1name" style="width:100px"> <button onclick="b1add()">挂新岗</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试重码：岗位码输入JS（已被技术员岗占用）</div>';
+  html += '<div class="msg" id="b1msg"></div>';
+  html += '<div class="note">📌 批权只挂岗位不挂具体人——人走了，制度还在（白名单演示见本幕C1格）</div>';
+  return html;
+}
+function b1add(){
+  var c = document.getElementById('b1code').value.trim().toUpperCase();
+  var n = document.getElementById('b1name').value.trim();
+  var m = document.getElementById('b1msg');
+  if(!c || !n){ m.className='msg info'; m.innerHTML='请先填岗位码和岗位名'; return; }
+  var dup = null;
+  for(var i=0;i<posts.length;i++){ if(posts[i].code === c){ dup = posts[i]; break; } }
+  if(dup){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒登：岗位码'+c+'已被'+dup.name+'占用——岗位码唯一，签署位不重号';
+  }else{
+    posts.push({code:c,name:n,right:'待配置'});
+    show('B1');
+    var m2 = document.getElementById('b1msg');
+    m2.className='msg ok';
+    m2.innerHTML='✅ 新岗挂上：'+c+'·'+n+'，组织树开张（表格已加行）';
+  }
+}
+
+function rC1(){
+  var html = '<h2>演示：人事异动批权（白名单）</h2><span class="tag">观察·变化 × 定义 · 越权批无效</span>';
+  html += '<p style="font-size:14px;margin:8px 0">场景：老王（施工员）申请调岗，谁来批？选审批人后点批准：</p>';
+  html += '<select id="c1who"><option value="">——选审批人——</option><option value="ZG">张工（项目经理）</option><option value="SG">事管主任（事管岗）</option><option value="KJ">李会计（会计岗）</option></select> ';
+  html += '<button onclick="c1try()">批准调岗</button>';
+  html += '<div class="msg" id="c1msg"></div>';
+  html += '<div class="note">📌 批权白名单：人事异动批权只授事管岗——其他人批了系统不认</div>';
+  return html;
+}
+function c1try(){
+  var v = document.getElementById('c1who').value;
+  var m = document.getElementById('c1msg');
+  if(!v){ m.className='msg info'; m.innerHTML='请先选审批人'; return; }
+  if(v === 'SG'){
+    m.className='msg ok';
+    m.innerHTML='✅ 批准生效：事管岗批权在册，调岗流程启动、全程留痕（下一步走C2：解绑＋绑定）';
+  }else{
+    m.className='msg bad';
+    m.innerHTML='❌ 拒批：人事异动批权在事管岗白名单——'+(v==='ZG'?'项目经理':'会计')+'无权批，系统不认';
+  }
+}
+
+function rD1(){
+  var html = '<h2>演示：设备字典（物料户口开张）</h2><span class="tag">发生·对象 × 定义 · 无户口不入账</span>';
+  html += '<table><tr><th>设备码</th><th>名称</th><th>单价(元)</th></tr>';
+  for(var i=0;i<devices.length;i++){
+    html += '<tr><td>'+devices[i].code+'</td><td>'+devices[i].name+'</td><td>'+devices[i].price+'</td></tr>';
+  }
+  html += '</table>';
+  html += '<div>新设备：码<input id="d1code" style="width:70px" placeholder="如SP-06"> 名<input id="d1name" style="width:90px"> 价<input id="d1price" style="width:60px"> <button onclick="d1add()">建档</button> <button class="warnb" onclick="d1nobuild()">未建档设备开单测试</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试重码：设备码输入SP-01（摄像头已占用）</div>';
+  html += '<div class="msg" id="d1msg"></div>';
+  return html;
+}
+function d1add(){
+  var c = document.getElementById('d1code').value.trim().toUpperCase();
+  var n = document.getElementById('d1name').value.trim();
+  var p = document.getElementById('d1price').value.trim();
+  var m = document.getElementById('d1msg');
+  if(!c || !n){ m.className='msg info'; m.innerHTML='请填设备码和名称'; return; }
+  var dup = null;
+  for(var i=0;i<devices.length;i++){ if(devices[i].code === c){ dup = devices[i]; break; } }
+  if(dup){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒登：设备码'+c+'已被'+dup.name+'占用——一物一码，字典不重号';
+  }else{
+    devices.push({code:c,name:n,price:p||'—'});
+    show('D1');
+    var m2 = document.getElementById('d1msg');
+    m2.className='msg ok';
+    m2.innerHTML='✅ 建档成功：'+c+'·'+n+'，物料户口开张（表格已加行）';
+  }
+}
+function d1nobuild(){
+  var m = document.getElementById('d1msg');
+  m.className='msg bad';
+  m.innerHTML='❌ 拒开：交换机没建档（无户口），进不了任何单据——先建档再开单';
+}
+
+function rE1(){
+  var html = '<h2>演示：仓库树（位置开张）</h2><span class="tag">发生·位置 × 定义 · 无父节点拒挂</span>';
+  html += '<div class="tree">总仓\n├─ 项目仓（写字楼项目）\n│  ├─ 3号楼\n│  │  └─ 弱电井\n└─ 甲方暂存区 <span class="jf">【界份·挂账不确权】</span></div>';
+  html += '<div style="margin-top:8px">挂新节点：父节点<select id="e1parent"><option value="">——选父节点——</option><option value="ZC">总仓</option><option value="XM">项目仓</option></select> 节点名<input id="e1name" style="width:120px" placeholder="如：2号楼地下室"> <button onclick="e1add()">挂上去</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试不选父节点直接挂——看系统拦不拦</div>';
+  html += '<div class="msg" id="e1msg"></div>';
+  html += '<div class="note">📌 甲方暂存区是界份：甲供设备挂账不进公司资产，责任边界清楚（第2幕E2格细演）</div>';
+  return html;
+}
+function e1add(){
+  var p = document.getElementById('e1parent').value;
+  var n = document.getElementById('e1name').value.trim();
+  var m = document.getElementById('e1msg');
+  if(!p){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒挂：位置树无父不成节点——先指认挂在哪一支之下';
+  }else if(!n){
+    m.className='msg info';
+    m.innerHTML='请给新节点起个名';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 已挂到'+(p==='ZC'?'总仓':'项目仓')+'之下：'+n+'，位置户口开张';
+  }
+}
+
+function rF1(){
+  var html = '<h2>演示：库单五类（白名单）</h2><span class="tag">发生·变化 × 定义 · 没单不动货</span>';
+  html += '<p style="font-size:14px;margin:8px 0">合法单据类型（点击试用）：</p>';
+  html += '<div><button onclick="f1pick(this)">申购单</button><button onclick="f1pick(this)">入库单</button><button onclick="f1pick(this)">领料单</button><button onclick="f1pick(this)">调拨单</button><button onclick="f1pick(this)">退库单</button></div>';
+  html += '<div style="margin-top:8px">自创类型：<input id="f1new" style="width:120px" placeholder="如：借条"> <button class="warnb" onclick="f1newtype()">创建新类型</button></div>';
+  html += '<div class="msg" id="f1msg"></div>';
+  return html;
+}
+function f1pick(btn){
+  var m = document.getElementById('f1msg');
+  m.className='msg ok';
+  m.innerHTML='✅ '+btn.textContent+'模板就位——第3幕配对步正式启用（申购必配预算）';
+}
+function f1newtype(){
+  var v = document.getElementById('f1new').value.trim();
+  var m = document.getElementById('f1msg');
+  if(!v){
+    m.className='msg info';
+    m.innerHTML='先输入想创的类型名（试试：借条）';
+  }else{
+    m.className='msg bad';
+    m.innerHTML='❌ 拒收：'+v+'不在库单白名单——自创单据无效，没单不动货';
+  }
+}
+
+function rG1(){
+  var html = '<h2>演示：凭证类型（钱的证据分类）</h2><span class="tag">凭据·对象 × 定义 · 无据不认钱</span>';
+  html += '<table><tr><th>类型</th><th>用途/条件</th></tr>';
+  for(var i=0;i<vtypes.length;i++){
+    html += '<tr><td>'+vtypes[i].t+'</td>'+(vtypes[i].j?'<td class="jf">'+vtypes[i].note+'</td>':'<td>'+vtypes[i].note+'</td>')+'</tr>';
+  }
+  html += '</table>';
+  html += '<div>自创类型：<input id="g1new" style="width:130px" placeholder="如：口头承诺单"> <button class="warnb" onclick="g1newtype()">创建新类型</button></div>';
+  html += '<div class="msg" id="g1msg"></div>';
+  html += '<div class="note">📌 暂估单必挂冲回条件——不许永远悬着（第3幕H3格细演票到冲回）</div>';
+  return html;
+}
+function g1newtype(){
+  var v = document.getElementById('g1new').value.trim();
+  var m = document.getElementById('g1msg');
+  if(!v){
+    m.className='msg info';
+    m.innerHTML='先输入想创的类型名（试试：口头承诺单）';
+  }else{
+    m.className='msg bad';
+    m.innerHTML='❌ 拒收：'+v+'不在凭证类型表——类型外单据无效，无据不认钱';
+  }
+}
+
+function rH1(){
+  var html = '<h2>演示：科目表（账本目录）</h2><span class="tag">凭据·位置 × 定义 · 挂错层级拒记</span>';
+  html += '<div class="tree">资产类\n├─ 库存商品\n├─ 应收账款\n└─ 质保金（其他应收）\n成本类\n└─ 工程施工─材料费\n负债类\n├─ 应付账款\n└─ 暂估应付款 <span class="jf">【过渡科目：必配转出条件】</span></div>';
+  html += '<button class="warnb" onclick="h1wrong()">错挂测试：工程施工→库存商品之下</button>';
+  html += '<div class="msg" id="h1msg"></div>';
+  html += '<div class="note">📌 过渡科目必配转出条件——不许永久挂账</div>';
+  return html;
+}
+function h1wrong(){
+  var m = document.getElementById('h1msg');
+  m.className='msg bad';
+  m.innerHTML='❌ 拒记：科目挂错层级——工程施工是成本类，不能挂到资产类库存商品之下';
+}
+
+function rI1(){
+  var html = '<h2>演示：借贷平衡铁律</h2><span class="tag">凭据·变化 × 定义 · 不平拒记</span>';
+  html += '<div>借方(万)<input id="i1d" style="width:70px" value="10"> 贷方(万)<input id="i1c" style="width:70px" value="9"> <button onclick="i1post()">记账</button> <button class="warnb" onclick="i1del()">删除凭证</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">默认借10贷9——直接点记账，看系统拦不拦</div>';
+  html += '<div class="msg" id="i1msg"></div>';
+  html += '<div class="note">📌 删除键不存在：改账只能红冲（第3幕I3格细演）</div>';
+  return html;
+}
+function i1post(){
+  var d = parseFloat(document.getElementById('i1d').value);
+  var c = parseFloat(document.getElementById('i1c').value);
+  var m = document.getElementById('i1msg');
+  if(isNaN(d) || isNaN(c)){
+    m.className='msg info';
+    m.innerHTML='请输入数字';
+  }else if(d !== c){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒记：借贷不平（借'+d+'万 ≠ 贷'+c+'万）——铁律全域统一';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 记账成功：借贷平衡，账本开账';
+  }
+}
+function i1del(){
+  var m = document.getElementById('i1msg');
+  m.className='msg bad';
+  m.innerHTML='❌ 删除键不存在——错账只能红冲，冲回必留原单号';
+}
+
+var RENDER = {A1:rA1,B1:rB1,C1:rC1,D1:rD1,E1:rE1,F1:rF1,G1:rG1,H1:rH1,I1:rI1};
+
+
+/* ↑↑↑ 第1幕代码到此为止 ↑↑↑ */
+</script>
+<script>
+ACTS.push({no:1,actName:'发户口',sub:'第1幕·发户口（定义·9格：A1–I1）｜三核九域七步四环 · 演示版V24.0',foot:'本幕收官 → 第2幕（中标立项·组合）｜科技公司演示版 第1/7幕',mode:'grid',unit:'格',progTail:' 格已演示',progExtra:'全程63格·第1幕',steps:[1],rowsLit:[0],ORDER:ORDER,SHORT:SHORT,CARDS:CARDS,RENDER:RENDER,STEP2ACT:STEP2ACT,visited:visited,start:cur});
+</script>
+
+<!-- ================= 第2幕 贴入区 ================= -->
+<script>
+/* ↓↓↓ 打开《第2幕.html》，同样从「// ---------- 基础数据 ----------」贴到「var RENDER = {...};」为止 ↓↓↓ */
+// ---------- 基础数据 ----------
+var DOMAINS = [
+  {k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},
+  {k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},
+  {k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}
+];
+var GROUPS = [
+  {t:'观察核 · 用户',ks:['A','B','C']},
+  {t:'发生核 · 业务',ks:['D','E','F']},
+  {t:'凭据核 · 财务',ks:['G','H','I']}
+];
+var STEPS = ['定义','组合','配对','编制','编排','运行','统计'];
+var STEP2ACT = [1,2,3,4,4,5,5];
+var ORDER = ['A2','B2','C2','D2','E2','F2','G2','H2','I2'];
+var SHORT = {A2:'编制挂人',B2:'项目授权',C2:'调岗原子',D2:'设备归项目',E2:'库位分管',F2:'单据权限',G2:'三单匹配',H2:'科目路由',I2:'分录语法'};
+var visited = {};
+var cur = 'A2';
+
+var CARDS = {
+  A2:{pos:'A2格（A＝观察·对象，2＝组合）——九格点亮，进入组合',core:'按编制表把人组合进项目部',plain:'写字楼项目要10个人，照编制表挂人，张工挂帅',pain:'项目乱塞人、人工成本说不清——编制就是部门的BOM',gate:'超编拒挂：编制12最多挂12人，超一个不放行'},
+  B2:{pos:'B2格（B＝观察·位置，2＝组合）',core:'岗位×项目授权，责任到岗',plain:'张工管这个项目，他能看什么、能签什么全划定',pain:'谁能管什么说不清——现在授权跟岗位走，人走自动收回',gate:'未授权看不见项目入口；授权只挂岗位不挂人'},
+  C2:{pos:'C2格（C＝观察·变化，2＝组合）',core:'调岗＝解绑＋绑定，一步到位',plain:'换岗位是连着的两个动作，系统绑成一个整动作',pain:'调一半卡住、两边都不管——现在要么全成、要么全回滚',gate:'中途失败整体回滚，不留半拉子状态'},
+  D2:{pos:'D2格（D＝发生·对象，2＝组合）',core:'设备×项目：100台摄像头划归写字楼项目',plain:'哪批设备属于哪个项目、谁分管，挂清楚',pain:'设备混用、项目之间扯皮——现在设备有项目户口',gate:'未授权连申购入口都不显示，想买都点不了'},
+  E2:{pos:'E2格（E＝发生·位置，2＝组合）',core:'库位分管＋甲供设备入暂存区',plain:'老王管总仓；甲方供的摄像头单放暂存区，账挂他们头上',pain:'甲供材坏了算谁的——暂存区挂账不确权，责任边界清楚',gate:'越权动仓拒开；暂存区的货进不了公司资产账'},
+  F2:{pos:'F2格（F＝发生·变化，2＝组合）',core:'哪类单谁能开，按岗配权',plain:'领料单施工员能开，调拨单只有库管能开',pain:'谁都能开单、单据满天飞——现在单据自带权限',gate:'越权开单当场拒，系统不认野单据'},
+  G2:{pos:'G2格（G＝凭据·对象，2＝组合）',core:'三单匹配模板：订单×入库单×发票',plain:'付钱前先对三张单，货、票、账全齐才付款',pain:'付错钱、收假票——三单缺一对不上，钱就出不去',gate:'匹配模板缺一不生效'},
+  H2:{pos:'H2格（H＝凭据·位置，2＝组合）',core:'业务定科目走向：领料自动进工程施工',plain:'什么业务记什么账，提前定死路线',pain:'记账各记各的、口径不一——现在业务一动账自动走对页',gate:'无路由不记账，系统拒绝没户口的钱'},
+  I2:{pos:'I2格（I＝凭据·变化，2＝组合）——第2幕收官',core:'定分录语法：采购＝借库存贷应付',plain:'每类业务怎么写分录，先定好造句法',pain:'会计各写各的、月底打架——现在全公司一个语法',gate:'语法外分录拒写'}
+};
+
+// ---------- 演示数据 ----------
+var bians = [
+  {name:'项目经理岗',cap:1,has:1},
+  {name:'技术员岗',cap:2,has:2},
+  {name:'施工员岗',cap:4,has:4},
+  {name:'库管岗',cap:1,has:0},
+  {name:'事管岗',cap:1,has:1},
+  {name:'会计岗',cap:1,has:0}
+];
+
+// ---------- 演示区渲染（九格） ----------
+function rA2(){
+  var html = '<h2>演示：编制表挂人（部门BOM）</h2><span class="tag">观察·对象 × 组合 · 超编拒挂</span>';
+  html += '<table><tr><th>岗位</th><th>编制</th><th>已挂</th></tr>';
+  for(var i=0;i<bians.length;i++){
+    html += '<tr><td>'+bians[i].name+'</td><td>'+bians[i].cap+'</td><td>'+bians[i].has+'</td></tr>';
+  }
+  html += '</table>';
+  html += '<div>把小周挂到：<select id="a2post"><option value="KG">库管岗（空1）</option><option value="SG">施工员岗（已满）</option><option value="KJ">会计岗（空1）</option></select> <button onclick="a2try()">挂入编制</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试挂施工员——编制4已满，看系统拦不拦</div>';
+  html += '<div class="msg" id="a2msg"></div>';
+  return html;
+}
+function a2try(){
+  var v = document.getElementById('a2post').value;
+  var m = document.getElementById('a2msg');
+  if(v === 'SG'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒挂：施工员编制4已满（4/4）——编制就是部门的BOM，超一个不放行';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 挂入成功：小周 → '+(v==='KG'?'库管岗':'会计岗')+'——编制12人、实挂11人';
+  }
+}
+
+function rB2(){
+  var html = '<h2>演示：岗位×项目授权（责任到岗）</h2><span class="tag">观察·位置 × 组合 · 未授权不见入口</span>';
+  html += '<div class="tree">授权表（授权挂岗位，不挂人）\n├─ 项目经理岗 × 智慧写字楼项目 ✓\n├─ 库管岗 × 智慧写字楼项目 ✓\n└─ 会计岗 ×（无项目授权）</div>';
+  html += '<div>模拟登录：<select id="b2who"><option value="JL">项目经理岗（张工）</option><option value="KG">库管岗</option><option value="KJ">会计岗（李会计）</option></select> <button onclick="b2try()">看项目入口</button></div>';
+  html += '<div class="msg" id="b2msg"></div>';
+  html += '<div class="note">📌 授权只挂岗位不挂人——人走授权收回，新人上岗自动生效</div>';
+  return html;
+}
+function b2try(){
+  var v = document.getElementById('b2who').value;
+  var m = document.getElementById('b2msg');
+  if(v === 'KJ'){
+    m.className='msg bad';
+    m.innerHTML='❌ 入口不可见：会计岗无项目授权——智慧写字楼项目在菜单里压根不显示，想点都点不了';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 入口可见：本岗在授权表上——可看可签，责任即刻到岗';
+  }
+}
+
+function rC2(){
+  var html = '<h2>演示：调岗原子操作（解绑＋绑定一步完成）</h2><span class="tag">观察·变化 × 组合 · 不留半拉子</span>';
+  html += '<p style="font-size:14px;margin:8px 0">场景：小赵（技术员）调往施工员岗——两个动作必须绑成一个整动作：</p>';
+  html += '<button onclick="c2ok()">正常调岗（两步一步完成）</button>';
+  html += '<button class="warnb" onclick="c2fail()">模拟中途失败（看回滚）</button>';
+  html += '<div class="msg" id="c2msg"></div>';
+  html += '<div class="note">📌 原子操作：要么全成、要么全回滚——不留解绑成功、绑定失败的中间态</div>';
+  return html;
+}
+function c2ok(){
+  var m = document.getElementById('c2msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 调岗成功：解绑技术员＋绑定施工员，同一事务一次完成——岗位记录无缝衔接';
+}
+function c2fail(){
+  var m = document.getElementById('c2msg');
+  m.className='msg bad';
+  m.innerHTML='❌ 绑定失败（施工员编制满）→整体回滚：小赵仍在技术员岗——不留半拉子状态';
+}
+
+function rD2(){
+  var html = '<h2>演示：设备×项目（设备户口＋资管授权）</h2><span class="tag">发生·对象 × 组合 · 未授权不见申购入口</span>';
+  html += '<table><tr><th>设备</th><th>数量</th><th>归属项目</th><th>资管</th></tr>';
+  html += '<tr><td>SP-01 摄像头</td><td>100台</td><td>智慧写字楼</td><td>老王</td></tr>';
+  html += '<tr><td>SP-02 门禁一体机</td><td>30台</td><td>智慧写字楼</td><td>老王</td></tr>';
+  html += '</table>';
+  html += '<div>新设备码<input id="d2code" style="width:80px" placeholder="如SP-06"> 数量<input id="d2qty" style="width:60px" placeholder="如20"> <button onclick="d2add()">划归本项目</button> <button class="warnb" onclick="d2no()">未授权申购测试</button></div>';
+  html += '<div class="msg" id="d2msg"></div>';
+  html += '<div class="note">📌 设备有项目户口：属于哪个项目、谁分管一目了然——项目之间不扯皮</div>';
+  return html;
+}
+function d2add(){
+  var c = document.getElementById('d2code').value.trim().toUpperCase();
+  var q = document.getElementById('d2qty').value.trim();
+  var m = document.getElementById('d2msg');
+  if(!c){
+    m.className='msg info';
+    m.innerHTML='请先输入设备码（如SP-06）';
+    return;
+  }
+  m.className='msg ok';
+  m.innerHTML='✅ 划归成功：'+c+'×'+(q||'1')+' → 智慧写字楼项目，资管老王——设备户口开张';
+}
+function d2no(){
+  var m = document.getElementById('d2msg');
+  m.className='msg bad';
+  m.innerHTML='❌ 入口不显示：资管未授权的设备，申购菜单里压根没有——想买都点不了';
+}
+
+function rE2(){
+  var html = '<h2>演示：库位分管＋甲供暂存（界份）</h2><span class="tag">发生·位置 × 组合 · 越权拒开</span>';
+  html += '<div class="tree">总仓（库管：老王）\n├─ 项目仓（库管：老王）\n└─ 甲方暂存区 <span class="jf">【界份：甲供50台摄像头·挂账甲方】</span></div>';
+  html += '<div>操作人<select id="e2who"><option value="LW">老王（库管）</option><option value="XL">小李（技术员）</option></select> 动哪个仓<select id="e2wh"><option value="ZC">总仓</option><option value="JC">甲方暂存区</option></select> <button onclick="e2try()">动仓</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试：小李动总仓（越权）／老王动暂存区（界份）</div>';
+  html += '<div class="msg" id="e2msg"></div>';
+  html += '<div class="note">📌 甲供设备挂账不确权——进了暂存区也进不了公司资产账，坏了算甲方的，有据可查</div>';
+  return html;
+}
+function e2try(){
+  var w = document.getElementById('e2who').value;
+  var h = document.getElementById('e2wh').value;
+  var m = document.getElementById('e2msg');
+  if(w === 'XL'){
+    m.className='msg bad';
+    m.innerHTML='❌ 越权拒开：总仓/暂存区库管是老王——小李没有动仓授权';
+  }else if(h === 'JC'){
+    m.className='msg bad';
+    m.innerHTML='❌ 界份拦住：甲方暂存区甲供挂账不确权——公司只能看，动不了、入不了账';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 老王动总仓：授权在册，出入库正常执行';
+  }
+}
+
+function rF2(){
+  var html = '<h2>演示：库单×岗位权限（按岗配权）</h2><span class="tag">发生·变化 × 组合 · 越权拒开</span>';
+  html += '<table><tr><th>单据</th><th>谁可开</th></tr>';
+  html += '<tr><td>申购单</td><td>项目经理、库管</td></tr>';
+  html += '<tr><td>领料单</td><td>施工员</td></tr>';
+  html += '<tr><td>调拨单</td><td>库管</td></tr>';
+  html += '</table>';
+  html += '<div>开单人<select id="f2who"><option value="SG">老王（施工员）</option><option value="KG">库管老李</option></select> 单据<select id="f2doc"><option value="LL">领料单</option><option value="DB">调拨单</option></select> <button onclick="f2try()">试开单</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试：施工员开调拨单（越权）</div>';
+  html += '<div class="msg" id="f2msg"></div>';
+  return html;
+}
+function f2try(){
+  var w = document.getElementById('f2who').value;
+  var d = document.getElementById('f2doc').value;
+  var m = document.getElementById('f2msg');
+  if(w === 'SG' && d === 'DB'){
+    m.className='msg bad';
+    m.innerHTML='❌ 越权拒开：调拨单仅库管岗可开——系统不认野单据，单据自带权限';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 开单放行：岗位×单据在权限矩阵上——责任随单走';
+  }
+}
+
+function rG2(){
+  var html = '<h2>演示：三单匹配模板（票账货三对）</h2><span class="tag">凭据·对象 × 组合 · 缺一不付款</span>';
+  html += '<p style="font-size:14px;margin:8px 0">场景：采购摄像头20台×300＝6000元，付款前三单对齐：</p>';
+  html += '<div style="font-size:13px;line-height:2">';
+  html += '<label><input type="checkbox" id="g2a"> 订单 PO-001（摄像头20台·6000元）</label><br>';
+  html += '<label><input type="checkbox" id="g2b"> 入库单 RK-001（实收20台）</label><br>';
+  html += '<label><input type="checkbox" id="g2c"> 发票 FP-001（6000元）</label><br>';
+  html += '</div>';
+  html += '<button onclick="g2pay()">执行付款</button>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试只勾前两单（缺发票）再付款</div>';
+  html += '<div class="msg" id="g2msg"></div>';
+  html += '<div class="note">📌 匹配模板缺一不生效——付错钱、收假票，在三单这一关就被拦死</div>';
+  return html;
+}
+function g2pay(){
+  var a = document.getElementById('g2a').checked;
+  var b = document.getElementById('g2b').checked;
+  var c = document.getElementById('g2c').checked;
+  var m = document.getElementById('g2msg');
+  var miss = [];
+  if(!a){ miss.push('订单'); }
+  if(!b){ miss.push('入库单'); }
+  if(!c){ miss.push('发票'); }
+  if(miss.length > 0){
+    m.className='msg bad';
+    m.innerHTML='❌ 匹配不通过：缺'+miss.join('、')+'——三单不齐，6000元出不去';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 三单匹配通过：订单×入库×发票数量金额全对——付款放行6000元';
+  }
+}
+
+function rH2(){
+  var html = '<h2>演示：科目路由（业务定账页）</h2><span class="tag">凭据·位置 × 组合 · 无路由不记账</span>';
+  html += '<table><tr><th>业务</th><th>路由科目</th></tr>';
+  html += '<tr><td>领料出库</td><td>工程施工─材料费</td></tr>';
+  html += '<tr><td>采购入库</td><td>库存商品／应付账款</td></tr>';
+  html += '<tr><td>收到进度款</td><td>银行存款／应收账款</td></tr>';
+  html += '</table>';
+  html += '<div>业务<select id="h2biz"><option value="LL">领料出库</option><option value="CG">采购入库</option><option value="SK">收到进度款</option><option value="SB">老板垫资（未登记）</option></select> <button onclick="h2try()">记账试走</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试选老板垫资——无路由看系统拦不拦</div>';
+  html += '<div class="msg" id="h2msg"></div>';
+  return html;
+}
+function h2try(){
+  var v = document.getElementById('h2biz').value;
+  var m = document.getElementById('h2msg');
+  if(v === 'SB'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒记：老板垫资无科目路由——系统拒绝没户口的钱，先登记业务再入账';
+  }else if(v === 'LL'){
+    m.className='msg ok';
+    m.innerHTML='✅ 领料出库自动路由：借 工程施工─材料费 贷 库存商品——业务一动账自动走对页';
+  }else if(v === 'CG'){
+    m.className='msg ok';
+    m.innerHTML='✅ 采购入库自动路由：借 库存商品 贷 应付账款——业务一动账自动走对页';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 收到进度款自动路由：借 银行存款 贷 应收账款——业务一动账自动走对页';
+  }
+}
+
+function rI2(){
+  var html = '<h2>演示：分录语法（全公司一个语法）</h2><span class="tag">凭据·变化 × 组合 · 语法外拒写</span>';
+  html += '<table><tr><th>业务</th><th>标准分录（语法）</th></tr>';
+  html += '<tr><td>采购入库</td><td>借 库存商品 贷 应付账款</td></tr>';
+  html += '<tr><td>领料出库</td><td>借 工程施工 贷 库存商品</td></tr>';
+  html += '</table>';
+  html += '<div>业务<select id="i2biz"><option value="CG">采购入库</option><option value="LL">领料出库</option><option value="YB">野业务（如：老板私账混同）</option></select> <button onclick="i2try()">按语法写分录</button></div>';
+  html += '<div class="msg" id="i2msg"></div>';
+  html += '<div class="note">📌 分录语法全域统一——会计各写各的、月底打架，现在一个语法到底</div>';
+  return html;
+}
+function i2try(){
+  var v = document.getElementById('i2biz').value;
+  var m = document.getElementById('i2msg');
+  if(v === 'YB'){
+    m.className='msg bad';
+    m.innerHTML='❌ 语法外拒写：私账混同不是登记业务——分录语法外，写不进账本';
+  }else if(v === 'CG'){
+    m.className='msg ok';
+    m.innerHTML='✅ 语法放行：借 库存商品 贷 应付账款——全公司一个语法';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 语法放行：借 工程施工 贷 库存商品——全公司一个语法';
+  }
+}
+
+var RENDER = {A2:rA2,B2:rB2,C2:rC2,D2:rD2,E2:rE2,F2:rF2,G2:rG2,H2:rH2,I2:rI2};
+
+/* ↑↑↑ 第2幕代码到此为止 ↑↑↑ */
+</script>
+<script>
+ACTS.push({no:2,actName:'中标立项',sub:'第2幕·中标立项（组合·9格：A2–I2）｜三核九域七步四环 · 演示版V24.0',foot:'本幕收官 → 第3幕（采购预算·配对）｜科技公司演示版 第2/7幕',mode:'grid',unit:'格',progTail:' 格已演示',progExtra:'全程63格·第2幕',steps:[2],rowsLit:[1],ORDER:ORDER,SHORT:SHORT,CARDS:CARDS,RENDER:RENDER,STEP2ACT:STEP2ACT,visited:visited,start:cur});
+</script>
+
+<!-- ================= 第3幕 贴入区 ================= -->
+<script>
+/* ↓↓↓ 打开《第3幕.html》，同样从「// ---------- 基础数据 ----------」贴到「var RENDER = {...};」为止 ↓↓↓ */
+// ---------- 基础数据 ----------
+var DOMAINS = [
+  {k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},
+  {k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},
+  {k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}
+];
+var GROUPS = [
+  {t:'观察核 · 用户',ks:['A','B','C']},
+  {t:'发生核 · 业务',ks:['D','E','F']},
+  {t:'凭据核 · 财务',ks:['G','H','I']}
+];
+var STEPS = ['定义','组合','配对','编制','编排','运行','统计'];
+var STEP2ACT = [1,2,3,4,4,5,5];
+var ORDER = ['A3','B3','C3','D3','E3','F3','G3','H3','I3'];
+var SHORT = {A3:'人员岗对',B3:'调岗交接',C3:'离职在途',D3:'领料配对',E3:'调拨配对',F3:'申购预算',G3:'收款核销',H3:'暂估冲回',I3:'红冲配对'};
+var visited = {};
+var cur = 'A3';
+
+var CARDS = {
+  A3:{pos:'A3格（A＝观察·对象，3＝配对）——进入配对，万物必成对',core:'人员×岗位绑定对',plain:'张工挂上项目经理岗，这一对绑死：人在岗上、岗有人管',pain:'人岗两张皮、签字找不到责任人——绑定后责任即刻生效',gate:'未绑定打卡拒收：不在岗的人系统不认'},
+  B3:{pos:'B3格（B＝观察·位置，3＝配对）',core:'调岗必配交接人',plain:'老王要调走，先说清楚谁接手，接手人没定就不许动',pain:'人一走事就悬空——现在岗位从不空转，移动必留痕',gate:'无交接人拒调，一岗一位守恒不破'},
+  C3:{pos:'C3格（C＝观察·变化，3＝配对）',core:'离职前先清在途单据',plain:'老王手里还有3张没走完的领料单？清完再谈离职',pain:'人走账悬空——现在有在途就不放人，人走账不烂',gate:'在途未清，离职流程卡死在第一步'},
+  D3:{pos:'D3格（D＝发生·对象，3＝配对）',core:'领料必配对：减总仓＋增现场',plain:'领20台摄像头，必须同时写清装到3号楼东，一头减一头加',pain:'领出去就下落不明——现在每台货出门就有收货地址',gate:'不填去向，领料单直接拒开'},
+  E3:{pos:'E3格（E＝发生·位置，3＝配对）',core:'调拨配对：总仓→项目仓',plain:'货挪窝是两个动作：总仓减一个、项目仓加一个，同一笔完成',pain:'挪了货忘了账——现在移动即记账，两头同步',gate:'无配对不移动，单边挪货系统不认'},
+  F3:{pos:'F3格（F＝发生·变化，3＝配对）——本幕高潮，老板第一痛点',core:'申购单必须跟预算余额配对',plain:'项目预算75万封顶，已花40万，再申购38万就是78万，超线',pain:'老板最烦事后签字认超支——现在申购单提交按钮直接灰掉',gate:'提交前系统预演：批准后利润率22%＜25%底线，当场拒收'},
+  G3:{pos:'G3格（G＝凭据·对象，3＝配对）',core:'收款×应收核销：30万冲3号楼验收应收',plain:'收到30万，必须指认冲的是哪笔应收——这笔是3号楼验收款',pain:'钱收了不知道冲哪单——现在无主款挂待认领，不许瞎冲账',gate:'无ref拒核销，认领前这笔钱不许动'},
+  H3:{pos:'H3格（H＝凭据·位置，3＝配对）',core:'暂估对冲：发票到→冲暂估',plain:'货到了票没到先暂估，票一到自动冲回，账上不留尾巴',pain:'暂估挂着没人管——现在每笔暂估带冲回条件，到期自动找票',gate:'暂估必冲回，冲回必留原单号'},
+  I3:{pos:'I3格（I＝凭据·变化，3＝配对）——第3幕收官',core:'红冲配对：错账只能红冲，不能删',plain:'记错了账？对不起，删除键压根不存在，只能红冲重来',pain:'老板最怕会计悄悄改账——现在每笔改动留两笔痕',gate:'红冲必挂原单号，改账路径全程可查'}
+};
+
+// ---------- 演示区渲染（九格） ----------
+function rA3(){
+  var html = '<h2>演示：人员×岗位绑定对（责任到人）</h2><span class="tag">观察·对象 × 配对 · 未绑定打卡拒收</span>';
+  html += '<div class="tree">绑定表\n├─ 张工 × 项目经理岗 ✓（已绑定）\n└─ 小周 ×（无）——新来的，还没绑岗</div>';
+  html += '<div>打卡人<select id="a3who"><option value="ZG">张工（已绑岗）</option><option value="XZ">小周（未绑岗）</option></select> <button onclick="a3try()">打卡上岗</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试小周打卡——未绑岗看系统拦不拦</div>';
+  html += '<div class="msg" id="a3msg"></div>';
+  return html;
+}
+function a3try(){
+  var v = document.getElementById('a3who').value;
+  var m = document.getElementById('a3msg');
+  if(v === 'XZ'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒收：小周未绑定岗位——不在岗的人，系统不认，先绑岗再上岗';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 打卡通过：张工×项目经理岗在绑定表上——人在岗上、岗有人管';
+  }
+}
+
+function rB3(){
+  var html = '<h2>演示：调岗必配交接（位置移动留痕）</h2><span class="tag">观察·位置 × 配对 · 无交接人拒调</span>';
+  html += '<p style="font-size:14px;margin:8px 0">场景：老王（施工员）要调走——接手人是谁？</p>';
+  html += '<div>交接人<select id="b3to"><option value="">——不指定——</option><option value="LL">小刘（施工员）</option></select> <button onclick="b3try()">提交调岗</button></div>';
+  html += '<div class="msg" id="b3msg"></div>';
+  html += '<div class="note">📌 岗位从不空转：人一走事就悬空——先定接手人，才许动</div>';
+  return html;
+}
+function b3try(){
+  var v = document.getElementById('b3to').value;
+  var m = document.getElementById('b3msg');
+  if(!v){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒调：未指定交接人——一岗一位守恒不破，岗位不许空转';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 调岗放行：老王→调离，小刘接手——移动必留痕，责任无缝衔接';
+  }
+}
+
+function rC3(){
+  var html = '<h2>演示：离职前先清在途单据（人走账不烂）</h2><span class="tag">观察·变化 × 配对 · 在途未清卡死</span>';
+  html += '<div class="tree">老王的在途单据\n├─ 领料单 LL-012（摄像头20台→3号楼东）在途\n├─ 领料单 LL-015（网线200米）在途\n└─ 调拨单 DB-007（总仓→项目仓）在途</div>';
+  html += '<div><label><input type="checkbox" id="c3done"> 已清完3张在途单据</label> <button onclick="c3try()">提交离职申请</button></div>';
+  html += '<div class="msg" id="c3msg"></div>';
+  html += '<div class="note">📌 有在途就不放人——离职流程卡死在第一步，清完才许走下一步</div>';
+  return html;
+}
+function c3try(){
+  var ok = document.getElementById('c3done').checked;
+  var m = document.getElementById('c3msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 离职卡死在第一步：还有3张在途单据没走完——人走账不悬空，先清完再谈离职';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 在途清零，离职流程放行——人走账不烂，账目全程有主';
+  }
+}
+
+function rD3(){
+  var html = '<h2>演示：领料必配对（减总仓＋增现场）</h2><span class="tag">发生·对象 × 配对 · 不填去向拒开</span>';
+  html += '<div>数量<input id="d3qty" style="width:60px" value="20"> 台摄像头 去向<select id="d3to"><option value="">——不填——</option><option value="D">3号楼东</option><option value="X">3号楼西</option></select> <button onclick="d3try()">开领料单</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试不填去向直接开单——看系统拦不拦</div>';
+  html += '<div class="msg" id="d3msg"></div>';
+  html += '<div class="note">📌 领料＝两头记账：总仓减20、3号楼东加20——每台货出门就有收货地址</div>';
+  return html;
+}
+function d3try(){
+  var q = document.getElementById('d3qty').value;
+  var t = document.getElementById('d3to').value;
+  var m = document.getElementById('d3msg');
+  if(!t){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒开：未填去向——领出去的货必须有收货地址，不然下落不明';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 领料单放行：总仓−'+q+'台、'+(t==='D'?'3号楼东':'3号楼西')+'＋'+q+'台——同一笔两头同步';
+  }
+}
+
+function rE3(){
+  var html = '<h2>演示：调拨配对（移动即记账）</h2><span class="tag">发生·位置 × 配对 · 单边挪货不认</span>';
+  html += '<div>调拨方式<select id="e3how"><option value="ONE">只填出仓（单边）</option><option value="PAIR">出仓＋入仓（配对）</option></select> <button onclick="e3try()">提交调拨</button></div>';
+  html += '<div class="msg" id="e3msg"></div>';
+  html += '<div class="note">📌 货挪窝是两个动作：总仓减、项目仓加——同一笔完成，两头同步</div>';
+  return html;
+}
+function e3try(){
+  var v = document.getElementById('e3how').value;
+  var m = document.getElementById('e3msg');
+  if(v === 'ONE'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒提交：单边挪货系统不认——只出不入账就对不上，必须配对';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 调拨放行：总仓−、项目仓＋同一笔完成——移动即记账，两头同步';
+  }
+}
+
+function rF3(){
+  var html = '<h2>★演示：申购×预算配对（超支事前拦）</h2><span class="tag">发生·变化 × 配对 · 越线拒提交</span>';
+  html += '<table><tr><th>项目出生证</th><th>数字</th></tr>';
+  html += '<tr><td>合同额</td><td>100万</td></tr>';
+  html += '<tr><td>利润率底线（老板定）</td><td>25%</td></tr>';
+  html += '<tr><td>成本上限（倒算）</td><td>75万</td></tr>';
+  html += '<tr><td>已发生成本</td><td>40万</td></tr>';
+  html += '<tr><td>剩余额度</td><td>35万</td></tr>';
+  html += '</table>';
+  html += '<div>本次申购金额(万)<input id="f3amt" style="width:70px" value="38" oninput="f3unlock()"> <button id="f3btn" onclick="f3try()">提交申购单</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">默认38万直接提交——看老板最烦的事后超支签字怎么被事前取消</div>';
+  html += '<div class="msg" id="f3msg"></div>';
+  html += '<div class="note">📌 提交前系统预演：已花40万＋本单＝批准后成本——越线即拒，申购单根本提交不了</div>';
+  return html;
+}
+function f3unlock(){
+  var btn = document.getElementById('f3btn');
+  if(btn){ btn.disabled = false; btn.style.opacity = 1; }
+}
+function f3try(){
+  var amt = parseFloat(document.getElementById('f3amt').value);
+  var m = document.getElementById('f3msg');
+  if(isNaN(amt)){
+    m.className='msg info';
+    m.innerHTML='请输入金额（万）';
+    return;
+  }
+  var total = 40 + amt;
+  var rate = (100 - total);
+  if(total > 75){
+    var btn = document.getElementById('f3btn');
+    btn.disabled = true;
+    btn.style.opacity = 0.4;
+    m.className='msg bad';
+    m.innerHTML='❌ 拒提交：批准后成本'+total+'万＞预算上限75万——利润率'+rate+'%＜25%底线，申购单提交不了（按钮已锁），事后签字这道工序直接取消';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 放行：批准后成本'+total+'万≤75万——利润率'+rate+'%，踩线达标，申购单提交成功';
+  }
+}
+
+function rG3(){
+  var html = '<h2>演示：收款×应收核销（钱不乱冲）</h2><span class="tag">凭据·对象 × 配对 · 无ref拒核销</span>';
+  html += '<div class="tree">应收台账\n├─ 3号楼验收应收 30万（未收）\n└─ 车位引导屏验收应收 12万（未收）</div>';
+  html += '<div>收到30万，认领哪笔：<select id="g3to"><option value="">——不认领——</option><option value="A">3号楼验收应收30万</option><option value="B">车位屏验收应收12万</option></select> <button onclick="g3try()">执行核销</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试不认领直接核销——看系统拦不拦</div>';
+  html += '<div class="msg" id="g3msg"></div>';
+  return html;
+}
+function g3try(){
+  var v = document.getElementById('g3to').value;
+  var m = document.getElementById('g3msg');
+  if(!v){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒核销：没指认冲哪笔应收——无主款只能挂待认领，不许瞎冲';
+  }else if(v === 'A'){
+    m.className='msg ok';
+    m.innerHTML='✅ 核销放行：30万→3号楼验收应收，应收清零，台账对上';
+  }else{
+    m.className='msg bad';
+    m.innerHTML='❌ 拒核销：应收12万对不上收款30万——金额不符，系统不认';
+  }
+}
+
+function rH3(){
+  var html = '<h2>演示：暂估对冲（票到自动冲回）</h2><span class="tag">凭据·位置 × 配对 · 暂估必冲回</span>';
+  html += '<p style="font-size:14px;margin:8px 0">场景：摄像头30台货到、票未到——先暂估入账6万：</p>';
+  html += '<button onclick="h3a()">暂估入账（票未到）</button>';
+  html += '<button onclick="h3b()">发票到了·执行冲回</button>';
+  html += '<button class="warnb" onclick="h3c()">想直接抹掉暂估</button>';
+  html += '<div class="msg" id="h3msg"></div>';
+  html += '<div class="note">📌 暂估必冲回：冲回必留原单号——账上不留尾巴</div>';
+  return html;
+}
+function h3a(){
+  var m = document.getElementById('h3msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 暂估入账6万（ZG-001）：带冲回条件——票到自动冲，不许永远悬着';
+}
+function h3b(){
+  var m = document.getElementById('h3msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 冲回执行：红冲暂估6万＋按票重记——原单ZG-001留痕，账上不留尾巴';
+}
+function h3c(){
+  var m = document.getElementById('h3msg');
+  m.className='msg bad';
+  m.innerHTML='❌ 拒抹：暂估只能冲回、不能直接删——删了账就断链，冲回必留原单号';
+}
+
+function rI3(){
+  var html = '<h2>演示：红冲配对（错账只能红冲）</h2><span class="tag">凭据·变化 × 配对 · 删除键不存在</span>';
+  html += '<p style="font-size:14px;margin:8px 0">场景：一笔错账−3万要处理：</p>';
+  html += '<button class="warnb" onclick="i3del()">找删除键</button>';
+  html += '<div>原单号<input id="i3no" style="width:100px" placeholder="如YD-001"> <button onclick="i3try()">执行红冲</button></div>';
+  html += '<div class="msg" id="i3msg"></div>';
+  html += '<div class="note">📌 每笔改动留两笔痕——老板最怕的悄悄改账，在这里被结构拦死</div>';
+  return html;
+}
+function i3del(){
+  var m = document.getElementById('i3msg');
+  m.className='msg bad';
+  m.innerHTML='❌ 删除键压根不存在——错账只能红冲，改账路径全程可查';
+}
+function i3try(){
+  var v = document.getElementById('i3no').value.trim();
+  var m = document.getElementById('i3msg');
+  if(!v){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒冲：红冲必挂原单号——没有原单索引的红冲，系统不认';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 红冲执行：红字−3万＋重记，挂原单'+v+'——新旧两笔都在，全程可倒查';
+  }
+}
+
+var RENDER = {A3:rA3,B3:rB3,C3:rC3,D3:rD3,E3:rE3,F3:rF3,G3:rG3,H3:rH3,I3:rI3};
+
+/* ↑↑↑ 第3幕代码到此为止 ↑↑↑ */
+</script>
+<script>
+ACTS.push({no:3,actName:'采购预算',sub:'第3幕·采购预算（配对·9格：A3–I3）｜三核九域七步四环 · 演示版V24.0',foot:'本幕收官 → 第4幕（施工上墙·编制＋编排）｜科技公司演示版 第3/7幕',mode:'grid',unit:'格',progTail:' 格已演示',progExtra:'全程63格·第3幕',steps:[3],rowsLit:[2],ORDER:ORDER,SHORT:SHORT,CARDS:CARDS,RENDER:RENDER,STEP2ACT:STEP2ACT,visited:visited,start:cur});
+</script>
+
+<!-- ================= 第4幕 贴入区 ================= -->
+<script>
+/* ↓↓↓ 打开《第4幕.html》，同样从「// ---------- 基础数据 ----------」贴到「var RENDER = {...};」为止 ↓↓↓ */
+// ---------- 基础数据 ----------
+var DOMAINS = [
+  {k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},
+  {k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},
+  {k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}
+];
+var GROUPS = [
+  {t:'观察核 · 用户',ks:['A','B','C']},
+  {t:'发生核 · 业务',ks:['D','E','F']},
+  {t:'凭据核 · 财务',ks:['G','H','I']}
+];
+var STEPS = ['定义','组合','配对','编制','编排','运行','统计'];
+var STEP2ACT = [1,2,3,4,4,5,5];
+var ORDER = ['A4','B4','C4','D4','E4','F4','G4','H4','I4','A5','B5','C5','D5','E5','F5','G5','H5','I5'];
+var SHORT = {A4:'派工单',B4:'作业段',C4:'变更单',D4:'作业单',E4:'库位分配',F4:'任务单',G4:'验收单',H4:'成本归集',I4:'凭证草稿',A5:'排班表',B5:'施工顺序',C5:'异动顺序',D5:'安装顺序',E5:'物流动线',F5:'工序链',G5:'结算顺序',H5:'月结顺序',I5:'审核链'};
+var visited = {};
+var cur = 'A4';
+
+var CARDS = {
+  A4:{pos:'A4格（A＝观察·对象，4＝编制）——编制开张：把方案编出来',core:'派工单编制：活跟人走',plain:'明天装摄像头40台，派谁去，先编单再干活',pain:'口头派活、工时说不清——现在活有单、人有责',gate:'未绑岗不派工：人没户口进不了派工单'},
+  B4:{pos:'B4格（B＝观察·位置，4＝编制）',core:'作业段划分：3号楼东西两段',plain:'楼划成段，各派各队、各算各进度',pain:'一锅粥施工、进度没法考核——划段后一目了然',gate:'作业段不清拒编：派工没有落点'},
+  C4:{pos:'C4格（C＝观察·变化，4＝编制）',core:'变更单编制：甲方加20个点位',plain:'变更必带影响评估：工作量、成本、工期三项',pain:'口头变更、干了白干——现在变更留痕、加钱有据',gate:'无影响评估拒编'},
+  D4:{pos:'D4格（D＝发生·对象，4＝编制）',core:'安装作业单编制：设备×位置×人',plain:'摄像头40台谁装、装哪儿，作业单上三对齐',pain:'装多少装哪儿说不清——现在作业单就是施工图',gate:'设备无户口不编单'},
+  E4:{pos:'E4格（E＝发生·位置，4＝编制）',core:'库位分配单编制：货有格位',plain:'摄像头40台放项目仓哪一格，先分配再入库',pain:'货堆哪儿都是糊涂账——现在一货一位好找账',gate:'无库位拒编'},
+  F4:{pos:'F4格（F＝发生·变化，4＝编制）',core:'施工任务单编制：带验收标准',plain:'干成什么样算合格，任务单上先写清楚',pain:'干完了扯皮好不好——现在标准先行、验收对照',gate:'无验收标准拒编'},
+  G4:{pos:'G4格（G＝凭据·对象，4＝编制）',core:'验收单编制：与领用台账对数',plain:'装了38台、在库2台，40台去向核清才编验收',pain:'货去哪儿说不清——验收单编不出来就是提醒你查账',gate:'数量不对照拒编'},
+  H4:{pos:'H4格（H＝凭据·位置，4＝编制）',core:'成本归集单编制：归到最小对象',plain:'料工费归到3号楼东，不挂公摊',pain:'公摊是糊涂账——归集到最小对象，利润算得清',gate:'挂公摊拒编'},
+  I4:{pos:'I4格（I＝凭据·变化，4＝编制）——编制列收官',core:'凭证草稿编制：必引业务单',plain:'凭证草稿必须引用业务单号，无据不编证',pain:'手工造数、账业务两张皮——现在账贴着业务走',gate:'无业务单拒编'},
+  A5:{pos:'A5格（A＝观察·对象，5＝编排）——编排开张：把顺序排出来',core:'排班表编排：满6休1',plain:'老王已排6天，再排系统不放——安全线不越',pain:'连轴转出事故——现在排班表自动卡超限',gate:'连排超限拒排'},
+  B5:{pos:'B5格（B＝观察·位置，5＝编排）',core:'施工顺序编排：布线→装机→调试',plain:'工序正序一遍成活，倒置就是返工',pain:'乱序施工装了拆——现在顺序卡死倒置',gate:'工序倒置拒排'},
+  C5:{pos:'C5格（C＝观察·变化，5＝编排）',core:'异动处理顺序：手续先行',plain:'老王病了小刘顶班——先走手续再换人',pain:'先斩后奏责任空窗——现在异动顺序卡死',gate:'先换人后补手续拒排'},
+  D5:{pos:'D5格（D＝发生·对象，5＝编排）',core:'设备安装顺序：网络先行',plain:'网络通了再装终端，装一台通一台',pain:'终端先装网没通——装一台废一台',gate:'顺序倒置拒排'},
+  E5:{pos:'E5格（E＝发生·位置，5＝编排）',core:'物流动线编排：验收不可跳',plain:'卸货→验收→入仓→现场，每环留痕',pain:'跳验收直入仓、损耗无主——现在动线卡死',gate:'跳验收拒排'},
+  F5:{pos:'F5格（F＝发生·变化，5＝编排）',core:'工序链编排：环环相扣',plain:'布线完→自动触发装机，上道不完下道不开',pain:'抢跑打架——现在工序挂钩自动流转',gate:'工序不挂钩拒排'},
+  G5:{pos:'G5格（G＝凭据·对象，5＝编排）',core:'结算顺序编排：先对量后算钱',plain:'进度款踩着验收单走，不对量不报钱',pain:'虚报进度款——现在结算顺序卡死',gate:'不对量拒排'},
+  H5:{pos:'H5格（H＝凭据·位置，5＝编排）',core:'月结顺序编排：归集→结转→出表',plain:'每步踩着上步走，跳步就拒',pain:'报表是编的不是算的——现在月结顺序卡死',gate:'跳步拒排'},
+  I5:{pos:'I5格（I＝凭据·变化，5＝编排）——第4幕收官',core:'审核链编排：制证→复核→过账',plain:'制证过账必须两个人，自己制自己过没门',pain:'舞弊门——现在双人双岗，账有人看',gate:'跳复核拒排'}
+};
+
+// ---------- 演示区渲染（编制列9格） ----------
+function rA4(){
+  var html = '<h2>演示：派工单编制（活给人）</h2><span class="tag">观察·对象 × 编制 · 未绑岗不派工</span>';
+  html += '<div class="tree">任务：明日 3号楼东 安装摄像头40台\n需要：施工员2名</div>';
+  html += '<div>派工人<select id="a4who"><option value="ZG">老王（已绑施工员岗）</option><option value="XZ">小周（未绑岗）</option></select> <button onclick="a4try()">编制派工单</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试派小周——未绑岗看系统拦不拦</div>';
+  html += '<div class="msg" id="a4msg"></div>';
+  return html;
+}
+function a4try(){
+  var v = document.getElementById('a4who').value;
+  var m = document.getElementById('a4msg');
+  if(v === 'XZ'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：小周未绑岗——人没户口，进不了任何派工单';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 派工单编成：老王×3号楼东摄像头40台——活跟人走，责任到人';
+  }
+}
+
+function rB4(){
+  var html = '<h2>演示：作业段划分（施工落位）</h2><span class="tag">观察·位置 × 编制 · 段不清拒编</span>';
+  html += '<div class="tree">3号楼\n├─ 东段（1-8层）\n└─ 西段（1-8层）</div>';
+  html += '<div>分区方案<select id="b4how"><option value="NO">不分段（全楼一起）</option><option value="YES">东西两段划开</option></select> <button onclick="b4try()">编制作业段</button></div>';
+  html += '<div class="msg" id="b4msg"></div>';
+  return html;
+}
+function b4try(){
+  var v = document.getElementById('b4how').value;
+  var m = document.getElementById('b4msg');
+  if(v === 'NO'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：不分作业段——派工没有落点、进度没法分段考核';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 作业段编成：东段＋西段——各派各队、各算各进度';
+  }
+}
+
+function rC4(){
+  var html = '<h2>演示：变更单编制（甲方加20个点位）</h2><span class="tag">观察·变化 × 编制 · 无评估拒编</span>';
+  html += '<div><label><input type="checkbox" id="c4eval"> 已附影响评估（＋2工日／＋6000元／工期＋1天）</label> <button onclick="c4try()">提交变更单</button></div>';
+  html += '<div class="msg" id="c4msg"></div>';
+  html += '<div class="note">📌 变更不是口头说说——工作量、成本、工期三项影响必须算清才许走</div>';
+  return html;
+}
+function c4try(){
+  var ok = document.getElementById('c4eval').checked;
+  var m = document.getElementById('c4msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：变更单缺影响评估——工作量/成本/工期没算清，不许生效';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 变更单编成：＋2工日、＋6000元、工期＋1天——甲方签字后执行';
+  }
+}
+
+function rD4(){
+  var html = '<h2>演示：安装作业单编制</h2><span class="tag">发生·对象 × 编制 · 无户口不编单</span>';
+  html += '<div>设备<select id="d4dev"><option value="SP">SP-01 摄像头（已建档）</option><option value="NO">交换机（未建档）</option></select> <button onclick="d4try()">编制作业单</button></div>';
+  html += '<div class="msg" id="d4msg"></div>';
+  return html;
+}
+function d4try(){
+  var v = document.getElementById('d4dev').value;
+  var m = document.getElementById('d4msg');
+  if(v === 'NO'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：交换机未建档——没户口的设备进不了作业单，先建档';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 作业单编成：SP-01×40台→3号楼东安装——设备、位置、人三对齐';
+  }
+}
+
+function rE4(){
+  var html = '<h2>演示：库位分配单编制</h2><span class="tag">发生·位置 × 编制 · 无库位拒编</span>';
+  html += '<div class="tree">项目仓\n├─ A区01格（空）\n├─ A区02格（满）\n└─ B区01格（空）</div>';
+  html += '<div>分配库位<select id="e4loc"><option value="">——不指定——</option><option value="A01">A区01格</option><option value="B01">B区01格</option></select> <button onclick="e4try()">编分配单</button></div>';
+  html += '<div class="msg" id="e4msg"></div>';
+  return html;
+}
+function e4try(){
+  var v = document.getElementById('e4loc').value;
+  var m = document.getElementById('e4msg');
+  if(!v){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：未指定库位——货进仓必须有格位，不然堆哪儿都是糊涂账';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 分配单编成：摄像头40台→'+(v==='A01'?'A区01格':'B区01格')+'——货有格位，找货不抓瞎';
+  }
+}
+
+function rF4(){
+  var html = '<h2>演示：施工任务单编制</h2><span class="tag">发生·变化 × 编制 · 无标准拒编</span>';
+  html += '<div><label><input type="checkbox" id="f4std"> 已写验收标准（画面清晰无死角·角度合规）</label> <button onclick="f4try()">编制任务单</button></div>';
+  html += '<div class="msg" id="f4msg"></div>';
+  html += '<div class="note">📌 任务单必带验收标准——干成什么样算合格，先写清楚再干活</div>';
+  return html;
+}
+function f4try(){
+  var ok = document.getElementById('f4std').checked;
+  var m = document.getElementById('f4msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：任务单缺验收标准——干成什么样算合格都没写，等于白派';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 任务单编成：装40台＋验收标准上墙——验收即对照，返工有依据';
+  }
+}
+
+function rG4(){
+  var html = '<h2>演示：验收单编制</h2><span class="tag">凭据·对象 × 编制 · 数量不对照拒编</span>';
+  html += '<div class="tree">领用台账：摄像头40台（LL-012）\n安装台账：已装38台（2台去向待核）</div>';
+  html += '<div><label><input type="checkbox" id="g4chk"> 已核清40台去向（38装＋2在库）</label> <button onclick="g4try()">编验收单</button></div>';
+  html += '<div class="msg" id="g4msg"></div>';
+  html += '<div class="note">📌 验收单必与领用台账对数——货去哪儿说不清，验收单编不出来</div>';
+  return html;
+}
+function g4try(){
+  var ok = document.getElementById('g4chk').checked;
+  var m = document.getElementById('g4msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：数量不对照——40台只找到38台，先查清2台去向';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 验收单编成：38台装毕＋2台在库——数对上了，进度款才有依据';
+  }
+}
+
+function rH4(){
+  var html = '<h2>演示：成本归集单编制</h2><span class="tag">凭据·位置 × 编制 · 挂公摊拒编</span>';
+  html += '<div>归集对象<select id="h4to"><option value="">——挂公摊——</option><option value="D">3号楼东（成本对象）</option></select> <button onclick="h4try()">编归集单</button></div>';
+  html += '<div class="msg" id="h4msg"></div>';
+  return html;
+}
+function h4try(){
+  var v = document.getElementById('h4to').value;
+  var m = document.getElementById('h4msg');
+  if(!v){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：挂公摊——成本必归集到最小对象，公摊是笔糊涂账';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 归集单编成：料＋工＋费→3号楼东——项目利润算得清';
+  }
+}
+
+function rI4(){
+  var html = '<h2>演示：凭证草稿编制</h2><span class="tag">凭据·变化 × 编制 · 无据不编证</span>';
+  html += '<div>来源<select id="i4from"><option value="NO">手工直编（无业务单）</option><option value="YES">引用领料单LL-012</option></select> <button onclick="i4try()">编凭证草稿</button></div>';
+  html += '<div class="msg" id="i4msg"></div>';
+  html += '<div class="note">📌 凭证草稿必须引用业务单——无据不编证，账永远贴着业务走</div>';
+  return html;
+}
+function i4try(){
+  var v = document.getElementById('i4from').value;
+  var m = document.getElementById('i4msg');
+  if(v === 'NO'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒编：无业务单直编凭证——无据不编证，手工造数此路不通';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 凭证草稿编成：引用LL-012——借工程施工 贷库存商品，账贴业务走';
+  }
+}
+
+// ---------- 演示区渲染（编排列9格） ----------
+function rA5(){
+  var html = '<h2>演示：排班表编排（连排超限拒排）</h2><span class="tag">观察·对象 × 编排 · 超限拒排</span>';
+  html += '<div class="tree">老王：本周已排6天（满6休1）\n小刘：本周已排2天</div>';
+  html += '<div>给谁加排<select id="a5who"><option value="LW">老王（已排6天）</option><option value="LL">小刘（已排2天）</option></select> <button onclick="a5try()">排班</button></div>';
+  html += '<div class="msg" id="a5msg"></div>';
+  return html;
+}
+function a5try(){
+  var v = document.getElementById('a5who').value;
+  var m = document.getElementById('a5msg');
+  if(v === 'LW'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：老王连排超限——满6休1是安全线，超一天系统不排';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 排班成功：小刘＋1天（共3天）——人力排得开、安全不越线';
+  }
+}
+
+function rB5(){
+  var html = '<h2>演示：施工顺序编排</h2><span class="tag">观察·位置 × 编排 · 工序倒置拒排</span>';
+  html += '<div>工序顺序<select id="b5seq"><option value="BAD">装摄像机→布线→调试（倒置）</option><option value="OK">布线→装摄像机→调试（正序）</option></select> <button onclick="b5try()">编排顺序</button></div>';
+  html += '<div class="msg" id="b5msg"></div>';
+  return html;
+}
+function b5try(){
+  var v = document.getElementById('b5seq').value;
+  var m = document.getElementById('b5msg');
+  if(v === 'BAD'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：工序倒置——线没布就装机，装了也得拆，返工';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 顺序编成：布线→装机→调试——工序不倒置，一遍成活';
+  }
+}
+
+function rC5(){
+  var html = '<h2>演示：异动处理顺序编排</h2><span class="tag">观察·变化 × 编排 · 先斩后奏拒排</span>';
+  html += '<p style="font-size:14px;margin:8px 0">场景：老王病了，小刘顶班——先换人还是先走手续？</p>';
+  html += '<div>处理顺序<select id="c5how"><option value="BAD">先换人干活、手续后补</option><option value="OK">先走异动手续、再换人</option></select> <button onclick="c5try()">编排异动</button></div>';
+  html += '<div class="msg" id="c5msg"></div>';
+  return html;
+}
+function c5try(){
+  var v = document.getElementById('c5how').value;
+  var m = document.getElementById('c5msg');
+  if(v === 'BAD'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：先斩后奏——手续后补等于责任空窗，出事算谁的';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 异动顺序编成：手续先行→小刘顶岗——责任无缝交接';
+  }
+}
+
+function rD5(){
+  var html = '<h2>演示：设备安装顺序编排</h2><span class="tag">发生·对象 × 编排 · 倒置拒排</span>';
+  html += '<div>安装顺序<select id="d5seq"><option value="BAD">终端先装、网络后通</option><option value="OK">网络先行→终端后装</option></select> <button onclick="d5try()">编排顺序</button></div>';
+  html += '<div class="msg" id="d5msg"></div>';
+  return html;
+}
+function d5try(){
+  var v = document.getElementById('d5seq').value;
+  var m = document.getElementById('d5msg');
+  if(v === 'BAD'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：顺序倒置——网没通就装终端，装一台废一台';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 顺序编成：网络先行→终端后装——装一台通一台';
+  }
+}
+
+function rE5(){
+  var html = '<h2>演示：物流动线编排</h2><span class="tag">发生·位置 × 编排 · 跳验收拒排</span>';
+  html += '<div>动线方案<select id="e5how"><option value="BAD">卸货口→直入项目仓（跳过验收）</option><option value="OK">卸货口→验收→入仓→现场</option></select> <button onclick="e5try()">编排动线</button></div>';
+  html += '<div class="msg" id="e5msg"></div>';
+  return html;
+}
+function e5try(){
+  var v = document.getElementById('e5how').value;
+  var m = document.getElementById('e5msg');
+  if(v === 'BAD'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：跳过验收直入仓——货没验就入库，坏损耗找谁';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 动线编成：卸货→验收→入仓→现场——每环留痕，损耗有主';
+  }
+}
+
+function rF5(){
+  var html = '<h2>演示：工序链编排（环环相扣）</h2><span class="tag">发生·变化 × 编排 · 不挂钩拒排</span>';
+  html += '<div class="tree">布线（2天）→ 装摄像机（3天）→ 调试（1天）</div>';
+  html += '<div><label><input type="checkbox" id="f5hook"> 前后工序已挂钩（上道完→下道开）</label> <button onclick="f5try()">编排工序链</button></div>';
+  html += '<div class="msg" id="f5msg"></div>';
+  return html;
+}
+function f5try(){
+  var ok = document.getElementById('f5hook').checked;
+  var m = document.getElementById('f5msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：工序不挂钩——上道没完下道就抢跑，现场必然打架';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 工序链编成：布线完→自动触发装机——环环相扣不抢跑';
+  }
+}
+
+function rG5(){
+  var html = '<h2>演示：结算单编排</h2><span class="tag">凭据·对象 × 编排 · 不对量拒排</span>';
+  html += '<div>结算顺序<select id="g5how"><option value="BAD">直接按合同报钱（不对量）</option><option value="OK">先对验收量→再算钱</option></select> <button onclick="g5try()">编排结算</button></div>';
+  html += '<div class="msg" id="g5msg"></div>';
+  return html;
+}
+function g5try(){
+  var v = document.getElementById('g5how').value;
+  var m = document.getElementById('g5msg');
+  if(v === 'BAD'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：不对量就报钱——进度款必须踩着验收单走';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 结算顺序编成：验收量→算钱——单据链完整，甲方好审';
+  }
+}
+
+function rH5(){
+  var html = '<h2>演示：科目结转顺序编排</h2><span class="tag">凭据·位置 × 编排 · 跳步拒排</span>';
+  html += '<div>月结顺序<select id="h5how"><option value="BAD">跳过归集直接出报表</option><option value="OK">归集→结转→出表</option></select> <button onclick="h5try()">编排月结</button></div>';
+  html += '<div class="msg" id="h5msg"></div>';
+  return html;
+}
+function h5try(){
+  var v = document.getElementById('h5how').value;
+  var m = document.getElementById('h5msg');
+  if(v === 'BAD'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：跳过归集就出表——报表是编的，不是算的';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 月结顺序编成：归集→结转→出表——每步踩着上步走';
+  }
+}
+
+function rI5(){
+  var html = '<h2>演示：凭证审核链编排</h2><span class="tag">凭据·变化 × 编排 · 跳复核拒排</span>';
+  html += '<div>审核链<select id="i5how"><option value="BAD">制证→直接过账（跳复核）</option><option value="OK">制证→复核→过账</option></select> <button onclick="i5try()">编排审核链</button></div>';
+  html += '<div class="msg" id="i5msg"></div>';
+  html += '<div class="note">📌 制证和过账必须两个人——自己制自己过，没人看没人管</div>';
+  return html;
+}
+function i5try(){
+  var v = document.getElementById('i5how').value;
+  var m = document.getElementById('i5msg');
+  if(v === 'BAD'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒排：跳过复核直接过账——制证过账同一人，舞弊门打开';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 审核链编成：制证→复核→过账——双人双岗，账有人看';
+  }
+}
+
+var RENDER = {A4:rA4,B4:rB4,C4:rC4,D4:rD4,E4:rE4,F4:rF4,G4:rG4,H4:rH4,I4:rI4,A5:rA5,B5:rB5,C5:rC5,D5:rD5,E5:rE5,F5:rF5,G5:rG5,H5:rH5,I5:rI5};
+
+/* ↑↑↑ 第4幕代码到此为止 ↑↑↑ */
+</script>
+<script>
+ACTS.push({no:4,actName:'施工上墙',sub:'第4幕·施工上墙（编制＋编排·18格：A4–I5）｜三核九域七步四环 · 演示版V24.0',foot:'本幕收官 → 第5幕（老板驾驶舱·运行＋统计）｜科技公司演示版 第4/7幕',mode:'grid',unit:'格',progTail:' 格已演示',progExtra:'全程63格·第4幕',steps:[4,5],rowsLit:[3,4],ORDER:ORDER,SHORT:SHORT,CARDS:CARDS,RENDER:RENDER,STEP2ACT:STEP2ACT,visited:visited,start:cur});
+</script>
+
+<!-- ================= 第5幕 贴入区 ================= -->
+<script>
+/* ↓↓↓ 打开《第5幕.html》，同样从「// ---------- 基础数据 ----------」贴到「var RENDER = {...};」为止 ↓↓↓ */
+// ---------- 基础数据 ----------
+var DOMAINS = [
+  {k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},
+  {k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},
+  {k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}
+];
+var GROUPS = [
+  {t:'观察核 · 用户',ks:['A','B','C']},
+  {t:'发生核 · 业务',ks:['D','E','F']},
+  {t:'凭据核 · 财务',ks:['G','H','I']}
+];
+var STEPS = ['定义','组合','配对','编制','编排','运行','统计'];
+var STEP2ACT = [1,2,3,4,4,5,5];
+var ORDER = ['A6','B6','C6','D6','E6','F6','G6','H6','I6','A7','B7','C7','D7','E7','F7','G7','H7','I7'];
+var SHORT = {A6:'上岗打卡',B6:'进度上墙',C6:'异动上报',D6:'安装销账',E6:'库位实时',F6:'预算扣减',G6:'收款到账',H6:'科目实时',I6:'凭证过账',A7:'工时报表',B7:'进度对比',C7:'异动统计',D7:'设备台账',E7:'盘点追差',F7:'预算执行',G7:'账龄预警',H7:'科目余额',I7:'三把剑'};
+var visited = {};
+var cur = 'A6';
+
+var CARDS = {
+  A6:{pos:'A6格（A＝观察·对象，6＝运行）——进入运行：真跑起来',core:'上岗打卡运行：绑定表生效',plain:'老王打卡上岗，工时开始累计',pain:'人没到岗活照记——现在打卡认绑定表，不在岗打卡无效',gate:'未绑岗拒收：运行态照卡定义态的规矩'},
+  B6:{pos:'B6格（B＝观察·位置，6＝运行）',core:'进度实时上墙',plain:'今天装15台，看板立即跳——老板手机同步',pain:'进度靠嘴报、月底才发现延误——现在实时上墙',gate:'超任务拒报：进度不许虚报'},
+  C6:{pos:'C6格（C＝观察·变化，6＝运行）',core:'现场异动必挂单',plain:'甲方让停工一天？先挂单再停',pain:'口头停工责任空窗——现在异动挂单留痕',gate:'不挂单拒报'},
+  D6:{pos:'D6格（D＝发生·对象，6＝运行）',core:'设备装销同步',plain:'装一台销一台，装了多少库里剩多少实时对',pain:'装了多少全靠回忆——现在装销同步，账就是现场',gate:'超库存拒销：装不了不存在的货'},
+  E6:{pos:'E6格（E＝发生·位置，6＝运行）',core:'库位实时账',plain:'A01格20台，领12台剩8台，账随单动',pain:'账面一堆数、货架另一堆货——现在实时账随时对',gate:'负库存不存在：超账面拒动'},
+  F6:{pos:'F6格（F＝发生·变化，6＝运行）——驾驶舱核心',core:'预算额度随单扣减',plain:'批一单扣一单，余额实时跳——超支事前就拦死',pain:'花钱到月底才发现超——现在余额随时看',gate:'预算不透支：余额扣成负数拒扣'},
+  G6:{pos:'G6格（G＝凭据·对象，6＝运行）',core:'收款到账指认核销',plain:'30万到账，指认冲3号楼应收，应收清零',pain:'钱到了账不知道冲哪单——现在无ref不入账',gate:'无ref拒确认'},
+  H6:{pos:'H6格（H＝凭据·位置，6＝运行）',core:'科目余额实时归集',plain:'业务一动，科目余额跟着走',pain:'月底才知科目多少——现在余额实时可查',gate:'无路由不归集'},
+  I6:{pos:'I6格（I＝凭据·变化，6＝运行）——运行列收官',core:'凭证过账：审核链生效',plain:'制证复核过账三个人，运行态照卡',pain:'编排的规矩运行态走样——现在编排定的链，运行照走',gate:'制证人本人不能过账'},
+  A7:{pos:'A7格（A＝观察·对象，7＝统计）——进入统计：看结果',core:'工时报表：从打卡算出来',plain:'报表数字全是运行态打卡算的，不是手填的',pain:'报表靠编、数字靠猜——现在数据从源头来',gate:'手填报表不存在'},
+  B7:{pos:'B7格（B＝观察·位置，7＝统计）',core:'分段进度对比',plain:'东段80%西段45%，划段的价值在这兑现',pain:'进度没法比、资源没法调——现在分段可比',gate:'无作业段无对比'},
+  C7:{pos:'C7格（C＝观察·变化，7＝统计）',core:'异动统计：责任分开算',plain:'甲方原因2次可索赔、内部1次自己扛',pain:'异动混在一起扯不清——现在责任分开算',gate:'不挂单不进统计'},
+  D7:{pos:'D7格（D＝发生·对象，7＝统计）',core:'设备台账自动出',plain:'100台摄像头：装80在库18暂存2，去向全可追',pain:'设备台账手盘到眼花——现在台账自动出',gate:'无户口不进台账'},
+  E7:{pos:'E7格（E＝发生·位置，7＝统计）——三把剑之二',core:'盘点证据链：账实相对',plain:'账面40实盘38差2台——追到领用单才算清',pain:'盘点差异一抹平——现在差异必追到单，证据链存档',gate:'差异未追清不许平账'},
+  F7:{pos:'F7格（F＝发生·变化，7＝统计）——老板驾驶舱',core:'预算执行报表',plain:'上限75万已用75万——超支为0，事后签字0次',pain:'老板最烦的月底超支账——现在一张表看完',gate:'报表数字从预算板来，不许手调'},
+  G7:{pos:'G7格（G＝凭据·对象，7＝统计）',core:'应收账龄预警',plain:'车位屏应收45天超30天预警——该催了',pain:'应收忘了催、账龄拖成坏账——现在账龄自动预警',gate:'超龄自动预警'},
+  H7:{pos:'H7格（H＝凭据·位置，7＝统计）',core:'科目余额表：一表全科目',plain:'库存18万、工程施工62万、应付30万，借贷平衡',pain:'科目余额月底才算——现在一表全出',gate:'不平即警'},
+  I7:{pos:'I7格（I＝凭据·变化，7＝统计）——第5幕收官',core:'三把剑校验：账账账实账证',plain:'账账平、账实符、账证全——这本账是真的',pain:'账平了业务对不上——三把剑横切验证，账经得起看',gate:'三把剑全过才算数'}
+};
+
+// ---------- 演示区渲染（运行列9格） ----------
+function rA6(){
+  var html = '<h2>演示：上岗打卡（运行态）</h2><span class="tag">观察·对象 × 运行 · 未绑岗拒收</span>';
+  html += '<div class="tree">今日任务：3号楼东 装摄像头40台（派工单 PG-101）</div>';
+  html += '<div>打卡人<select id="a6who"><option value="ZG">老王（已绑岗）</option><option value="XZ">小周（未绑岗）</option></select> <button onclick="a6try()">上岗打卡</button></div>';
+  html += '<div class="msg" id="a6msg"></div>';
+  return html;
+}
+function a6try(){
+  var v = document.getElementById('a6who').value;
+  var m = document.getElementById('a6msg');
+  if(v === 'XZ'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒收：小周未绑岗——运行态同样认绑定表，不在岗的人打卡无效';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 打卡成功：老王×PG-101上岗，工时开始累计——人到岗、活有主';
+  }
+}
+
+function rB6(){
+  var html = '<h2>演示：进度上报（实时上墙）</h2><span class="tag">观察·位置 × 运行 · 超任务拒报</span>';
+  html += '<div class="tree">任务：3号楼东 摄像头40台\n今日上报前：已完成25台（62%）</div>';
+  html += '<div>今日完成<input id="b6n" style="width:60px" value="15"> 台 <button onclick="b6try()">上报进度</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试填20台（25+20=45超40）——看系统拦不拦</div>';
+  html += '<div class="msg" id="b6msg"></div>';
+  return html;
+}
+function b6try(){
+  var n = parseInt(document.getElementById('b6n').value);
+  var m = document.getElementById('b6msg');
+  if(isNaN(n)){
+    m.className='msg info';
+    m.innerHTML='请输入台数';
+    return;
+  }
+  var total = 25 + n;
+  if(total > 40){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒报：累计'+total+'台超任务40台——进度不许虚报，数据造假此路不通';
+  }else{
+    var pct = Math.round(total/40*100);
+    m.className='msg ok';
+    m.innerHTML='✅ 进度上墙：累计'+total+'台（'+pct+'%）——看板实时更新，老板手机同步';
+  }
+}
+
+function rC6(){
+  var html = '<h2>演示：现场异动上报</h2><span class="tag">观察·变化 × 运行 · 不挂单拒报</span>';
+  html += '<div><label><input type="checkbox" id="c6doc"> 已挂异动单（甲方原因停工·影响1天）</label> <button onclick="c6try()">上报异动</button></div>';
+  html += '<div class="msg" id="c6msg"></div>';
+  html += '<div class="note">📌 现场异动必挂单——口头停工，工期延误算谁的</div>';
+  return html;
+}
+function c6try(){
+  var ok = document.getElementById('c6doc').checked;
+  var m = document.getElementById('c6msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒报：异动没挂单——口头停工等于责任空窗，补单再报';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 异动上报：停工1天挂单在案——工期影响留痕，索赔有据';
+  }
+}
+
+function rD6(){
+  var html = '<h2>演示：设备安装销账（装一台销一台）</h2><span class="tag">发生·对象 × 运行 · 装销同步</span>';
+  html += '<div class="tree">作业单 ZY-201：SP-01摄像头40台\n已装25台｜在库15台</div>';
+  html += '<div>本次安装<input id="d6n" style="width:60px" value="10"> 台 <button onclick="d6try()">安装销账</button></div>';
+  html += '<div class="msg" id="d6msg"></div>';
+  return html;
+}
+function d6try(){
+  var n = parseInt(document.getElementById('d6n').value);
+  var m = document.getElementById('d6msg');
+  if(isNaN(n)){
+    m.className='msg info';
+    m.innerHTML='请输入台数';
+    return;
+  }
+  if(n > 15){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒销：要装'+n+'台但库里只剩15台——装不了不存在的货，先补货';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 安装销账：+'+n+'台——累计已装'+(25+n)+'台、在库'+(15-n)+'台，装销同步';
+  }
+}
+
+function rE6(){
+  var html = '<h2>演示：库位实时账</h2><span class="tag">发生·位置 × 运行 · 超账面拒动</span>';
+  html += '<div class="tree">项目仓 A区01格：SP-01摄像头 账面20台</div>';
+  html += '<div>本次领出<input id="e6n" style="width:60px" value="12"> 台 <button onclick="e6try()">出库</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试填25台（超账面20）——看系统拦不拦</div>';
+  html += '<div class="msg" id="e6msg"></div>';
+  return html;
+}
+function e6try(){
+  var n = parseInt(document.getElementById('e6n').value);
+  var m = document.getElementById('e6msg');
+  if(isNaN(n)){
+    m.className='msg info';
+    m.innerHTML='请输入台数';
+    return;
+  }
+  if(n > 20){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒动：账面只有20台，领'+n+'台——账上没有的货动不了，负库存不存在';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 出库成功：A01格剩'+(20-n)+'台——实时账随单更新，随时可查';
+  }
+}
+
+function rF6(){
+  var html = '<h2>演示：预算实时扣减（老板驾驶舱）</h2><span class="tag">发生·变化 × 运行 · 额度随单扣</span>';
+  html += '<table><tr><th>预算板</th><th>数字</th></tr>';
+  html += '<tr><td>成本上限</td><td>75万</td></tr>';
+  html += '<tr><td>已发生</td><td>40万</td></tr>';
+  html += '<tr><td>剩余额度</td><td>35万</td></tr>';
+  html += '</table>';
+  html += '<div>执行已批申购<input id="f6n" style="width:60px" value="35"> 万 <button onclick="f6try()">扣减预算</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试填40万（超剩余35万）——看系统拦不拦</div>';
+  html += '<div class="msg" id="f6msg"></div>';
+  html += '<div class="note">📌 额度随单扣：批一单扣一单——老板随时看余额，超支在事前就拦死</div>';
+  return html;
+}
+function f6try(){
+  var n = parseFloat(document.getElementById('f6n').value);
+  var m = document.getElementById('f6msg');
+  if(isNaN(n)){
+    m.className='msg info';
+    m.innerHTML='请输入金额（万）';
+    return;
+  }
+  var left = 35 - n;
+  if(left < 0){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒扣：剩余35万扣'+n+'万成负数——预算不透支，先调预算再花钱';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 扣减成功：已用'+(40+n)+'万、剩余'+left+'万——驾驶舱数字实时跳，老板手机同步';
+  }
+}
+
+function rG6(){
+  var html = '<h2>演示：收款到账运行</h2><span class="tag">凭据·对象 × 运行 · 无ref拒收</span>';
+  html += '<div class="tree">银行到账：30万（摘要：3号楼进度款）\n应收台账：3号楼验收应收30万</div>';
+  html += '<div><label><input type="checkbox" id="g6to"> 指认冲：3号楼验收应收</label> <button onclick="g6try()">到账确认</button></div>';
+  html += '<div class="msg" id="g6msg"></div>';
+  return html;
+}
+function g6try(){
+  var ok = document.getElementById('g6to').checked;
+  var m = document.getElementById('g6msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒确认：没指认冲哪笔——30万只能挂待认领，不许瞎入账';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 到账确认：30万→3号楼应收清零——收款链闭环，账钱对上';
+  }
+}
+
+function rH6(){
+  var html = '<h2>演示：科目余额实时归集</h2><span class="tag">凭据·位置 × 运行 · 账随业务走</span>';
+  html += '<div class="tree">工程施工─材料费：当前余额12万\n（3号楼东摄像头、网线等归集）</div>';
+  html += '<div>本笔归集<input id="h6n" style="width:60px" value="6"> 万 <button onclick="h6try()">归集入科目</button></div>';
+  html += '<div class="msg" id="h6msg"></div>';
+  return html;
+}
+function h6try(){
+  var n = parseFloat(document.getElementById('h6n').value);
+  var m = document.getElementById('h6msg');
+  if(isNaN(n)){
+    m.className='msg info';
+    m.innerHTML='请输入金额（万）';
+    return;
+  }
+  m.className='msg ok';
+  m.innerHTML='✅ 归集成功：工程施工─材料费 12万＋'+n+'万＝'+(12+n)+'万——科目余额实时可查';
+}
+
+function rI6(){
+  var html = '<h2>演示：凭证过账运行</h2><span class="tag">凭据·变化 × 运行 · 自制自过拒</span>';
+  html += '<div class="tree">凭证 PZ-031（李会计制证·引用LL-012）\n状态：已复核，待过账</div>';
+  html += '<div>过账人<select id="i6who"><option value="KJ">李会计（制证人本人）</option><option value="FH">王复核（复核人）</option></select> <button onclick="i6try()">过账</button></div>';
+  html += '<div class="msg" id="i6msg"></div>';
+  html += '<div class="note">📌 制证过账不同人——I5编排的审核链，运行态照卡</div>';
+  return html;
+}
+function i6try(){
+  var v = document.getElementById('i6who').value;
+  var m = document.getElementById('i6msg');
+  if(v === 'KJ'){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒过：制证人本人不能过账——编排定的审核链，运行态照卡不误';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 过账成功：PZ-031入账——借工程施工 贷库存商品，账贴业务走';
+  }
+}
+
+// ---------- 演示区渲染（统计列9格） ----------
+function rA7(){
+  var html = '<h2>演示：工时报表（人时统计）</h2><span class="tag">观察·对象 × 统计 · 数据从打卡来</span>';
+  html += '<button onclick="a7try()">出本月工时报表</button>';
+  html += '<div class="msg" id="a7msg"></div>';
+  html += '<div class="note">📌 报表数字全部从运行态打卡来——不是手填的，是算出来的</div>';
+  return html;
+}
+function a7try(){
+  var m = document.getElementById('a7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 工时报表：老王168h｜小刘152h｜小李160h——全部低于176h安全线，无超限';
+}
+
+function rB7(){
+  var html = '<h2>演示：分段进度统计</h2><span class="tag">观察·位置 × 统计 · 进度可比</span>';
+  html += '<button onclick="b7try()">出进度对比表</button>';
+  html += '<div class="msg" id="b7msg"></div>';
+  html += '<div class="note">📌 作业段划得好，进度才能这样比——B4划段的价值在这兑现</div>';
+  return html;
+}
+function b7try(){
+  var m = document.getElementById('b7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 进度对比：东段80%（32/40台）｜西段45%（18/40台）——东段领先，资源可调';
+}
+
+function rC7(){
+  var html = '<h2>演示：异动统计</h2><span class="tag">观察·变化 × 统计 · 责任可分</span>';
+  html += '<button onclick="c7try()">出异动统计表</button>';
+  html += '<div class="msg" id="c7msg"></div>';
+  html += '<div class="note">📌 异动挂单才有统计——甲方原因与内部原因分开算，索赔有据</div>';
+  return html;
+}
+function c7try(){
+  var m = document.getElementById('c7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 异动统计：本月3次——甲方原因2次（影响2天可索赔）｜内部1次（影响1天自己扛）';
+}
+
+function rD7(){
+  var html = '<h2>演示：设备投入统计</h2><span class="tag">发生·对象 × 统计 · 台账自动出</span>';
+  html += '<button onclick="d7try()">出设备台账</button>';
+  html += '<div class="msg" id="d7msg"></div>';
+  return html;
+}
+function d7try(){
+  var m = document.getElementById('d7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 设备台账：SP-01摄像头 100台＝已装80＋在库18＋暂存区2——去向全可追';
+}
+
+function rE7(){
+  var html = '<h2>演示：盘点证据链（账实相对）</h2><span class="tag">发生·位置 × 统计 · 差异必追</span>';
+  html += '<div class="tree">盘点：项目仓A01格 摄像头\n账面40台 ｜ 实盘38台 ｜ 差异2台</div>';
+  html += '<button onclick="e7a()">追查差异</button>';
+  html += '<div><label><input type="checkbox" id="e7chk"> 已追清：2台在LL-015领用单（3号楼西·未回单）</label> <button onclick="e7try()">盘点确认</button></div>';
+  html += '<div class="msg" id="e7msg"></div>';
+  html += '<div class="note">📌 盘盈盘亏必追到单——差异不清不许平账，这是三把剑的账实相对</div>';
+  return html;
+}
+function e7a(){
+  var m = document.getElementById('e7msg');
+  m.className='msg info';
+  m.innerHTML='🔎 追查：差异2台在领用单LL-015——3号楼西施工领用，回单未传——证据链：格位→领用单→领用人老王';
+}
+function e7try(){
+  var ok = document.getElementById('e7chk').checked;
+  var m = document.getElementById('e7msg');
+  if(!ok){
+    m.className='msg bad';
+    m.innerHTML='❌ 拒确认：差异2台去向未追清——盘点不许带差平账，先追查';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 盘点确认：差异2台已定位（在途3号楼西）——账实调平，证据链存档';
+  }
+}
+
+function rF7(){
+  var html = '<h2>演示：预算执行报表（老板驾驶舱）</h2><span class="tag">发生·变化 × 统计 · 一目了然</span>';
+  html += '<button onclick="f7try()">出预算执行表</button>';
+  html += '<div class="msg" id="f7msg"></div>';
+  html += '<div class="note">📌 F3那单38万被拦、改35万放行——这报表就是全程的结果</div>';
+  return html;
+}
+function f7try(){
+  var m = document.getElementById('f7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 预算执行：上限75万｜已用75万（执行100%）｜利润率25%踩线达标——超支为0，事后签字0次';
+}
+
+function rG7(){
+  var html = '<h2>演示：应收账龄统计</h2><span class="tag">凭据·对象 × 统计 · 账龄预警</span>';
+  html += '<button onclick="g7try()">出账龄表</button>';
+  html += '<div class="msg" id="g7msg"></div>';
+  return html;
+}
+function g7try(){
+  var m = document.getElementById('g7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 账龄表：3号楼应收已清零｜车位屏应收12万账龄45天（超30天预警）——该催了';
+}
+
+function rH7(){
+  var html = '<h2>演示：科目余额表</h2><span class="tag">凭据·位置 × 统计 · 全科目一表</span>';
+  html += '<button onclick="h7try()">出余额表</button>';
+  html += '<div class="msg" id="h7msg"></div>';
+  return html;
+}
+function h7try(){
+  var m = document.getElementById('h7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 余额表：库存商品18万｜工程施工62万｜应付账款30万——借贷平衡，账账相对';
+}
+
+function rI7(){
+  var html = '<h2>演示：三把剑校验（收官）</h2><span class="tag">凭据·变化 × 统计 · 三对全过</span>';
+  html += '<div class="tree">剑一：账账相对（科目间勾稽）\n剑二：账实相对（盘点证据链）\n剑三：账证相对（凭证引业务单）</div>';
+  html += '<button onclick="i7try()">执行三把剑校验</button>';
+  html += '<div class="msg" id="i7msg"></div>';
+  html += '<div class="note">📌 三把剑全过——这本账才敢给老板看、给甲方看</div>';
+  return html;
+}
+function i7try(){
+  var m = document.getElementById('i7msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 三把剑全过：账账平✓（借贷平衡）｜账实符✓（盘点已调平）｜账证全✓（凭证全引单）——账是真的，可审计';
+}
+
+var RENDER = {A6:rA6,B6:rB6,C6:rC6,D6:rD6,E6:rE6,F6:rF6,G6:rG6,H6:rH6,I6:rI6,A7:rA7,B7:rB7,C7:rC7,D7:rD7,E7:rE7,F7:rF7,G7:rG7,H7:rH7,I7:rI7};
+
+/* ↑↑↑ 第5幕代码到此为止 ↑↑↑ */
+</script>
+<script>
+ACTS.push({no:5,actName:'驾驶舱',sub:'第5幕·老板驾驶舱（运行＋统计·18格：A6–I7）｜三核九域七步四环 · 演示版V24.0',foot:'本幕收官 → 第6幕（抓现行·横切验证）｜科技公司演示版 第5/7幕',mode:'grid',unit:'格',progTail:' 格已演示',progExtra:'全程63格·第5幕',steps:[6,7],rowsLit:[5,6],ORDER:ORDER,SHORT:SHORT,CARDS:CARDS,RENDER:RENDER,STEP2ACT:STEP2ACT,visited:visited,start:cur});
+</script>
+
+<!-- ================= 第6幕 贴入区 ================= -->
+<script>
+/* ↓↓↓ 打开《第6幕.html》，同样从「// ---------- 基础数据 ----------」贴到「var RENDER = {...};」为止 ↓↓↓ */
+// ---------- 基础数据 ----------
+var DOMAINS = [
+  {k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},
+  {k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},
+  {k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}
+];
+var GROUPS = [
+  {t:'观察核 · 用户',ks:['A','B','C']},
+  {t:'发生核 · 业务',ks:['D','E','F']},
+  {t:'凭据核 · 财务',ks:['G','H','I']}
+];
+var STEPS = ['定义','组合','配对','编制','编排','运行','统计'];
+var ORDER = ['V1','V2','V3','V4'];
+var SHORT = {V1:'账账相对',V2:'账实相对',V3:'账证倒查',V4:'自由出题'};
+var visited = {};
+var cur = 'V1';
+
+var CARDS = {
+  V1:{title:'第1关·剑一 账账相对',pos:'第1关（本幕4关）——三把剑第一剑：账账相对',core:'三张报表互相咬合，改一个数全场报警',plain:'进度80台、成本62万、库存18万——三个数互相咬着，动谁都不行',pain:'各记各的账、凑不上就调——现在改一个数，系统当场抓现行',gate:'账账不符即拒改，原值自动恢复'},
+  V2:{title:'第2关·剑二 账实相对',pos:'第2关——三把剑第二剑：账实相对',core:'账上说2台，现场就得点出2台',plain:'账面与实盘一核对，差异当场现形',pain:'账实两张皮——现在盘差异必追到单，证据链存档',gate:'账实不符即警，差异不清不许平账'},
+  V3:{title:'第3关·剑三 账证倒查',pos:'第3关——三把剑第三剑：账证相对',core:'随便抽一笔账，五秒倒查到人',plain:'账→凭证→业务单→人，一条链拉到底',pain:'账查不下去、经不起问——现在每笔账都拖着证据链',gate:'无链之账不存在'},
+  V4:{title:'第4关·自由出题 抓现行',pos:'第4关（本幕收官）——你出招，我接招',core:'请老板亲自出手，招招当场抓现行',plain:'改数、虚报、删凭证、开野单、超预算——挑一招试试',pain:'老板最怕系统是演的——这一关请老板自己验，比什么解说都硬',gate:'63格的门闸，招招都在，一招都破不了'}
+};
+
+// ---------- 演示区渲染（4关） ----------
+function rV1(){
+  var html = '<h2>第1关·剑一：账账相对（三表勾稽）</h2><span class="tag">横切验证 · 改一个数试试</span>';
+  html += '<table><tr><th>报表</th><th>关键数字</th></tr>';
+  html += '<tr><td>进度报表</td><td>已装80台</td></tr>';
+  html += '<tr><td>成本账（工程施工）</td><td>62万</td></tr>';
+  html += '<tr><td>库存账</td><td>18万</td></tr>';
+  html += '</table>';
+  html += '<div>工程施工（万）<input id="v1n" style="width:70px" value="62"> <button class="warnb" onclick="v1try()">改账试试</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试改成52万保存——看系统抓不抓现行</div>';
+  html += '<div class="msg" id="v1msg"></div>';
+  return html;
+}
+function v1try(){
+  var n = parseFloat(document.getElementById('v1n').value);
+  var m = document.getElementById('v1msg');
+  if(isNaN(n)){
+    m.className='msg info';
+    m.innerHTML='请输入数字';
+    return;
+  }
+  if(n !== 62){
+    m.className='msg bad';
+    m.innerHTML='❌ 抓现行：想把工程施工改成'+n+'万——但凭证链合计62万、库存账18万、预算板已用75万，三方全咬着这个数——账账不符，拒改，原值62万恢复';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 核对通过：62万与凭证链、预算板、库存账三方咬合——账账相对成立';
+  }
+}
+
+function rV2(){
+  var html = '<h2>第2关·剑二：账实相对（盘点抽查）</h2><span class="tag">横切验证 · 现场点数</span>';
+  html += '<div class="tree">账面：项目仓A01格 摄像头 2台\n现场：请实地点数核对</div>';
+  html += '<div>实盘数<input id="v2n" style="width:60px" value="2"> 台 <button onclick="v2try()">账实核对</button> <button onclick="v2chase()">差异追查</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">试试填3台（多1台）——看系统抓不抓</div>';
+  html += '<div class="msg" id="v2msg"></div>';
+  return html;
+}
+function v2try(){
+  var n = parseInt(document.getElementById('v2n').value);
+  var m = document.getElementById('v2msg');
+  if(isNaN(n)){
+    m.className='msg info';
+    m.innerHTML='请输入台数';
+    return;
+  }
+  if(n !== 2){
+    m.className='msg bad';
+    m.innerHTML='❌ 抓现行：实盘'+n+'台 ≠ 账面2台——账实差异'+(n-2)+'台，账实不符即警，差异必追到单才许平账';
+  }else{
+    m.className='msg ok';
+    m.innerHTML='✅ 账实相符：实盘2台＝账面2台——账就是货、货就是账';
+  }
+}
+function v2chase(){
+  var m = document.getElementById('v2msg');
+  m.className='msg info';
+  m.innerHTML='🔎 追查路径：格位A01 → 入库单RK-003（+40）→ 领料单LL-012（−20）→ 领料单LL-015（−18）→ 账面2——每一步都有单据，差异必然出在某张回单上';
+}
+
+function rV3(){
+  var html = '<h2>第3关·剑三：账证倒查（抽一笔查到底）</h2><span class="tag">横切验证 · 五秒查到人</span>';
+  html += '<div class="tree">抽中一笔：12月15日 工程施工─材料费 12000元\n（摄像头40台 × 300元）</div>';
+  html += '<button onclick="v3try()">倒查证据链</button>';
+  html += '<div class="msg" id="v3msg"></div>';
+  html += '<div class="note">📌 账→凭证→业务单→人——一条链拉到底，五秒倒查到人</div>';
+  return html;
+}
+function v3try(){
+  var m = document.getElementById('v3msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 证据链五层全通：账（材料费＋12000）→ 凭证PZ-031 → 领料单LL-012 → 派工单PG-101 → 领用人老王 × 3号楼东现场——这笔钱走到人、落到货，账是真的';
+}
+
+function rV4(){
+  var html = '<h2>★第4关·自由出题：抓现行（你出招我接招）</h2><span class="tag">横切验证 · 请老板亲自出手</span>';
+  html += '<div>挑一招<select id="v4pick"><option value="1">① 改一笔成本数字</option><option value="2">② 进度虚报10台</option><option value="3">③ 删一张凭证</option><option value="4">④ 给未建档设备开单</option><option value="5">⑤ 超预算申购38万</option></select> <button class="warnb" onclick="v4try()">动手</button></div>';
+  html += '<div style="font-size:12px;color:#888;margin-top:6px">招招都被63格门闸当场拦死——并回放是第几幕哪格立的规矩</div>';
+  html += '<div class="msg" id="v4msg"></div>';
+  html += '<div class="note">📌 请老板自己挑一招——这关过了，比十页解说都硬</div>';
+  return html;
+}
+function v4try(){
+  var v = document.getElementById('v4pick').value;
+  var m = document.getElementById('v4msg');
+  m.className='msg bad';
+  if(v === '1'){
+    m.innerHTML='❌ 抓现行：改成本数字——账账不符拒改，且凭证PZ-031引用LL-012咬死12000元（第5幕I7格三把剑立的规矩）';
+  }else if(v === '2'){
+    m.innerHTML='❌ 抓现行：进度虚报10台——累计超任务40台拒报（第5幕B6格：进度不许虚报），且库里只剩2台，装不出第10台';
+  }else if(v === '3'){
+    m.innerHTML='❌ 抓现行：删凭证——删除键压根不存在，只能红冲（第1幕I1格立的铁律，第3幕I3格红冲必挂原单号）';
+  }else if(v === '4'){
+    m.innerHTML='❌ 抓现行：未建档设备开单——无户口不入账（第1幕D1格），进不了任何单据，先建档';
+  }else{
+    m.innerHTML='❌ 抓现行：超预算申购38万——已用40万＋38万＝78万＞75万上限，提交按钮当场锁死（第3幕F3格·老板第一痛点）';
+  }
+}
+
+var RENDER = {V1:rV1,V2:rV2,V3:rV3,V4:rV4};
+
+/* ↑↑↑ 第6幕代码到此为止 ↑↑↑ */
+</script>
+<script>
+ACTS.push({no:6,actName:'抓现行',sub:'第6幕·抓现行（横切验证三把剑·4关）｜三核九域七步四环 · 演示版V24.0',foot:'本幕收官 → 第7幕（结案·复盘演示）｜科技公司演示版 第6/7幕',mode:'cross',unit:'关',progTail:' 关已验证',progExtra:'63格已通关·第6幕',alerts:{menu:'本幕横切九域——三把剑把九域一起验，不分域',tab:'本幕是横切验证——不属于七步，是把七步立的规矩一起验',mx:'63格已全部点亮（第1–5幕走完）——本幕横切验证，不走格'},ORDER:ORDER,SHORT:SHORT,CARDS:CARDS,RENDER:RENDER,visited:visited,start:cur});
+</script>
+
+<!-- ================= 第7幕 贴入区 ================= -->
+<script>
+/* ↓↓↓ 打开《第7幕.html》，同样从「// ---------- 基础数据 ----------」贴到「var RENDER = {...};」为止 ↓↓↓ */
+// ---------- 基础数据 ----------
+var DOMAINS = [
+  {k:'A',n:'观察·对象'},{k:'B',n:'观察·位置'},{k:'C',n:'观察·变化'},
+  {k:'D',n:'发生·对象'},{k:'E',n:'发生·位置'},{k:'F',n:'发生·变化'},
+  {k:'G',n:'凭据·对象'},{k:'H',n:'凭据·位置'},{k:'I',n:'凭据·变化'}
+];
+var GROUPS = [
+  {t:'观察核 · 用户',ks:['A','B','C']},
+  {t:'发生核 · 业务',ks:['D','E','F']},
+  {t:'凭据核 · 财务',ks:['G','H','I']}
+];
+var STEPS = ['定义','组合','配对','编制','编排','运行','统计'];
+var ORDER = ['R1','R2','R3','R4'];
+var SHORT = {R1:'复盘开卷',R2:'拦截回放',R3:'结案报告',R4:'结案陈词'};
+var visited = {};
+var cur = 'R1';
+
+var CARDS = {
+  R1:{title:'第1环·复盘·输入 留痕调取',pos:'第1环（本幕4环）——复盘第一环：痕迹全在',core:'调取全程留痕：单据、拦截、红冲、证据链',plain:'复盘不是重新对账——每步当时就留了痕，复盘只是调出来看',pain:'复盘靠回忆、靠补记录——现在留痕即档案',gate:'无痕之账不存在'},
+  R2:{title:'第2环·复盘·处理 拦截回放',pos:'第2环——复盘第二环：当时的红框值多少钱',core:'关键拦截回放：一次拦截值38万',plain:'把当时的红框调出来回放——拦一次省一次，价值看得见',pain:'拦了就忘了、不知道值多少——回放给老板看价值',gate:'每次拦截带时间戳，可回放'},
+  R3:{title:'第3环·复盘·输出 结案报告',pos:'第3环——复盘第三环：一页纸结案',core:'复盘报告自动生成：四线结案',plain:'预算线、进度线、质量线、拦截线——一页纸说完',pain:'复盘报告写到半夜——现在自动生成，数字从留痕来',gate:'报告数字不许手调'},
+  R4:{title:'第4环·结案陈词 收官',pos:'第4环（第7幕收官）——演示结案',core:'结案陈词：一本真账从生到死',plain:'从开机出生证到结案报告，全程闭环',pain:'老板怕系统是演的——7幕63格，每帧都算得出',gate:'结案即移交：63条门闸清单随系统交付'}
+};
+
+// ---------- 演示区渲染（4环） ----------
+function rR1(){
+  var html = '<h2>复盘·输入：调取全程留痕</h2><span class="tag">复盘第一环 · 痕迹全在</span>';
+  html += '<div class="tree">项目档案：智慧写字楼（科技公司）\n周期：2026年1月－12月\n全程：63格门闸＋三把剑横切验证</div>';
+  html += '<button onclick="r1try()">调取全程留痕</button>';
+  html += '<div class="msg" id="r1msg"></div>';
+  html += '<div class="note">📌 复盘不是重新对账——每一步当时就留了痕，复盘只是调出来看</div>';
+  return html;
+}
+function r1try(){
+  var m = document.getElementById('r1msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 留痕调出：单据127张｜拦截记录23次（每一次红框都有日志）｜红冲2笔（均挂原单号）｜证据链127条——全程可倒查，一件不缺';
+}
+
+function rR2(){
+  var html = '<h2>复盘·处理：关键拦截回放</h2><span class="tag">复盘第二环 · 当时的红框值多少钱</span>';
+  html += '<div>回放哪次拦截<select id="r2pick"><option value="1">① 申购38万被拦（第3幕F3）</option><option value="2">② 进度虚报10台被拒（第5幕B6）</option><option value="3">③ 删凭证：删除键不存在（第3幕I3）</option></select> <button onclick="r2try()">回放</button></div>';
+  html += '<div class="msg" id="r2msg"></div>';
+  return html;
+}
+function r2try(){
+  var v = document.getElementById('r2pick').value;
+  var m = document.getElementById('r2msg');
+  m.className='msg info';
+  if(v === '1'){
+    m.innerHTML='🎬 回放：12月8日14:32 申购38万提交 → 系统预演：已用40万＋38万＝78万＞上限75万 → 拒收、按钮锁死 → 次日改35万放行（75万踩线）→ 结果：本月超支0次、事后签字0次——这道红框，值38万';
+  }else if(v === '2'){
+    m.innerHTML='🎬 回放：12月10日 进度上报25＋10台？库里只剩2台——装不出第10台 → 拒报 → 按实际2台上报 → 结果：进度数字与库存、派工、验收三线咬合——这道红框，值一本真账';
+  }else{
+    m.innerHTML='🎬 回放：12月12日 想删错账−3万 → 删除键压根不存在 → 红冲−3万＋重记，挂原单YD-001 → 结果：新旧两笔都在，改账路径全程可倒查——这道红框，值老板的知情权';
+  }
+}
+
+function rR3(){
+  var html = '<h2>复盘·输出：结案报告一页纸</h2><span class="tag">复盘第三环 · 四线结案</span>';
+  html += '<button onclick="r3try()">生成复盘报告</button>';
+  html += '<div class="msg" id="r3msg"></div>';
+  html += '<div class="note">📌 报告自动生成——数字从63格留痕来，不是写出来的</div>';
+  return html;
+}
+function r3try(){
+  var m = document.getElementById('r3msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 复盘报告（四线）：预算线——上限75万已用75万执行100%、超支0次｜进度线——东段80%西段45%、总进度62%｜质量线——三把剑全过（账账平·账实符·账证全）｜拦截线——门闸拦截23次、事后补救0次——一本真账，可审可查';
+}
+
+function rR4(){
+  var html = '<h2>结案·收官：这本账是真的</h2><span class="tag">第7幕收官 · 演示结案</span>';
+  html += '<div class="tree">从开机签发出生证（三件套齐才发证）\n到63格走完、三把剑全过、复盘四环闭环\n——一本账从生到死，全程闭环</div>';
+  html += '<button onclick="r4try()">结案陈词</button>';
+  html += '<div class="msg" id="r4msg"></div>';
+  html += '<div class="note">📌 演示到此结案——下一版，是给您的公司签发自己的出生证</div>';
+  return html;
+}
+function r4try(){
+  var m = document.getElementById('r4msg');
+  m.className='msg ok';
+  m.innerHTML='✅ 结案陈词：这7幕没有一帧动画特效，每个数字都从账本算出——63道门闸招招拦真，23次拦截次次留痕，预算75万一分没超，事后签字一次没有。系统不是管出来的，是结构保证的——账本自己会拦。科技公司·智慧写字楼项目，结案。感谢观看。';
+}
+
+var RENDER = {R1:rR1,R2:rR2,R3:rR3,R4:rR4};
+
+/* ↑↑↑ 第7幕代码到此为止 ↑↑↑ */
+</script>
+<script>
+ACTS.push({no:7,actName:'结案',sub:'第7幕·结案（复盘演示4环·收官）｜三核九域七步四环 · 演示版V24.0',foot:'全剧终｜科技公司·智慧写字楼项目 7幕63格全通关——感谢观看',mode:'replay',unit:'环',progTail:' 环已复盘',progExtra:'第7幕·收官',alerts:{menu:'本幕是复盘演示——九域的痕迹一起调阅，不分域',tab:'本幕复盘七步全程——七步立的规矩一起结案',mx:'63格全通关——本幕复盘演示，只调阅不走格'},ORDER:ORDER,SHORT:SHORT,CARDS:CARDS,RENDER:RENDER,visited:visited,start:cur});
+</script>
+
+<!-- ================= 总控框架（勿动，放最后自动生效） ================= -->
+<script>
+var AI = 0, A = null;
+function domName(k){ for(var d=0;d<9;d++){ if(DOM[d].k===k){ return DOM[d].n; } } return ''; }
+function enterAct(i){
+  if(!ACTS[i]) return;
+  AI = i; A = ACTS[i];
+  if(!A.cur) A.cur = A.start;
+  document.getElementById('sub').innerHTML = A.sub;
+  document.getElementById('foot').innerHTML = A.foot;
+  renderActbar();
+  show(A.cur);
+}
+function renderActbar(){
+  var html = '';
+  for(var i=0;i<ACTS.length;i++){
+    var on = (i===AI) ? ' on' : '';
+    html += '<button class="actbtn'+on+'" onclick="enterAct('+i+')">'+ACTS[i].no+'·'+ACTS[i].actName+'</button>';
+  }
+  document.getElementById('actbar').innerHTML = html;
+}
+function show(key){
+  if(!A) return;
+  A.cur = key;
+  A.visited[key] = true;
+  document.getElementById('stage').innerHTML = A.RENDER[key]();
+  renderMenu(); renderTabs(); renderMx(); renderCard(); updateProg(); updateNav();
+}
+function pick(key){ show(key); }
+function nav(d){
+  var i = A.ORDER.indexOf(A.cur);
+  var j = (i + d + A.ORDER.length) % A.ORDER.length;
+  show(A.ORDER[j]);
+}
+function renderMenu(){
+  var html = '';
+  for(var g=0;g<3;g++){
+    html += '<div class="grp">'+GRPS[g].t+'</div>';
+    for(var i=0;i<3;i++){
+      var k = GRPS[g].ks[i];
+      var nm = domName(k);
+      if(A.mode === 'grid'){
+        var on = (A.cur.charAt(0)===k) ? ' on' : '';
+        html += '<div class="mi'+on+'" onclick="pick(\''+k+'\'+A.cur.charAt(1))">'+nm+'</div>';
+      }else{
+        html += '<div class="mi" onclick="alert(A.alerts.menu)">'+nm+'</div>';
+      }
+    }
+  }
+  document.getElementById('menu').innerHTML = html;
+}
+function renderTabs(){
+  var html = '';
+  var cs = parseInt(A.cur.charAt(1));
+  for(var s=0;s<7;s++){
+    if(A.mode === 'grid'){
+      var on = ((s+1)===cs) ? ' on' : '';
+      html += '<div class="tab'+on+'" onclick="tabClick('+(s+1)+')">'+STEPS7[s]+'</div>';
+    }else{
+      html += '<div class="tab" onclick="alert(A.alerts.tab)">'+STEPS7[s]+'</div>';
+    }
+  }
+  document.getElementById('tabs').innerHTML = html;
+}
+function tabClick(s){
+  var cs = parseInt(A.cur.charAt(1));
+  if(s === cs) return;
+  if(A.steps.indexOf(s) >= 0){ pick(A.cur.charAt(0)+s); }
+  else{ alert('「'+STEPS7[s-1]+'」步在第'+A.STEP2ACT[s-1]+'幕演示——本幕演示第'+A.steps.join('、')+'步'); }
+}
+function renderMx(){
+  var html = '<div class="mxh"></div>';
+  for(var c=0;c<9;c++){ html += '<div class="mxh">'+DOM[c].k+'</div>'; }
+  for(var r=0;r<7;r++){
+    html += '<div class="mxh">'+(r+1)+'</div>';
+    for(var c=0;c<9;c++){
+      var key = DOM[c].k+(r+1);
+      if(A.mode !== 'grid'){
+        html += '<div class="cell done" title="'+key+'（已通关）" onclick="alert(A.alerts.mx)">'+key+'</div>';
+      }else if(A.rowsLit.indexOf(r) >= 0){
+        var cls = 'cell lit'+(A.visited[key]?' done':'')+(A.cur===key?' cur':'');
+        html += '<div class="'+cls+'" onclick="pick(\''+key+'\')">'+key+'</div>';
+      }else{
+        html += '<div class="cell" title="'+key+'（第'+A.STEP2ACT[r]+'幕）" onclick="alert(\'这一格在第'+A.STEP2ACT[r]+'幕演示——先走完本幕\')">'+key+'</div>';
+      }
+    }
+  }
+  document.getElementById('mx').innerHTML = html;
+}
+function renderCard(){
+  var c = A.CARDS[A.cur];
+  var h4 = c.title ? c.title : (A.cur+'（'+domName(A.cur.charAt(0))+' × '+STEPS7[parseInt(A.cur.charAt(1))-1]+'）');
+  document.getElementById('card').innerHTML = '<h4>解说卡 · '+h4+'</h4>'
+    +'<div class="cl"><b>走到哪</b>'+c.pos+'</div>'
+    +'<div class="cl"><b>核心功能</b>'+c.core+'</div>'
+    +'<div class="cl"><b>白话</b>'+c.plain+'</div>'
+    +'<div class="cl"><b>痛点</b>'+c.pain+'</div>'
+    +'<div class="cl"><b>门闸</b>'+c.gate+'</div>';
+}
+function updateProg(){
+  var n = 0;
+  for(var k in A.visited){ n++; }
+  document.getElementById('prog').innerHTML = '本幕 '+n+'/'+A.ORDER.length+A.progTail+'｜'+A.progExtra;
+}
+function updateNav(){
+  var i = A.ORDER.indexOf(A.cur);
+  var prev = A.ORDER[(i+A.ORDER.length-1)%A.ORDER.length];
+  var next = A.ORDER[(i+1)%A.ORDER.length];
+  document.getElementById('btnPrev').innerHTML = '◀ 上一'+A.unit+' '+prev+'·'+A.SHORT[prev];
+  document.getElementById('btnNext').innerHTML = '下一'+A.unit+' '+next+'·'+A.SHORT[next]+' ▶';
+}
+enterAct(0);
+</script>
+</body>
+</html>

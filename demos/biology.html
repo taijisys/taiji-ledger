@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生物演示版 · 63格 · 账本自持</title>
+<style>
+:root{--dark:#10141b;--dark2:#1a2029;--light:#f5f6f8;--gold:#e6b34c;--blue:#4f8ef7;--ink:#1c2330;--muted:#8b93a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:64px 0 78px}
+header#top{position:fixed;top:0;left:0;right:0;height:64px;background:var(--dark);color:#eef1f6;display:flex;align-items:center;gap:12px;padding:0 16px;z-index:50}
+#brand{font-weight:800;white-space:nowrap}
+#brand .sub{color:#8b93a3;font-weight:400;font-size:12px;margin-left:8px}
+#steps{display:flex;gap:6px;margin-left:6px;flex-wrap:nowrap}
+#steps button{background:var(--dark2);color:#cfd6e2;border:1px solid #2b3342;border-radius:8px;padding:9px 11px;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s}
+#steps button:hover{border-color:var(--gold);color:#fff;transform:translateY(-1px)}
+#steps button.act{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+#check{margin-left:auto;font-size:12px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#check.ok{color:#7ee2a0}#check.bad{color:#ff9c9c}
+main{display:flex;gap:16px;padding:0 16px;align-items:flex-start}
+#stage{flex:1;min-width:0}
+#stage.in>*{animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cellhead{background:#fff;border:1px solid #e3e6ec;border-radius:12px 12px 0 0;padding:12px 16px 8px}
+#ctitle{font-size:19px;font-weight:800}
+#cmeta{margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmeta b{color:#3b4557;font-weight:600}
+#cmeta .chip{background:#eef3ff;border:1px solid #c9d8ff;color:#2851b8;border-radius:4px;padding:0 4px;margin:0 2px}
+#cmeta .goldchip{background:#fff7e0;border-color:#f0dca4;color:#a5761a}
+#demo{background:#fff;border:1px solid #e3e6ec;border-top:0;padding:14px 16px;min-height:180px}
+#fxrow{padding:10px 16px;background:#fff;border:1px solid #e3e6ec;border-top:0;display:none}
+#fxbtn{background:linear-gradient(90deg,#e6b34c,#f2cd7a);color:#241703;border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(230,179,76,.35)}
+#fxbtn:active{transform:scale(.97)}
+#fxbtn:disabled{opacity:.45;cursor:not-allowed}
+#card{list-style:none;margin:0;padding:10px 16px 14px;background:#fff;border:1px solid #e3e6ec;border-radius:0 0 12px 12px}
+#card li{display:flex;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0;border-bottom:1px dashed #eef0f4}
+#card li:last-child{border-bottom:0}
+#card li b{color:var(--blue);flex:0 0 auto}
+#card li span{color:#333c4b;overflow:hidden;text-overflow:ellipsis}
+aside#side{width:340px;flex:0 0 340px;background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:12px}
+#side h3{margin:0 0 8px;font-size:13px;color:#5a6474}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#grid button{position:relative;height:30px;border-radius:6px;border:1px solid #d7dce4;background:#f2f4f7;color:#444c5c;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;padding:0}
+#grid button:hover{transform:scale(1.12);border-color:var(--blue);z-index:2}
+#grid button.miss{border-style:dashed;color:#c3c9d4;background:#fbfcfd;cursor:not-allowed}
+#grid button.main{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#grid button.cur{background:var(--blue);color:#fff;border-color:var(--blue)}
+#grid button.act:not(.cur){background:#eef3ff}
+#grid button .fx{position:absolute;right:2px;top:0;font-size:9px;color:var(--gold)}
+#legend{font-size:11px;color:var(--muted);margin-top:8px}
+footer#ops{position:fixed;bottom:0;left:0;right:0;height:78px;background:var(--dark);display:flex;align-items:center;justify-content:center;gap:18px;z-index:50}
+#ops button{background:linear-gradient(90deg,#e6b34c,#f2cd7a);color:#241703;border:0;border-radius:999px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#ops button:active{transform:scale(.97)}
+#pos{color:#cfd6e2;font-size:13px;min-width:130px;text-align:center}
+.dbox table{border-collapse:collapse;width:100%;font-size:13px}
+.dbox td,.dbox th{border:1px solid #e0e4ec;padding:6px 8px;text-align:left}
+.dbox th{background:#f3f5f9}
+.kvrow{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed #eef0f4;font-size:14px}
+.kvrow b{flex:0 0 30%;color:#3b4557}
+.steps li{margin:4px 0;font-size:14px}
+.judge .opts button{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border-radius:8px;border:1px solid #d7dce4;background:#f8fafc;cursor:pointer;font-size:14px}
+.judge .opts button:hover{border-color:var(--blue)}
+.judge .opts button.right{background:#e8f8ee;border-color:#63c58a}
+.judge .opts button.wrong{background:#fdeaea;border-color:#e08a8a}
+.judge .rule{margin-top:8px;font-size:12px;color:#a5761a;background:#fff7e0;border:1px solid #f0dca4;border-radius:6px;padding:6px 8px}
+.cbtn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.cbtn:active{transform:scale(.96)}
+.cout{margin-top:8px;font-size:14px;font-weight:600}
+.rangebar{height:10px;background:#eef0f4;border-radius:999px;overflow:hidden;margin:8px 0}
+.rangebar i{display:block;height:100%;background:linear-gradient(90deg,#4f8ef7,#8ab8ff);width:50%;transition:width .1s}
+.abtns button{background:#eef3ff;border:1px solid #b9cef7;color:#2851b8;border-radius:8px;padding:8px 14px;margin:0 6px 0 0;cursor:pointer;font-weight:600;font-size:13px}
+.abtns button:hover{border-color:#4f8ef7}
+.warn{color:#c0392b;background:#fdeaea;border:1px solid #e8b4b4;padding:8px 10px;border-radius:6px;font-size:13px}
+#names{margin:16px 16px 0;background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:12px}
+#ntitle{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#ntitle h3{margin:0;font-size:14px;color:#5a6474}
+#ntitle .hint{font-size:12px;color:var(--muted)}
+#ntoggle{margin-left:auto;background:#eef3ff;border:1px solid #b9cef7;color:#2851b8;border-radius:999px;padding:4px 14px;font-size:12px;font-weight:700;cursor:pointer}
+#nbody{overflow-x:auto}
+#nhead,#ngrid .nrow{display:grid;grid-template-columns:64px repeat(9,minmax(96px,1fr));gap:6px;min-width:980px}
+#nhead{margin-bottom:6px}
+.ncorner{font-size:11px;color:var(--muted);align-self:center;text-align:center}
+.nh{font-size:11px;font-weight:700;text-align:center;padding:5px 4px;border-radius:6px;border:1px solid;line-height:1.35}
+.nh i{font-style:normal;font-weight:400;opacity:.85;font-size:10px}
+.cA{border-color:#b9cef7;background:#f0f5ff;color:#2851b8}
+.cD{border-color:#f0dca4;background:#fff7e0;color:#a5761a}
+.cG{border-color:#d9c2f5;background:#f6efff;color:#6b3fa0}
+.nstep{font-size:12px;font-weight:800;color:#3b4557;line-height:1.3;align-self:center}
+.nstep i{font-style:normal;font-weight:400;color:var(--muted);font-size:10px}
+.nc{display:block;width:100%;text-align:left;font-size:11px;line-height:1.3;padding:5px 6px;border-radius:6px;border:1px solid #d7dce4;background:#fff;color:#333c4b;cursor:pointer;transition:all .15s}
+.nc b{display:block;font-size:10px;color:var(--muted)}
+.nc:hover{transform:scale(1.05);z-index:2;border-color:var(--blue)}
+.nc.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.nc.cur b{color:#dbe7ff}
+.nc.miss{border-style:dashed;color:#c3c9d4;background:#fbfcfd;cursor:not-allowed}
+#modal{position:fixed;inset:0;background:rgba(8,10,15,.86);display:none;align-items:center;justify-content:center;z-index:100}
+#modal.on{display:flex}
+#mbox{width:min(1180px,96vw);height:90vh;background:#0d1119;border:1px solid #2b3342;border-radius:14px;color:#eef1f6;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+#mhead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#141a24}
+#mtitle{font-weight:700;font-size:16px}
+#mclose{background:#2b3342;border:1px solid #3a4353;color:#eef1f6;border-radius:999px;padding:6px 14px;cursor:pointer}
+#msub{padding:6px 16px;font-size:13px;color:#a9b2c4;background:#10151e}
+#mstage{flex:1;position:relative;min-height:0}
+#fcv{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:1000px){
+ body{padding-bottom:70px}
+ main{flex-direction:column}
+ aside#side{width:100%;flex:none}
+ #brand .sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div id="brand">生物演示版 · 63格<span class="sub">｜账本自持：DNA既是账本又是资源 · 保真与变异</span></div>
+  <nav id="steps"></nav>
+  <div id="check">自检待启动…</div>
+</header>
+
+<main>
+  <section id="stage">
+    <div class="cellhead">
+      <div id="ctitle">生物演示版 · 63格</div>
+      <div id="cmeta"></div>
+    </div>
+    <div id="demo"></div>
+    <div id="fxrow"><button id="fxbtn">▶ 动效</button></div>
+    <ol id="card"></ol>
+  </section>
+  <aside id="side">
+    <h3>63格总图（行=九域 A–I × 列=七步 1–7）</h3>
+    <div id="grid"></div>
+    <div id="legend">金框=D列主格（账本自持之旅）｜▶=有弹窗动效｜虚线=格待数据段｜每格名称见下方索引条</div>
+  </aside>
+</main>
+
+<section id="names">
+  <div id="ntitle">
+    <h3>63格名称索引（九域 × 七步 · 点击任意格名直达该格）</h3>
+    <span class="hint">列头=九域（按三核着色）·行头=七步</span>
+    <button id="ntoggle">收起</button>
+  </div>
+  <div id="nbody">
+    <div id="nhead"></div>
+    <div id="ngrid"></div>
+  </div>
+</section>
+
+<footer id="ops">
+  <button id="prev">◀ 上一格</button>
+  <div id="pos">—</div>
+  <button id="next">下一格 ▶</button>
+</footer>
+
+<div id="modal">
+  <div id="mbox">
+    <div id="mhead">
+      <div id="mtitle">动效</div>
+      <button id="mclose">✕ 关闭（Esc）</button>
+    </div>
+    <div id="msub"></div>
+    <div id="mstage"><canvas id="fcv"></canvas></div>
+  </div>
+</div>
+
+<script>
+/* 段0·骨架（冻结改法：换段不改骨架） */
+const DATA=[],IDX={},ORDER=[];
+const G=['table','kv','steps','judge','counter','slider','action'];
+const RD={},FF={},AF={},FX={};
+let cur=null,stopFn=null,FX_run=null;
+const $=id=>document.getElementById(id);
+const CN=['①','②','③','④','⑤','⑥'];
+const STEP_NAMES=['定义','组合','配对','编制','编排','运行','统计'];
+const STEP_SUB=['冻结字典','生成发动机','对称清账','工序时间表','乘法损失网','双签落账','基线读数'];
+const DOM_META=[
+ ['A','观察者核','对象','谁在看'],['B','观察者核','位置','在哪看'],['C','观察者核','变化','怎么看'],
+ ['D','客体核','对象','被看的·主格'],['E','客体核','位置','它在哪'],['F','客体核','变化','它怎么变'],
+ ['G','记录核','对象','凭据'],['H','记录核','位置','存哪'],['I','记录核','变化','怎么固化']
+];
+function coreClass(l){return l<'D'?'cA':(l<'G'?'cD':'cG');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+window.P={
+ add(...cells){
+  cells.forEach(c=>{if(!c||!c.id)return;const i=DATA.findIndex(x=>x.id===c.id);if(i>=0)DATA[i]=c;else DATA.push(c);IDX[c.id]=c;});
+  this.reorder();
+  if(!cur&&ORDER.length)select(ORDER[0]);
+ },
+ reorder(){ORDER.length=0;DATA.slice().sort((a,b)=>{const na=+a.id.slice(1),nb=+b.id.slice(1);return na-nb||a.id.charCodeAt(0)-b.id.charCodeAt(0);}).forEach(c=>ORDER.push(c.id));},
+ canvas(box){const cv=document.createElement('canvas');cv.style.cssText='display:block;width:100%;height:260px';box.appendChild(cv);
+  const w=(box.clientWidth||600),dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=w*dpr;cv.height=260*dpr;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  return{cv,ctx,W:w,H:260};},
+ loop(frame){let id;const t0=performance.now();const step=t=>{frame((t-t0)/1000);id=requestAnimationFrame(step);};id=requestAnimationFrame(step);return()=>cancelAnimationFrame(id);},
+ RD,FF,AF,FX,DATA,ORDER,select,recheck
+};
+
+const MK={
+ table(box,d){let h='<table><tr>'+d.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>';
+  d.r.forEach(r=>{h+='<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>';});
+  box.innerHTML=h+'</table>';},
+ kv(box,d){box.innerHTML=d.items.map(it=>'<div class="kvrow"><b>'+esc(it[0])+'</b><span>'+esc(it[1])+'</span></div>').join('');},
+ steps(box,d){box.innerHTML='<ol class="steps">'+d.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';},
+ judge(box,d){box.classList.add('judge');
+  box.innerHTML='<div>'+esc(d.q)+'</div><div class="opts">'+d.opts.map((o,i)=>'<button data-i="'+i+'">'+esc(o.t)+'</button>').join('')+'</div><div class="fb"></div><div class="rule" style="display:none">'+esc(d.rule||'')+'</div>';
+  const fb=box.querySelector('.fb'),rule=box.querySelector('.rule');
+  box.querySelectorAll('.opts button').forEach(btn=>{btn.onclick=()=>{const o=d.opts[+btn.dataset.i];btn.className=o.ok?'right':'wrong';fb.textContent=o.fb;fb.style.color=o.ok?'#1f8a4c':'#c0392b';if(o.ok)rule.style.display='block';};});},
+ counter(box,d,c){if(c._n===undefined)c._n=0;
+  box.innerHTML='<button class="cbtn">'+esc(d.t)+'</button><div class="cout"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">'+esc(d.note||'')+'</div>';
+  const out=box.querySelector('.cout');const upd=()=>{out.textContent=d.calc?d.calc(c._n):('计数 '+c._n);};upd();
+  box.querySelector('.cbtn').onclick=()=>{c._n+=d.per||1;upd();};},
+ slider(box,d){box.innerHTML='<div>'+esc(d.label)+' <b class="sv"></b></div><input type="range" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+d.val+'" style="width:100%"><div class="rangebar" style="display:'+(d.bar?'block':'none')+'"><i></i></div><div style="font-size:12px;color:#8b93a3">'+esc(d.note||'')+'</div>';
+  const inp=box.querySelector('input'),sv=box.querySelector('.sv'),bar=box.querySelector('.rangebar i');
+  const upd=()=>{const v=parseFloat(inp.value);sv.textContent=FF[d.f]?FF[d.f](v):v;if(d.bar&&bar)bar.style.width=(100*(v-d.min)/(d.max-d.min))+'%';};upd();inp.oninput=upd;},
+ action(box,d){box.innerHTML='<div class="abtns">'+d.buttons.map((b,i)=>'<button data-fn="'+esc(b.fn)+'">'+esc(b.t)+'</button>').join('')+'</div><div class="astat" style="margin-top:8px"></div><div style="font-size:12px;color:#8b93a3;margin-top:4px">'+esc(d.note||'')+'</div>';
+  const stat=box.querySelector('.astat');
+  box.querySelectorAll('.abtns button').forEach(btn=>{btn.onclick=()=>{const fn=AF[btn.dataset.fn];if(!fn){stat.innerHTML='<span class="warn">动作待段</span>';return;}fn(box,c,t=>{stat.textContent=t;});};});}
+};
+
+function renderDemo(c,box){
+ const d=c.d||{k:'kv',items:[['（空）','数据段未加载']]};
+ try{
+  if(G.includes(d.k)){MK[d.k](box,d,c);}
+  else if(RD[d.k]){const r=RD[d.k](box,d,c);if(typeof r==='function')stopFn=r;}
+  else box.innerHTML='<div class="warn">演示渲染器缺：'+esc(d.k)+'（待对应段）</div>';
+ }catch(e){box.innerHTML='<div class="warn">演示出错：'+esc(e.message)+'</div>';}
+}
+
+function select(id){
+ const c=IDX[id];if(!c)return;
+ cur=id;
+ if(stopFn){try{stopFn();}catch(e){}stopFn=null;}
+ $('ctitle').textContent=c.id+' · '+c.title;
+ let m='';
+ (c.badge||[]).forEach(b=>{m+='<span class="chip">'+esc(b)+'</span>';});
+ (c.clause||[]).forEach(b=>{m+='<span class="chip goldchip">'+esc(b)+'</span>';});
+ if(c.code)m+=' 代码映射：<b>'+esc(c.code)+'</b>';
+ if(c.ref)m+=' ｜ 引用：<b>'+esc(c.ref)+'</b>';
+ $('cmeta').innerHTML=m;
+ const demo=$('demo');demo.innerHTML='';
+ const box=document.createElement('div');box.className='dbox';demo.appendChild(box);
+ renderDemo(c,box);
+ const row=$('fxrow'),btn=$('fxbtn');
+ if(c.fx){row.style.display='block';btn.disabled=!FX[c.fx];btn.textContent=FX[c.fx]?'▶ 动效 · '+c.fx:'▶ 动效（待段5）';}
+ else row.style.display='none';
+ const items=[[c.card.where,'走到哪'],[c.card.func,'核心功能'],[c.card.plain,'白话'],[c.card.pain,'不做的痛'],[c.card.gate,'门闸'],[c.card.sign,'签署']];
+ $('card').innerHTML=items.map((it,i)=>'<li title="'+esc(it[0])+'"><b>'+CN[i]+' '+it[1]+'</b><span>'+esc(it[0])+'</span></li>').join('');
+ buildGrid();buildNames();updatePos();updateSteps();
+ const st=$('stage');st.classList.remove('in');void st.offsetWidth;st.classList.add('in');
+}
+
+function buildGrid(){
+ const g=$('grid');g.innerHTML='';
+ const curStep=cur?+cur.slice(1):0;
+ for(let di=0;di<9;di++)for(let s=1;s<=7;s++){
+  const id=String.fromCharCode(65+di)+s,c=IDX[id];
+  const b=document.createElement('button');
+  if(c){b.title=c.title;if(c.fx)b.innerHTML=id+'<span class="fx">▶</span>';else b.textContent=id;b.onclick=()=>select(id);}
+  else{b.className='miss';b.textContent=id;b.title='待数据段';}
+  if(id[0]==='D')b.classList.add('main');
+  if(s===curStep)b.classList.add('act');
+  if(id===cur)b.classList.add('cur');
+  g.appendChild(b);
+ }
+}
+function buildNames(){
+ const nh=$('nhead'),ng=$('ngrid');
+ nh.innerHTML='<div class="ncorner">步＼域</div>'+DOM_META.map(mm=>'<div class="nh '+coreClass(mm[0])+'"><b>'+mm[0]+'</b>·'+mm[2]+'<br><i>'+mm[3]+'</i></div>').join('');
+ let html='';
+ for(let s=1;s<=7;s++){
+  html+='<div class="nrow"><div class="nstep">'+s+'·'+STEP_NAMES[s-1]+'<br><i>'+STEP_SUB[s-1]+'</i></div>';
+  for(let di=0;di<9;di++){
+   const id=String.fromCharCode(65+di)+s,c=IDX[id];
+   const cls='nc '+coreClass(id[0])+(c?'':' miss')+(id===cur?' cur':'');
+   html+=c
+    ?'<button class="'+cls+'" title="'+esc(c.title)+'" onclick="select(\''+id+'\')"><b>'+id+(c.fx?' ▶':'')+'</b>'+esc(c.title)+'</button>'
+    :'<button class="'+cls+'" title="待数据段"><b>'+id+'</b>待段</button>';
+  }
+  html+='</div>';
+ }
+ ng.innerHTML=html;
+}
+$('ntoggle').onclick=()=>{const b=$('nbody');const off=b.style.display==='none';b.style.display=off?'':'none';$('ntoggle').textContent=off?'收起':'展开';};
+
+function initSteps(){
+ const n=$('steps');n.innerHTML='';
+ STEP_NAMES.forEach((nm,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'·'+nm;b.dataset.s=i+1;
+  b.onclick=()=>{const want='A'+(i+1);if(IDX[want])select(want);else{const alt=ORDER.find(x=>+x.slice(1)===i+1);if(alt)select(alt);}};
+  n.appendChild(b);});
+}
+function updateSteps(){
+ const cs=cur?+cur.slice(1):0;
+ $('steps').querySelectorAll('button').forEach(b=>{if(+b.dataset.s===cs)b.classList.add('act');else b.classList.remove('act');});
+}
+function updatePos(){
+ const i=ORDER.indexOf(cur);
+ $('pos').textContent=cur+' · '+(i+1)+'/'+ORDER.length;
+}
+$('prev').onclick=()=>{const i=ORDER.indexOf(cur);if(i>0)select(ORDER[i-1]);};
+$('next').onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)select(ORDER[i+1]);};
+$('fxbtn').onclick=()=>{if(cur&&IDX[cur]&&FX[IDX[cur].fx])openFX(IDX[cur]);};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeFX();
+ if($('modal').classList.contains('on'))return;
+ if(e.key==='ArrowLeft')$('prev').click();
+ if(e.key==='ArrowRight')$('next').click();
+});
+
+function recheck(){
+ const missing=[],noRD=[],noFX=[];
+ for(let di=0;di<9;di++)for(let s=1;s<=7;s++){const id=String.fromCharCode(65+di)+s;if(!IDX[id])missing.push(id);}
+ DATA.forEach(c=>{if(c.d&&!G.includes(c.d.k)&&!RD[c.d.k])noRD.push(c.id+':'+c.d.k);if(c.fx&&!FX[c.fx])noFX.push(c.id+':'+c.fx);});
+ const el=$('check');
+ if(!missing.length&&!noRD.length&&!noFX.length){el.className='ok';el.textContent='63格齐备 ✓ 九域九名 ✓ 自检通过';}
+ else{el.className='bad';el.textContent='缺格'+missing.length+'个'+(missing.length?'['+missing.join(' ')+']':'')+(noRD.length?' 渲染缺:'+noRD.join(' '):'')+(noFX.length?' 动效缺:'+noFX.join(' '):'');}
+}
+P.recheck=recheck;
+
+function openFX(cell){
+ const fn=FX[cell.fx];if(!fn)return;
+ $('mtitle').textContent=cell.id+'·'+cell.title+' ▶ '+cell.fx;
+ $('msub').textContent=cell.card?cell.card.plain:'';
+ $('modal').classList.add('on');
+ requestAnimationFrame(()=>{
+  const stg=$('mstage'),cv=$('fcv');
+  const r=stg.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(320,Math.floor(r.width*dpr));cv.height=Math.max(240,Math.floor(r.height*dpr));
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cleanups=[];
+  const api={canvas:cv,ctx:ctx,W:r.width,H:r.height,
+   addCleanup(f){cleanups.push(f);},
+   on(type,f){cv.addEventListener(type,f);cleanups.push(()=>cv.removeEventListener(type,f));},
+   raf(frame){let id;const t0=performance.now();const loop=t=>{frame((t-t0)/1000);id=requestAnimationFrame(loop);};id=requestAnimationFrame(loop);cleanups.push(()=>cancelAnimationFrame(id));}
+  };
+  FX_run={cleanups:cleanups};
+  try{fn(api);}catch(e){ctx.fillStyle='#ff9c9c';ctx.font='15px sans-serif';ctx.fillText('动效出错：'+e.message,20,40);}
+ });
+}
+function closeFX(){
+ if(!$('modal').classList.contains('on'))return;
+ $('modal').classList.remove('on');
+ if(FX_run){FX_run.cleanups.forEach(f=>{try{f();}catch(e){}});FX_run=null;}
+}
+$('mclose').onclick=closeFX;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeFX();});
+
+window.addEventListener('load',()=>{
+ initSteps();buildNames();
+ if(ORDER.length){select(cur||ORDER[0]);}
+ else{$('ctitle').textContent='生物演示版 · 63格';$('demo').innerHTML='<div class="warn">数据段未加载：请把段2–4粘入下方“数据段粘贴区”</div>';}
+ recheck();
+});
+</script>
+
+<!-- ========== 数据段：段2（第1–2幕18格）已拼入下方 ========== -->
+<script>
+/* 段2·第1–2幕18格：定义+组合 */
+FF.cmdist=function(v){return '重组率 '+v+'% ≈ 遗传距离 '+v+' cM';};
+
+RD.codon=function(box,d,c){
+ const {cv,ctx,W,H}=P.canvas(box);
+ const cx=W/2,cy=H/2,R=Math.min(W,H)/2-16,band=26;
+ const AA='Phe Phe Leu Leu Leu Leu Leu Leu Ile Ile Ile Met Val Val Val Val Ser Ser Ser Ser Pro Pro Pro Pro Thr Thr Thr Thr Ala Ala Ala Ala Tyr Tyr Stop Stop His His Gln Gln Asn Asn Lys Lys Asp Asp Glu Glu Cys Cys Stop Trp Arg Arg Arg Arg Ser Ser Arg Arg Gly Gly Gly Gly'.split(' ');
+ const BASE='TCAG',codons=[];
+ for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let q=0;q<4;q++)codons.push(BASE[a]+BASE[b]+BASE[q]);
+ let sel=-1,rot=0;
+ cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
+  const dx=x-cx,dy=y-cy,dist=Math.hypot(dx,dy);
+  if(dist<R-band||dist>R+band)return;
+  let a=Math.atan2(dy,dx)-rot+1.5708;
+  a=((a%6.283)+6.283)%6.283;
+  sel=Math.floor(a/6.283*64)%64;
+ });
+ return P.loop(t=>{
+  rot=t*0.12;
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<64;i++){
+   const a0=rot-1.5708+i*0.09817,a1=a0+0.09817;
+   const aa=AA[i];
+   let fill;
+   if(aa==='Stop')fill='#e57373';
+   else if(aa==='Met')fill='#e6b34c';
+   else if(aa==='Arg'||aa==='Lys'||aa==='His')fill='#8ab8ff';
+   else if(aa==='Asp'||aa==='Glu')fill='#ffab91';
+   else fill='#b0bec5';
+   const hl=sel>=0&&AA[sel]===aa&&i!==sel;
+   ctx.beginPath();
+   ctx.arc(cx,cy,R-band,a0,a1);
+   ctx.arc(cx,cy,R+band,a1,a0,true);
+   ctx.closePath();
+   ctx.globalAlpha=hl?1:0.5;
+   if(i===sel){ctx.shadowColor='#e6b34c';ctx.shadowBlur=18;ctx.globalAlpha=1;}
+   ctx.fillStyle=fill;ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
+  }
+  ctx.textAlign='center';
+  if(sel<0){
+   ctx.fillStyle='#5a6474';ctx.font='13px sans-serif';
+   ctx.fillText('点击任意密码子扇区',cx,cy-6);
+   ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+   ctx.fillText('查氨基酸 · 同义组金光齐闪',cx,cy+14);
+  }else{
+   ctx.fillStyle='#1c2330';ctx.font='bold 22px sans-serif';
+   ctx.fillText(codons[sel],cx,cy-16);
+   ctx.fillStyle='#a5761a';ctx.font='bold 15px sans-serif';
+   ctx.fillText(AA[sel]+(codons[sel]==='ATG'?'（起始）':''),cx,cy+8);
+   ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+   ctx.fillText('同义组（第三位摇摆）金光高亮',cx,cy+26);
+  }
+ });
+};
+
+RD.vdj=function(box,d,c){
+ const {cv,ctx,W,H}=P.canvas(box);
+ const V=40,D=23,J=6;
+ let sel=null,prog=1,n=0,sparks=[],last=0;
+ const asmY=H*0.56;
+ cv.addEventListener('pointerdown',()=>{
+  sel={v:Math.floor(Math.random()*V),d:Math.floor(Math.random()*D),j:Math.floor(Math.random()*J)};
+  prog=0;n++;
+ });
+ return P.loop(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.clearRect(0,0,W,H);
+  ctx.textAlign='center';ctx.fillStyle='#5a6474';ctx.font='12px sans-serif';
+  ctx.fillText('点击画面抽选 V/D/J → 装配受体序列（连接处TdT插N核苷酸）',W/2,16);
+  const x0=100,w0=W-120;
+  const libs=[['V×40',V,H*0.20,sel&&sel.v],['D×23',D,H*0.30,sel&&sel.d],['J×6',J,H*0.40,sel&&sel.j]];
+  libs.forEach(L=>{
+   ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';ctx.textAlign='left';
+   ctx.fillText(L[0],10,L[2]+4);
+   const bw=w0/L[1];
+   for(let i=0;i<L[1];i++){
+    const on=L[3]===i;
+    ctx.fillStyle=on?'#e6b34c':'#dde3ec';
+    if(on){ctx.shadowColor='#e6b34c';ctx.shadowBlur=8;}
+    ctx.fillRect(x0+i*bw,L[2]-5,Math.max(1,bw-1),10);
+    ctx.shadowBlur=0;
+   }
+  });
+  prog=Math.min(1,prog+dt*1.6);
+  if(sel){
+   const e=1-Math.pow(1-prog,3);
+   const segs=[['V',sel.v,V,H*0.20,'#e6b34c'],['D',sel.d,D,H*0.30,'#4f8ef7'],['J',sel.j,J,H*0.40,'#a06ee0']];
+   segs.forEach((s,si)=>{
+    const bw=w0/s[2];
+    const sx=x0+(s[1]+0.5)*bw,sy=s[3];
+    const ex=W/2-60+si*62,ey=asmY;
+    const px=sx+(ex-sx)*e,py=sy+(ey-sy)*e;
+    ctx.fillStyle=s[4];ctx.shadowColor=s[4];ctx.shadowBlur=12;
+    ctx.fillRect(px-27,py-9,54,18);ctx.shadowBlur=0;
+    ctx.fillStyle='#1c2330';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(s[0],px,py+3.5);
+   });
+   if(prog>=1){
+    const nx1=W/2-33,nx2=W/2+29;
+    [nx1,nx2].forEach(nx=>{
+     ctx.fillStyle='#7ee2a0';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+     ctx.fillText('N',nx,asmY+4);
+     ctx.strokeStyle='rgba(126,226,160,.6)';ctx.beginPath();ctx.arc(nx,asmY,8,0,6.283);ctx.stroke();
+    });
+    if(sparks.length<3){[nx1,nx2].forEach(nx=>{for(let k=0;k<10;k++)sparks.push({x:nx,y:asmY,vx:(Math.random()-0.5)*140,vy:(Math.random()-0.5)*140,t:0});});}
+   }
+  }else{
+   ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';ctx.textAlign='center';
+   ctx.fillText('装配区（点画面开始）',W/2,asmY+4);
+  }
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t+=dt;if(s.t>0.7){sparks.splice(i,1);continue;}
+   s.x+=s.vx*dt;s.y+=s.vy*dt;
+   ctx.globalAlpha=1-s.t/0.7;ctx.fillStyle='#7ee2a0';
+   ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,6.283);ctx.fill();ctx.globalAlpha=1;}
+  ctx.fillStyle='#1c2330';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+  ctx.fillText('已合成受体 '+n+' 个｜纯组合 40×23×6=5,520｜连接多样性→理论10¹³ · 实际库~10¹¹',W/2,H-24);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('每条序列=身份指纹（重排留痕条款）·TdT只在连接处加N，不改模板',W/2,H-8);
+ });
+};
+
+P.add(
+{id:'A1',title:'免疫双轨观察者',badge:['✅教科书锚'],clause:['【约束】识别器官条款'],
+ code:'Registry注册类型→免疫细胞类型库',ref:'先天+获得性免疫双轨',
+ d:{k:'kv',items:[['先天免疫','模板快筛：PRR识别保守病原模式，分钟级响应'],['获得性免疫','克隆选择：遇新抗原现学现记，天级精确'],['记忆','胜选抗体克隆存档——识别结果固化为科目']]},
+ card:{where:'A1格（观察者·对象×定义）——免疫系统=专职识别器官，观察者在生物尺度第一次长出解剖结构',
+  func:'先天快筛+获得精筛双轨制，识别为关在生物尺度升格为识别为器官',
+  plain:'身体里养了一支查账部队：出生自带快筛模板，遇新账还能现学现记',
+  pain:'没有专职识别器官=每笔账靠全身细胞兼职查验，病原体就能冒充自己人过账',
+  gate:'双轨必并存——只开先天轨认不出新敌人，只开获得轨响应慢半拍',
+  sign:'观察者核的形态演进：弥散环境→远方仪器→溶剂笼→专职器官（免疫）'}},
+
+{id:'B1',title:'胸腺学校',code:'仓管站岗→免疫器官分区',
+ d:{k:'table',h:['器官','角色','账务职能'],r:[['胸腺','观察者的学校','T细胞在此受训：认自己→留，认自身→凋亡'],['淋巴结','观察者的哨所','T/B细胞在此被激活——仓管站岗'],['生发中心','观察者的档案馆','抗体亲和力成熟：好抗体存档复用']]},
+ card:{where:'B1格（观察者·位置×定义）——识别器官有解剖分区：学校/哨所/档案馆各司其职',
+  func:'观察者的三个库位：训练（胸腺）、激活（淋巴结）、存档（生发中心）',
+  plain:'T细胞必须进淋巴结才能被激活——仓管得站到岗上才查得了账',
+  pain:'无固定库位=识别无组织，抗原来了找不到激活现场，应答拖成慢性感染',
+  gate:'库位必设：训练库（负选择）与激活库（正选择）分开，防止现场既当教练又当裁判',
+  sign:'结构验证：免疫细胞挂在淋巴器官上——仓管站岗，货在库位'}},
+
+{id:'C1',title:'模式识别快筛',
+ d:{k:'steps',items:['① PRR（模式识别受体）扫PAMP（病原保守模式）——模板快筛','② 命中→先天免疫立即响应（分钟级）','③ 未命中→上报获得性免疫（天级精确响应）','④ 双轨结果都记进免疫记忆']},
+ card:{where:'C1格（观察者·变化×定义）——识别的方式：模板快筛与克隆精筛两级流水',
+  func:'识别是流水作业：模板先筛，筛不掉的上报精筛',
+  plain:'先天免疫用通用模板先筛一遍，像小区保安查可疑包裹；查不了的再报专业鉴定',
+  pain:'只有精筛没有快筛=响应慢；只有快筛没有精筛=认不出新变异',
+  gate:'两级流水必接：快筛结果必须能触发上报，不许各自为政',
+  sign:'免疫应答＝Σ激活−Σ抑制——识别结果按账记，不按情绪记'}},
+
+{id:'D1',title:'密码字段字典',badge:['✅教科书锚'],clause:['【约束】密码字典冻结条款'],
+ code:'Registry注册类型＋lint禁词→密码表无歧义',ref:'64密码子表·1966年破译完成',fx:'codon',
+ d:{k:'codon'},
+ card:{where:'D1格（客体·对象×定义·主格）——遗传密码：64密码子→20氨基酸+终止，40亿年未改版的字段字典',
+  func:'定义步必须最先冻结、最少变更——字典一改，全部存量账本立即乱码',
+  plain:'点任意密码子扇区查氨基酸；同义组金光齐闪——常见错字落在无意义格位上',
+  pain:'密码表歧义=同一账目两种读法，40亿年存量账本全部重审',
+  gate:'密码字典冻结条款（改版成本无穷大）；起始/终止密码子统一；物种主键=双名法+分子条形码',
+  sign:'简并性=容错字段设计：不是消灭误差，是让常见误差落在无意义的格位上'}},
+
+{id:'E1',title:'林奈双名法',
+ code:'账户类型注册→物种命名法',
+ d:{k:'kv',items:[['双名法','属名+种名：Homo sapiens——全球统一命名注册'],['物种=账户类型','个体=账户实例；命名注册即账户类型注册'],['分子条形码','COI基因作主键校验——形态近似种靠条形码区分']]},
+ card:{where:'E1格（客体·位置×定义）——物种命名的注册制度：类型注册在先，个体引用在后',
+  func:'定义步的注册表：物种是账户类型，个体是账户实例',
+  plain:'每个物种在总注册处有唯一账户类型，个体是账户实例——查账先查类型',
+  pain:'无统一命名=同名异物、同物异名，全部文献账目对不上号',
+  gate:'物种主键必双轨：双名法（形态）+分子条形码（序列），两者互为校验',
+  sign:'定义步产出：字段字典（密码表）+类型注册（双名法）两件套'}},
+
+{id:'F1',title:'表观状态注记',
+ d:{k:'kv',items:[['甲基化=状态注记','同一基因组在不同细胞读出不同账目——注记不同'],['读数必标','无表观注记的基因读数=环境未申报的读数'],['注记可继承','细胞分裂时注记随账本复制——状态也被继承']]},
+ card:{where:'F1格（客体·变化×定义）——表观标记：同一账本不同批注，读出不同账目',
+  func:'状态注记层：甲基化开关决定哪些基因可读',
+  plain:'账本内容一样，批注不一样，读出来就是不同账目——肝细胞和神经元的差别就在批注',
+  pain:'无状态注记=所有细胞读同一套账，分化不存在，多细胞生物不可能',
+  gate:'表观状态必标：读基因表达必报甲基化状态，未申报的读数按环境未申报处理',
+  sign:'定义步的第三件套：字典（密码表）+类型（双名法）+状态（表观注记）'}},
+
+{id:'G1',title:'DNA账本本身',clause:['【约束】账本自持条款'],
+ d:{k:'kv',items:[['账本自持','DNA既是账本又是资源——四尺度唯一'],['账本进入审计对象','复制/修复/重组都是对账本的操作，操作必留痕'],['自审','系统自己持有、复制、修复、继承自己的说明书']]},
+ card:{where:'G1格（记录·对象×定义）——DNA：宇宙第一本自己管自己的账本',
+  func:'生物包的包级定位：账本自持的尺度',
+  plain:'生物第一次把账本装进身体——说明书随身体携带，说明书也会出错、也要审计',
+  pain:'账本外挂=系统无法自我复制与修复；账本自持=系统能自己续命也能自己查错',
+  gate:'账本自持条款：对账本的每次操作（复制/修复/重组）必留痕，留痕本身也入账',
+  sign:'账本自持与自审——生物是宇宙里第一个自己管账、自己查账的尺度'}},
+
+{id:'H1',title:'染色体库位',
+ d:{k:'table',h:['库位','存什么','例'],r:[['染色体','账本库房','人类46本（23对）'],['基因座','具体格位','每个基因有固定座位'],['染色质状态','库位开关','异染色质=封存，常染色质=开放借阅']]},
+ card:{where:'H1格（记录·位置×定义）——账本存放制度：库房（染色体）/格位（基因座）/借阅状态（染色质）',
+  func:'库位三级编址：库房→格位→状态',
+  plain:'账本不是一锅粥，是分馆分架分座的——借阅前先查馆藏状态',
+  pain:'无库位编址=查找全表扫描，基因表达调度效率崩溃',
+  gate:'库位必编址且状态必标：异染色质封存的账本不许静默借阅',
+  sign:'位置步的登记：染色体库位+染色质状态=账本的馆藏卡'}},
+
+{id:'I1',title:'起始终止统一',code:'lint禁词表→密码表无歧义',
+ d:{k:'steps',items:['① 起始密码子AUG统一（也编码Met）','② 终止密码子统一（TAA/TAG/TGA三选一，无歧义）','③ 密码表全谱通用（线粒体极少数例外，显式登记）','④ lint形式=无起始/终止歧义——内核纯净']},
+ card:{where:'I1格（记录·变化×定义）——账本的书写规范：开头怎么开、结尾怎么结，全网统一',
+  func:'定义步的lint：无歧义书写规范',
+  plain:'账本开头怎么开、结尾怎么结，全网统一写法——不许自定义',
+  pain:'起始/终止歧义=翻译框架漂移，整本账读错位',
+  gate:'例外通道显式登记：线粒体密码变例外必须标注，不许静默分叉',
+  sign:'lint的生物形式=密码的严谨性：起始统一、终止统一，内核无歧义'}},
+
+{id:'A2',title:'抗体库万亿',
+ d:{k:'counter',t:'抽一个B细胞克隆',per:1,note:'纯组合5,520 → 连接多样性10¹³ → 实际库~10¹¹',
+  calc:n=>'已登记克隆 '+n+' 个｜理论受体库 10¹³量级 · 实际B细胞库 ~10¹¹'},
+ card:{where:'A2格（观察者·对象×组合）——抗体受体库：几十个片段换出一万亿种抗体',
+  func:'组合步的产出规模：10¹³理论/10¹¹实际库容',
+  plain:'几十个基因片段，换出一万亿种抗体——组合步生成性的四尺度顶点',
+  pain:'库容不足=病原变异快过抗体更新，免疫防线被绕穿',
+  gate:'库容必报双数：理论值（组合上限）与实际值（筛后库容）分开登记',
+  sign:'观察者核的组合产出：抗体库=识别的弹药库'}},
+
+{id:'B2',title:'生发中心考场',
+ d:{k:'kv',items:[['体细胞高频突变','B细胞在生发中心疯狂变异抗体基因——考场出题'],['亲和力成熟','突变版被抗原打分：结合更牢的留级，更差的淘汰'],['档案','胜出的抗体克隆存进记忆B细胞/浆细胞——凭证挂科目']]},
+ card:{where:'B2格（观察者·位置×组合）——生发中心：组合产物的评分现场',
+  func:'组合的产出在这里被打分：结合牢的留、结合差的淘汰',
+  plain:'考场里拼命出错、按成绩留人——错得多还不致命的才有机会考高分',
+  pain:'无评分现场=组合产出随机流通，抗体质量永不收敛',
+  gate:'评分必双向：正选择（高亲和）与负选择（自身反应）同时开考',
+  sign:'生发中心=观察者的档案馆+考场：组合的成品在此定级'}},
+
+{id:'C2',title:'克隆选择筛选',
+ d:{k:'steps',items:['① 骨髓：重排产出→负选择：识别自身→当场凋亡','② 外周：遇抗原→克隆扩增（一个变一支军队）','③ 类别转换：抗体换类别（IgM→IgG等）不改特异性','④ 记忆：胜选克隆存档——二次感染快应答']},
+ card:{where:'C2格（观察者·变化×组合）——克隆选择：组合的产出必过准入闸',
+  func:'组合产出的筛选机制：先杀自身反应，再奖高亲和',
+  plain:'组合考试淘汰率极高——凡认得出自己的，当场退货',
+  pain:'无筛选闸=自身免疫病：抗体打自己人，账本内战',
+  gate:'准入闸必前置：负选择在骨髓完成，未过筛不进外周',
+  sign:'筛选纪律：组合的生成性与筛选的严格性必须配对出现'}},
+
+{id:'D2',title:'V(D)J重组机',badge:['✅教科书锚'],clause:['【约束】重排留痕·等位排斥'],
+ code:'张量积维度相乘→基因片段重排',ref:'Tonegawa 1987诺奖·抗体多样性遗传基础',fx:'vdj',
+ d:{k:'vdj'},
+ card:{where:'D2格（客体·对象×组合·主格）——V(D)J重组：几十个基因片段换一万亿种抗体',
+  func:'组合步直接改写账本本身——不是在账本上选，是把账本剪开重装',
+  plain:'点画面抽选V/D/J装配受体序列；连接处TdT酶插N核苷酸，身份指纹就此生成',
+  pain:'没有重排机制=只有几十种抗体模板，病原体一变就全防线失守',
+  gate:'重排留痕（受体序列=身份指纹，不可复现）；等位基因排斥（一个B细胞一本明细账）；组合产物必过筛选',
+  sign:'嗅觉受体用同一招分辨万亿种气味——同一语法在两个感官系统独立发明（趋同进化=语法必然性旁证）'}},
+
+{id:'E2',title:'片段染色体位',
+ d:{k:'table',h:['链','基因座','染色体'],r:[['重链H','IGH','14号（14q32）'],['κ轻链','IGK','2号'],['λ轻链','IGL','22号']]},
+ card:{where:'E2格（客体·位置×组合）——抗体片段的仓库地址：分馆藏书，按链编址',
+  func:'片段库的物理编址：重链14号、κ链2号、λ链22号',
+  plain:'抗体片段的仓库地址在染色体上固定——不同片段库分馆存放',
+  pain:'片段无固定地址=重排无据可依，克隆系谱无法追溯',
+  gate:'片段库必编址且版本必标：物种间基因座差异显式登记',
+  sign:'位置步的组合登记：库址清楚了，重排才有施工图'}},
+
+{id:'F2',title:'有性重组审计',fx:'crossover',
+ d:{k:'slider',label:'重组率→遗传距离',min:0,max:50,step:0.5,val:10,bar:true,f:'cmdist',
+  note:'重组率1%≈1cM（厘摩）：账页交换频率本身就是距离的度量'},
+ card:{where:'F2格（客体·变化×组合）——减数分裂：两本账的合并审计',
+  func:'交叉互换让父本母本账页重排，后代是两本账的重新编排',
+  plain:'父母账页交叉互换，交换频率就是基因距离——审计技术反过来成了测绘技术',
+  pain:'无重组=每个染色体永远捆绑流通，有利基因被邻居拖死，进化冻结',
+  gate:'重组率必可测：交换频率作为距离读数，测绘精度必报',
+  sign:'遗传图谱绘制原理=重组率测距——审计副产品成了测绘工具'}},
+
+{id:'G2',title:'受体身份指纹',clause:['【约束】重排留痕条款'],
+ code:'replay_hash数据指纹→受体序列身份指纹',
+ d:{k:'kv',items:[['重排留痕','每个克隆的受体序列=身份指纹，不可复现'],['同克隆后代','序列相同——克隆系可追溯'],['临床','单克隆性检测：淋巴瘤诊断=查指纹是否单一']]},
+ card:{where:'G2格（记录·对象×组合）——受体序列：重排留下的身份指纹',
+  func:'重排的不可复现性=克隆级身份证',
+  plain:'每个B细胞的受体序列都是唯一指纹——查肿瘤查的就是指纹还剩几种',
+  pain:'指纹缺失=克隆系无法追溯，淋巴增殖疾病诊断无据',
+  gate:'重排留痕条款：受体序列记录必保真，禁止覆盖改写',
+  sign:'组合步的凭据：剪账本那一下，留下了永久的指纹'}},
+
+{id:'H2',title:'等位排斥一本账',clause:['【约束】等位基因排斥条款'],
+ d:{k:'kv',items:[['一条重链+一条轻链','每个B细胞只表达一种重链+一种轻链'],['为什么','两条重链同时表达=双账——抗体特异性混乱'],['机制','重排成功即关闭另一条等位基因']]},
+ card:{where:'H2格（记录·位置×组合）——等位基因排斥：一个账户只挂一本明细账',
+  func:'重排成功的等位基因把另一条关闭——防双账',
+  plain:'一个账户只挂一本明细账，禁止双账——B细胞纪律比某些公司强',
+  pain:'双表达=一个细胞两种抗体，抗原结合价混乱，免疫应答无效',
+  gate:'等位基因排斥条款：重排成功信号必须触发关闭另一条，双开即异常',
+  sign:'记录库的组合纪律：账本可以剪开重装，但不许并行两套'}},
+
+{id:'I2',title:'组合过筛闸',
+ d:{k:'steps',items:['① 重排产出→骨髓负选择：识别自身→凋亡（清除自身反应克隆）','② 未过筛的克隆不进外周——准入闸在前','③ 外周耐受兜底：漏网自身反应→无能化/删除','④ 自身反应禁配：识别自己人的账户永久冻结']},
+ card:{where:'I2格（记录·变化×组合）——准入闸：组合的产出必须过筛选',
+  func:'负选择+外周耐受双闸：自身反应克隆清除到底',
+  plain:'组合考试淘汰率极高——凡认得出自己的，当场退货',
+  pain:'无准入闸=自身免疫病：免疫系统打自己人，账本内战',
+  gate:'自身反应禁配：负选择必在骨髓完成，漏网者外周兜底删除',
+  sign:'组合步的收尾纪律：生成性越强，筛选闸必须越严'}}
+);
+</script>
+
+<!-- ========== 数据段粘贴区开始（段3、段4粘这里） ========== -->
+<script>
+/* 段3·第3–4幕18格：配对(A3–I3)+编制(A4–I4) */
+
+RD.helix=function(box,d,c){
+ const {cv,ctx,W,H}=P.canvas(box);
+ const cy=H*0.45,amp=24,k=0.05,x0=36,x1=W-36;
+ const seq=[];for(let i=0;i<48;i++)seq.push('ATGC'[Math.floor(Math.random()*4)]);
+ let phase=0,prog=0,hold=0,last=0,rotNow=0;
+ cv.addEventListener('pointerdown',()=>{if(phase===0){phase=1;prog=0;}});
+ function strand(cyy,ph,color,alpha,lw){
+  ctx.beginPath();
+  for(let x=x0;x<=x1;x+=5){
+   const y=cyy+amp*Math.sin(k*x+rotNow+ph);
+   if(x===x0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=lw;
+  ctx.shadowColor=color;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
+ }
+ return P.loop(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.clearRect(0,0,W,H);
+  rotNow=t*1.2;
+  if(phase===1){prog=Math.min(1,prog+dt/1.6);if(prog>=1){phase=2;hold=0;}}
+  if(phase===2){hold+=dt;if(hold>1.6){phase=0;prog=0;}}
+  const sep=52*(phase===0?0:(phase===2?1:prog));
+  strand(cy-sep,0,'#4f8ef7',1,3);
+  strand(cy+sep,Math.PI,'#4f8ef7',1,3);
+  if(phase>0){
+   const na=0.65*prog;
+   strand(cy-sep,Math.PI,'#8ab8ff',na,2);
+   strand(cy+sep,0,'#8ab8ff',na,2);
+  }
+  if(sep<10){
+   for(let x=x0+8;x<x1;x+=14){
+    const i=Math.floor((x-x0)/14)%48,b=seq[i];
+    const y1=cy+amp*Math.sin(k*x+rotNow),y2=cy+amp*Math.sin(k*x+rotNow+Math.PI);
+    ctx.strokeStyle=(b==='A'||b==='T')?'rgba(126,226,160,.7)':'rgba(230,179,76,.8)';
+    ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.stroke();
+   }
+   ctx.lineWidth=1;
+  }
+  ctx.fillStyle='#5a6474';ctx.font='12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('点画面：解链 → 半保留复制（旧链亮·新链暗）',W/2,18);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('A–T（绿）G–C（金）：配对守恒=双录互查｜每子代=一旧一新',W/2,H-12);
+ });
+};
+
+RD.dogma=function(box,d,c){
+ const {cv,ctx,W,H}=P.canvas(box);
+ const bar=document.createElement('div');bar.className='abtns';bar.style.marginTop='8px';
+ const bRev=document.createElement('button');bRev.textContent='试图反向写回';
+ const bRT=document.createElement('button');bRT.textContent='逆转录例外：关';
+ bar.appendChild(bRev);bar.appendChild(bRT);box.appendChild(bar);
+ let parts=[],revs=[],flashes=[],rt=false,last=0,msg='',msgT=9;
+ const y=H*0.42,dx=W*0.16,rx=W*0.5,px=W*0.84;
+ bRev.onclick=()=>{revs.push({p:0});msg='拒收：工序单向，反向写回制度不允许';msgT=0;};
+ bRT.onclick=()=>{rt=!rt;bRT.textContent='逆转录例外：'+(rt?'开':'关');};
+ return P.loop(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.clearRect(0,0,W,H);
+  if(Math.random()<dt*2.2)parts.push({p:0,st:0});
+  if(Math.random()<dt*2)parts.push({p:0,st:1});
+  if(rt&&Math.random()<dt*1.2)parts.push({p:0,st:2});
+  parts.forEach(pt=>{pt.p+=dt*0.75;if(pt.st===0&&pt.p>=1){pt.st=1;pt.p=0;}});
+  parts=parts.filter(pt=>pt.p<1);
+  revs.forEach(v=>{v.p+=dt*1.4;if(v.p>=0.45&&!v.dead){v.dead=true;flashes.push({t:0});}});
+  revs=revs.filter(v=>!v.dead);
+  [[dx,'DNA账本','#8ab8ff'],[rx,'RNA工序单','#7ee2a0'],[px,'蛋白成品','#e6b34c']].forEach(s=>{
+   ctx.strokeStyle=s[2];ctx.lineWidth=2;ctx.shadowColor=s[2];ctx.shadowBlur=12;
+   ctx.strokeRect(s[0]-34,y-22,68,44);ctx.shadowBlur=0;ctx.lineWidth=1;
+   ctx.fillStyle='#333c4b';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+   ctx.fillText(s[1],s[0],y+4);
+  });
+  ctx.strokeStyle='rgba(79,142,247,.5)';ctx.lineWidth=3;
+  [[dx+40,rx-44],[rx+40,px-44]].forEach(seg=>{
+   ctx.beginPath();ctx.moveTo(seg[0],y);ctx.lineTo(seg[1],y);ctx.stroke();
+   ctx.fillStyle='rgba(79,142,247,.5)';
+   ctx.beginPath();ctx.moveTo(seg[1],y);ctx.lineTo(seg[1]-8,y-5);ctx.lineTo(seg[1]-8,y+5);ctx.closePath();ctx.fill();
+  });
+  ctx.lineWidth=1;
+  if(rt){
+   ctx.strokeStyle='rgba(230,179,76,.7)';ctx.setLineDash([4,4]);
+   ctx.beginPath();ctx.moveTo(rx,y-26);ctx.lineTo(dx,y-26);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='rgba(230,179,76,.8)';ctx.font='10px sans-serif';ctx.textAlign='center';
+   ctx.fillText('逆转录（例外通道·显式登记）',(rx+dx)/2,y-34);
+  }
+  parts.forEach(pt=>{
+   let X,Y;
+   if(pt.st===0){X=dx+(rx-dx)*pt.p;Y=y;}
+   else if(pt.st===1){X=rx+(px-rx)*pt.p;Y=y;}
+   else{X=rx-(rx-dx)*pt.p;Y=y-26;}
+   ctx.beginPath();ctx.arc(X,Y,3.2,0,6.283);
+   ctx.fillStyle=pt.st===0?'#4f8ef7':(pt.st===1?'#7ee2a0':'#e6b34c');
+   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;
+  });
+  revs.forEach(v=>{
+   const X=rx-(rx-dx)*v.p,Y=y;
+   ctx.beginPath();ctx.arc(X,Y,4,0,6.283);ctx.fillStyle='#e57373';
+   ctx.shadowColor='#e57373';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
+  });
+  for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];f.t+=dt;if(f.t>0.5){flashes.splice(i,1);continue;}
+   ctx.beginPath();ctx.arc(dx+(rx-dx)*0.45,y,6+f.t*60,0,6.283);
+   ctx.strokeStyle='rgba(229,115,115,'+(1-f.t*2)+')';ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=1;}
+  if(msgT<2){msgT+=dt;ctx.fillStyle='#c0392b';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(msg,W/2,H-24);}
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';ctx.textAlign='center';
+  ctx.fillText('中心法则=单向工序：DNA→RNA→蛋白｜反向写回被拒（逆转录=登记过的例外）',W/2,H-8);
+ });
+};
+
+P.add(
+{id:'A3',title:'MHC凭证查验',badge:['✅教科书锚'],
+ code:'双重呈现→凭证查验制度',
+ d:{k:'kv',items:[['MHC-I','呈递细胞内部肽→CD8+T细胞：查内账'],['MHC-II','呈递细胞外部肽→CD4+T细胞：查外账'],['查验位','淋巴结：T细胞在此比对呈递凭证']]},
+ card:{where:'A3格（观察者·对象×配对）——MHC：每个细胞门口的告示牌，写明正在生产什么肽',
+  func:'配对步的查验凭证：MHC把细胞内外的肽摆上明面，供T细胞比对',
+  plain:'每个细胞门口挂一块告示牌（MHC），巡警挨个查验——凭证是真的才放行',
+  pain:'无呈递制度=免疫细胞看不见细胞内部，病毒藏进细胞就查不到',
+  gate:'呈递必真：MHC呈递不许选择性展示，家底全切给门卫看',
+  sign:'配对步的观察者凭证：MHC=细胞出示的通行证'}},
+
+{id:'B3',title:'淋巴结查验哨',
+ d:{k:'kv',items:[['激活必到淋巴结','T细胞遇抗原呈递细胞必须进入淋巴结才被激活——查验必到指定库位'],['查账高峰','淋巴结肿大=查账高峰的副承诺'],['被攻击','HIV攻击CD4+T细胞：审计员被裁员→免疫缺陷']]},
+ card:{where:'B3格（观察者·位置×配对）——淋巴结：查验的指定营业厅',
+  func:'查验有固定库位：激活必到淋巴结，不设移动柜台',
+  plain:'T细胞巡完一圈必须回淋巴结打卡才能上岗——查验有固定营业厅',
+  pain:'无固定查验位=激活随机散布，应答拖沓，病原体趁乱扩散',
+  gate:'库位必设：查验、激活、存档三库分离，防止既当运动员又当裁判',
+  sign:'查验库位的结构化=配对步的位置纪律'}},
+
+{id:'C3',title:'应答激活−抑制',
+ d:{k:'kv',items:[['Σ激活','TCR信号+共刺激第二信号（B7-CD28）'],['Σ抑制','抑制性受体：CTLA-4/PD-1——刹车必须装'],['净应答','激活−抑制>阈值才应答'],['肿瘤逃逸','肿瘤给抑制侧造假（PD-L1高表达）→T细胞被静音']]},
+ card:{where:'C3格（观察者·变化×配对）——免疫应答=Σ激活−Σ抑制，两侧都按账记',
+  func:'应答的记账公式：油门与刹车双账并记，净值过阈才应答',
+  plain:'免疫应答=油门−刹车：只有油门没刹车=自身免疫；刹车被肿瘤造假=免疫逃逸',
+  pain:'只记激活不记抑制=自身免疫病；抑制侧可造假=肿瘤免疫逃逸',
+  gate:'双账必并记：抑制性受体表达必申报，肿瘤PD-L1读数入账',
+  sign:'配对步的记账公式：净应答=激活账−抑制账'}},
+
+{id:'D3',title:'双螺旋双录',badge:['✅教科书锚'],clause:['【约束】双录物理条款'],
+ code:'借方=贷方→A=T·G=C配对守恒',ref:'Watson-Crick 1953',fx:'helix',
+ d:{k:'helix'},
+ card:{where:'D3格（客体·对象×配对·主格）——双螺旋：双录账本的物理实体，配对即互查',
+  func:'配对结构长成物理形态：两条链互补互锁，任何一条可推另一条',
+  plain:'点画面看解链→半保留复制：旧链亮、新链暗，A–T绿G–C金',
+  pain:'无互补配对=单录账本，抄错无从对出；双录长成物理结构，抄错当场拧不上',
+  gate:'配对结构准入：碱基配对不许模糊匹配；呈递必真；自身反应禁配',
+  sign:'双录的物理化：化学靠双录制度，生物直接把双录长成分子形状——守恒长进结构里'}},
+
+{id:'E3',title:'酶活性位点准入',
+ d:{k:'kv',items:[['诱导契合','底物诱导酶变形——锁孔为钥匙临时成形'],['活性位点','准入配置：只认特定底物——专属通道'],['特异性','酶=工位准入名单，催化=工位放行']]},
+ card:{where:'E3格（客体·位置×配对）——活性位点：配对的准入工位',
+  func:'配对必经工位：活性位点决定谁能进来配对',
+  plain:'酶是锁，底物是钥匙——钥匙插进去锁孔才临时变形咬合',
+  pain:'无准入工位=任意分子任意反应，代谢变成一锅乱炖',
+  gate:'工位准入必专属：活性位点特异性登记，模糊匹配即异常',
+  sign:'配对的工位制：配对不是碰运气，是指定工位上的准入核对'}},
+
+{id:'F3',title:'竞争抑制假钥匙',ref:'他汀：HMG-CoA还原酶竞争抑制',
+ d:{k:'kv',items:[['竞争性抑制','抑制剂长得像底物，堵住活性位点但不反应——假钥匙堵锁孔'],['可算','抑制程度可定量：IC50读数登记'],['设计','药物设计=造假钥匙：他汀/洛沙坦都是']]},
+ card:{where:'F3格（客体·变化×配对）——竞争性抑制：假钥匙堵锁孔',
+  func:'配对的对抗面：假钥匙占位不反应，真钥匙进不来',
+  plain:'假钥匙把锁孔占住，真钥匙进不来——抑制多少可以算，药就是照这个设计',
+  pain:'不可算的抑制=剂量靠猜，药效与毒性无法权衡',
+  gate:'抑制必可算：IC50读数登记，酶抑制率按账申报',
+  sign:'配对的反面登记：准入名单的反面=假钥匙名单'}},
+
+{id:'G3',title:'碱基配对守恒',clause:['【约束】配对守恒'],
+ code:'借方=贷方→A=T·G=C',
+ d:{k:'kv',items:[['Chargaff规则','A=T、G=C：任何DNA双链嘌呤必等于嘧啶'],['守恒','配对守恒=账目守恒：一条链可完全推出另一条'],['互查','双录互查：单链测序即可验证双录']]},
+ card:{where:'G3格（记录·对象×配对）——碱基配对守恒：账本两栏永远对得上',
+  func:'配对的守恒律：知道一栏就能推出另一栏',
+  plain:'账本两栏永远对得上：知道一栏就能推出另一栏——双录的数学形式',
+  pain:'配对不守恒=单链无法校验双链，抄错永远查不出',
+  gate:'配对守恒：测序读数必满足A=T、G=C，违反即样本污染告警',
+  sign:'配对步的守恒记录：Chargaff规则=账本恒等式'}},
+
+{id:'H3',title:'氢键通道GC/AT',
+ d:{k:'kv',items:[['AT两键','A–T两条氢键：窄通道'],['GC三键','G–C三条氢键：宽通道'],['Tm读数','GC含量决定解链温度——通道宽度可测']]},
+ card:{where:'H3格（记录·位置×配对）——氢键通道：同一配对通道两种宽度',
+  func:'配对的物理参数：AT窄GC宽，宽度决定账本在哪温度散架',
+  plain:'AT窄GC宽：同一配对通道两种宽度，宽度决定账本在哪温度散架',
+  pain:'通道宽度未知=PCR退火温度靠猜，测序延伸卡壳',
+  gate:'通道参数必登记：GC含量→Tm读数申报，实验必标',
+  sign:'配对的材料力学：守恒不止数学成立，物理上也得拧得上'}},
+
+{id:'I3',title:'呈递必真',clause:['【约束】呈递必真'],
+ d:{k:'steps',items:['① 蛋白体全谱剪切：细胞把所有蛋白切给MHC看——不许选择性呈递','② 交叉呈递：外源抗原也能进MHC-I通道','③ 呈递造假=肿瘤免疫逃逸通道','④ 凭证必真：呈递系统不设"自定义选项"']},
+ card:{where:'I3格（记录·变化×配对）——呈递必真：配对凭证不许自定义',
+  func:'凭证生成规则：全谱剪切，无选择性展示',
+  plain:'细胞把家底全切给门卫看，不许挑着呈——造假通道从设计上封死',
+  pain:'可选择性呈递=病毒教细胞只呈无害肽，免疫检查形同虚设',
+  gate:'呈递必真：蛋白体剪切全谱，MHC装载不可筛选',
+  sign:'配对步的凭据纪律：真凭证来自不设开关的生成流程'}},
+
+{id:'A4',title:'转录因子排单',
+ d:{k:'kv',items:[['排单员','转录因子=排单员：决定哪些基因这班开工'],['组合编码','约1000种TF组合编码数十万排单方案'],['发布栏','增强子/启动子=排单发布栏']]},
+ card:{where:'A4格（观察者·对象×编制）——转录因子：基因开工的排单员',
+  func:'编制步的排单逻辑：TF组合决定哪批基因上工',
+  plain:'千把排单钥匙组合出几十万种排单——组合逻辑在编制步再现',
+  pain:'无排单机制=所有基因同时开工，细胞分化不可能，能量瞬间耗尽',
+  gate:'排单必显式：TF组合决定排单，不许静默开启',
+  sign:'编制步的观察者：排单员的组合逻辑'}},
+
+{id:'B4',title:'周期检查点闸',clause:['【约束】检查点必设'],fx:'checkpoint',
+ d:{k:'table',h:['闸门','查什么','不过则'],r:[['G1/S','DNA完整性/体积够否','停：修复或凋亡'],['G2/M','复制完整否','停：不许带伤分裂'],['纺锤体','染色体附着正确否','停：不许不均分']]},
+ card:{where:'B4格（观察者·位置×编制）——细胞周期三道闸：时点上的检查站',
+  func:'编制步的时点门闸：G1/S、G2/M、纺锤体三闸',
+  plain:'细胞周期三道闸：账没对平不许往下走——编制步的时点门闸',
+  pain:'无检查点=带伤复制带伤分裂，损伤滚雪球成癌变',
+  gate:'检查点必设：每道闸有登记在案的放行条件，闸不过不许放行',
+  sign:'编制步的库位纪律：闸门是流程里的固定库位，不是临时起意'}},
+
+{id:'C4',title:'p53总闸长',badge:['✅教科书锚'],
+ d:{k:'kv',items:[['p53=G1/S总闸','DNA损伤→p53启动：停周期修损伤，修不好→凋亡'],['失活','约50%肿瘤有p53失活——闸被剪线'],['家族病','Li-Fraumeni：遗传一个坏p53等位→癌症早发']]},
+ card:{where:'C4格（观察者·变化×编制）——p53：G1/S的总闸长',
+  func:'检查点的执行人：p53感知损伤，拉闸停机',
+  plain:'p53是总闸长：账不平就不许开工；一半肿瘤是剪了这根闸线',
+  pain:'p53失活=闸门失灵：损伤账本照常复制，突变代代相传成肿瘤',
+  gate:'总闸必冗余：p53通路多备份，单点失效不致全防线崩溃',
+  sign:'编制步的守门人：闸是制度，p53是执行闸的人'}},
+
+{id:'D4',title:'中心法则单行道',badge:['✅教科书锚'],clause:['【约束】工序单向·检查点必设'],
+ code:'单向DAG→信息流单向',ref:'Crick 1958提出·1970补全',fx:'dogma',
+ d:{k:'dogma'},
+ card:{where:'D4格（客体·对象×编制·主格）——中心法则：DNA→RNA→蛋白的单向工序表',
+  func:'编制步的主工序：信息单向流，反向写回被制度拒绝（逆转录=登记过的例外通道）',
+  plain:'点按钮试图反向写回→粒子撞墙红闪拒收；逆转录例外可开（橙色虚线，显式登记）',
+  pain:'无单向性=蛋白可以反向改DNA：酶学结果污染底本，账本被成品覆盖',
+  gate:'工序单向条款；检查点必设（G1/S、G2/M、纺锤体三闸）；排单显式',
+  sign:'中心法则的生物形式=工序单向：抄写有方向、衍生有去向、反写有禁区'}},
+
+{id:'E4',title:'核糖体工位',
+ d:{k:'kv',items:[['三位','A位（进）、P位（留）、E位（出）——工位流水'],['校对位','氨酰-tRNA进位即校对——装货检在前'],['翻译','mRNA工序单在此被读取执行']]},
+ card:{where:'E4格（客体·位置×编制）——核糖体：三工位流水线',
+  func:'编制步的执行工位：进、留、出三位流水，位位有质检',
+  plain:'核糖体是三工位流水线：进、留、出——每位都有质检',
+  pain:'无工位流水=翻译乱序，蛋白错折率飙升',
+  gate:'工位必设质检：进位即校对，装货检在前',
+  sign:'编制步的工位纪律：工序在工位上走，质检在工位上做'}},
+
+{id:'F4',title:'乳糖操纵子AND',badge:['✅教科书锚'],ref:'Jacob-Monod 1961诺奖',
+ d:{k:'kv',items:[['条件','乳糖存在 且 葡萄糖缺 → 开启：AND条件排单'],['CAP','低葡萄糖→cAMP↑→CAP激活→增强子开工'],['效率','双条件=节能排单：有葡萄糖就不折腾乳糖']]},
+ card:{where:'F4格（客体·变化×编制）——乳糖操纵子：AND条件排单',
+  func:'编制步的条件逻辑：双条件同时满足才开工',
+  plain:'乳糖有、葡萄糖没，才开乳糖酶——AND条件排单，节能到牙缝',
+  pain:'单条件排单=有葡萄糖还折腾乳糖，能量白烧一半',
+  gate:'排单必显式：条件组合（AND/OR）登记在案，不许隐式联动',
+  sign:'编制步的逻辑门：操纵子=基因线路上的AND门'}},
+
+{id:'G4',title:'mRNA工序留痕',
+ d:{k:'kv',items:[['工序单','mRNA=工序单：转录产物的留痕'],['防伪戳','5′帽子+3′polyA尾：防伪戳'],['降解','工序单用完即销毁——工序留痕不永久']]},
+ card:{where:'G4格（记录·对象×编制）——mRNA：工序单的留痕与销毁',
+  func:'编制步的留痕：工序单用完即毁，销毁前留档',
+  plain:'工序单用完就销毁，但销毁前必须留档——mRNA是临时工单',
+  pain:'工单永久留存=表达史堆积如山，细胞空间与能量被吃光',
+  gate:'留痕必有时限：mRNA半衰期登记，超期工单强制销毁',
+  sign:'编制步的记录纪律：留痕是手段不是目的，用完即毁也是制度'}},
+
+{id:'H4',title:'操纵子调控位',
+ d:{k:'kv',items:[['库位','操纵子=调控库位：启动子/操纵基因'],['开合','阻遏蛋白占位=库位上锁'],['换班','Sigma因子切换=排单换班']]},
+ card:{where:'H4格（记录·位置×编制）——操纵子：可控库位，上锁不解锁不借阅',
+  func:'编制步的库位管理：启动子上锁，条件满足才解锁',
+  plain:'操纵子是可控库位：上锁不开，解锁才借阅——编制步的库位管理',
+  pain:'库位无锁=所有基因常开，能耗爆表，分化失效',
+  gate:'库位开关必登记：开合状态可查，锁态不可静默改变',
+  sign:'编制步的位置纪律：排单落到库位上，库位有锁有钥匙'}},
+
+{id:'I4',title:'闸不过事不出门',clause:['【约束】检查点必设'],
+ d:{k:'steps',items:['① G1/S闸不过→修复或凋亡：损坏账本不许复制','② G2/M闸不过→不许进入分裂：带伤账本不许流通','③ 纺锤体闸不过→不许均分失败','④ 检查点必设：每个关卡都有登记在案的放行条件']},
+ card:{where:'I4格（记录·变化×编制）——闸不过事不出门：编制步的收尾纪律',
+  func:'检查点失败的处置：修复、停机、凋亡三选一，不许带伤流通',
+  plain:'闸不过=事不出门：账没对平不许出厂，带伤流通=召回无穷',
+  pain:'闸失灵=损伤复制流通，突变累积成癌',
+  gate:'检查点必设：放行条件登记在案，闸不过不许放行，处置路径必备案',
+  sign:'编制步的底线：工序单向+检查点必设，双保险锁死信息流向'}}
+);
+</script>
+<script>
+/* 段4·第5–7幕27格：编排(A5–I5)+运行(A6–I6)+统计(A7–I7) */
+FF.hwq=function(v){const p=v/100,q=1-p;return 'AA '+(p*p).toFixed(2)+' ｜ Aa '+(2*p*q).toFixed(2)+' ｜ aa '+(q*q).toFixed(2)+'（合计1）';};
+FF.molclock=function(v){return '分化年代≈'+(v*0.25).toFixed(1)+' 百万年（按校准替换率0.25/位点/百万年·示例）';};
+
+RD.metab=function(box,d,c){
+ const {cv,ctx,W,H}=P.canvas(box);
+ let hiATP=true,parts=[],tca=[],last=0;
+ for(let i=0;i<5;i++)tca.push({a:i/5*6.283});
+ const path=[[0.08,0.30],[0.22,0.26],[0.22,0.60],[0.40,0.42],[0.56,0.42],[0.68,0.60],[0.82,0.42]];
+ const nodes=[['葡萄糖',0.08,0.30],['G6P',0.22,0.26],['PFK',0.22,0.60],['丙酮酸',0.40,0.42],['乙酰CoA',0.56,0.42],['ATP',0.82,0.42]];
+ cv.addEventListener('pointerdown',()=>{hiATP=!hiATP;});
+ return P.loop(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(79,142,247,.35)';ctx.lineWidth=2;
+  for(let i=0;i<path.length-1;i++){
+   ctx.beginPath();ctx.moveTo(path[i][0]*W,path[i][1]*H);ctx.lineTo(path[i+1][0]*W,path[i+1][1]*H);ctx.stroke();
+  }
+  ctx.lineWidth=1;
+  const tcx=0.68*W,tcy=0.60*H,tr=34;
+  ctx.strokeStyle='rgba(230,179,76,.8)';ctx.lineWidth=3;ctx.shadowColor='rgba(230,179,76,.7)';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.arc(tcx,tcy,tr,0,6.283);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+  ctx.fillStyle='#a5761a';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+  ctx.fillText('TCA环',tcx,tcy+4);
+  tca.forEach(p=>{p.a+=dt*(hiATP?0.5:1.6);
+   const x=tcx+Math.cos(p.a)*tr,y=tcy+Math.sin(p.a)*tr;
+   ctx.beginPath();ctx.arc(x,y,3,0,6.283);ctx.fillStyle='#e6b34c';ctx.shadowColor='#e6b34c';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;});
+  if(Math.random()<dt*(hiATP?0.7:2.4))parts.push({p:0});
+  parts.forEach(pt=>{pt.p+=dt*(hiATP?0.35:0.9);});
+  parts=parts.filter(pt=>pt.p<path.length-1);
+  parts.forEach(pt=>{
+   const seg=Math.min(path.length-2,Math.floor(pt.p)),f=pt.p-seg;
+   const x=(path[seg][0]+(path[seg+1][0]-path[seg][0])*f)*W;
+   const y=(path[seg][1]+(path[seg+1][1]-path[seg][1])*f)*H;
+   ctx.beginPath();ctx.arc(x,y,3,0,6.283);ctx.fillStyle=hiATP?'rgba(120,180,255,.8)':'#4f8ef7';
+   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;});
+  nodes.forEach(n=>{
+   const x=n[1]*W,y=n[2]*H,valve=n[0]==='PFK';
+   ctx.beginPath();ctx.arc(x,y,valve?(hiATP?8:15):13,0,6.283);
+   if(valve){ctx.fillStyle=hiATP?'rgba(229,115,115,.45)':'rgba(229,115,115,.9)';ctx.shadowColor='#e57373';ctx.shadowBlur=hiATP?4:16;}
+   else{ctx.fillStyle='rgba(50,60,80,.85)';ctx.shadowColor='rgba(140,160,200,.6)';ctx.shadowBlur=8;}
+   ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle=valve?'#e57373':'rgba(140,160,200,.6)';ctx.lineWidth=1.5;ctx.stroke();ctx.lineWidth=1;
+   ctx.fillStyle=valve?'#c0392b':'#333c4b';ctx.font=(valve?'bold ':'')+'10px sans-serif';ctx.textAlign='center';
+   ctx.fillText(n[0]+(valve?(hiATP?'（关）':'（开）'):''),x,y-18);
+  });
+  const hx=0.56*W,hy=0.42*H;
+  const g=ctx.createRadialGradient(hx,hy,2,hx,hy,30);
+  g.addColorStop(0,'rgba(230,179,76,.25)');g.addColorStop(1,'rgba(230,179,76,0)');
+  ctx.fillStyle=g;ctx.fillRect(hx-30,hy-30,60,60);
+  ctx.fillStyle='#5a6474';ctx.font='12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('代谢通路=DAG：枢纽（乙酰CoA）·咽喉（PFK红阀）·合法环（TCA·净变化0）',W/2,18);
+  ctx.fillStyle=hiATP?'#a5761a':'#1f8a4c';
+  ctx.fillText((hiATP?'ATP高→咽喉关（节能）':'ATP低→咽喉开（加班）')+' ｜ 点画面切换',W/2,H-10);
+ });
+};
+
+RD.proofread=function(box,d,c){
+ const {cv,ctx,W,H}=P.canvas(box);
+ let parts=[],sparks=[],atp=0,leak=0,last=0;
+ const gates=[H*0.32,H*0.54,H*0.76];
+ const labels=['①聚合酶校对→10⁻⁵','②错配修复→10⁻⁷','③装货双检→10⁻⁹'];
+ function spawn(n){for(let i=0;i<n;i++)parts.push({x:W/2+(Math.random()-0.5)*30,y:8,vx:(Math.random()-0.5)*10,vy:36+Math.random()*20,wrong:Math.random()<0.35,g:0});}
+ cv.addEventListener('pointerdown',()=>{spawn(14);});
+ spawn(10);
+ return P.loop(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.clearRect(0,0,W,H);
+  if(Math.random()<dt*2.2)spawn(1);
+  ctx.strokeStyle='rgba(140,160,200,.5)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(W/2-60,0);ctx.lineTo(W/2-140,H-40);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W/2+60,0);ctx.lineTo(W/2+140,H-40);ctx.stroke();ctx.lineWidth=1;
+  gates.forEach((gy,gi)=>{
+   ctx.strokeStyle='rgba(140,160,200,.6)';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(W/2-90-gi*16,gy);ctx.lineTo(W/2-16,gy);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(W/2+16,gy);ctx.lineTo(W/2+90+gi*16,gy);ctx.stroke();ctx.lineWidth=1;
+   ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';ctx.textAlign='left';
+   ctx.fillText(labels[gi],W/2+120+gi*16,gy+4);
+  });
+  parts.forEach(p=>{
+   p.x+=p.vx*dt;p.y+=p.vy*dt;
+   p.vx+=(W/2-p.x)*dt*1.2;
+   if(p.g<3&&p.y>gates[p.g]){
+    if(p.wrong&&Math.random()<0.75){p.dead=true;sparks.push({x:p.x,y:p.y,vx:(Math.random()<0.5?-1:1)*(60+Math.random()*60),vy:-30,t:0});atp++;}
+    p.g++;
+   }
+   if(p.y>H-30&&!p.dead){p.dead=true;if(p.wrong)leak++;}
+  });
+  parts=parts.filter(p=>!p.dead);
+  parts.forEach(p=>{
+   ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,6.283);
+   ctx.fillStyle=p.wrong?'rgba(229,115,115,.95)':'rgba(120,180,255,.95)';
+   ctx.shadowColor=p.wrong?'rgba(229,115,115,.8)':'rgba(120,180,255,.8)';ctx.shadowBlur=8;
+   ctx.fill();ctx.shadowBlur=0;
+  });
+  sparks.forEach(s=>{s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;});
+  sparks=sparks.filter(s=>s.t<0.5);
+  sparks.forEach(s=>{ctx.globalAlpha=1-s.t*2;ctx.fillStyle='#e57373';
+   ctx.beginPath();ctx.arc(s.x,s.y,2.5,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  ctx.fillStyle='#5a6474';ctx.font='12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('点画面注入粒子→三层闸筛红（演示放大）｜蓝=正确 红=错配',W/2,18);
+  ctx.fillStyle='#1c2330';ctx.font='bold 12px sans-serif';
+  ctx.fillText('ATP消耗 '+atp+' 次（Hopfield：精度必耗能）｜漏网错配 '+leak+' 个',W/2,H-10);
+ });
+};
+
+RD.energy=function(box,d,c){
+ const {cv,ctx,W,H}=P.canvas(box);
+ const bar=document.createElement('div');bar.style.cssText='display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:#5a6474';
+ const lab=document.createElement('b');lab.textContent='传递效率 10%';
+ const inp=document.createElement('input');inp.type='range';inp.min=5;inp.max=20;inp.step=0.5;inp.value=10;inp.style.flex='1';
+ bar.appendChild(lab);bar.appendChild(inp);box.appendChild(bar);
+ let heat=[],last=0;
+ inp.oninput=()=>{lab.textContent='传递效率 '+inp.value+'%';};
+ return P.loop(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  const e=+inp.value/100;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,baseW=Math.min(W*0.7,430),topW=baseW*0.18,layers=4,lh=(H-70)/layers,y0=H-30;
+  const vals=[100,100*e,100*e*e,100*e*e*e];
+  for(let i=0;i<4;i++){
+   const w1=baseW-(baseW-topW)*i/4,w2=baseW-(baseW-topW)*(i+1)/4;
+   const yb=y0-i*lh,yt=yb-lh;
+   ctx.beginPath();
+   ctx.moveTo(cx-w1/2,yb);ctx.lineTo(cx+w1/2,yb);
+   ctx.lineTo(cx+w2/2,yt);ctx.lineTo(cx-w2/2,yt);ctx.closePath();
+   ctx.fillStyle='rgba(79,142,247,'+(0.78-i*0.13)+')';
+   ctx.shadowColor='rgba(79,142,247,.6)';ctx.shadowBlur=12;
+   ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle='rgba(255,255,255,.4)';ctx.stroke();
+   ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+   const v=vals[i];
+   ctx.fillText((i===0?'生产者':'第'+i+'级')+' '+(v>=1?v.toFixed(1):v.toFixed(3))+'%',cx,yb-8);
+  }
+  if(Math.random()<dt*14)heat.push({x:cx+(Math.random()-0.5)*baseW*0.8,y:y0-Math.random()*3*lh,vx:(Math.random()-0.5)*20,vy:-24-Math.random()*24,t:0});
+  heat.forEach(h=>{h.t+=dt;h.x+=h.vx*dt;h.y+=h.vy*dt;});
+  heat=heat.filter(h=>h.t<1.4&&h.y>0);
+  heat.forEach(h=>{ctx.globalAlpha=1-h.t/1.4;ctx.fillStyle='rgba(230,179,76,.9)';
+   ctx.beginPath();ctx.arc(h.x,h.y,2.2,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  ctx.fillStyle='#5a6474';ctx.font='12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('能量10%律：每升一级损耗~90%｜拖滑块改传递效率看层数上限',W/2,18);
+  ctx.fillStyle=e>=0.085?'#a5761a':'#c0392b';ctx.font='bold 12px sans-serif';
+  ctx.fillText((e>=0.085?'4-5级封顶':'3级封顶')+'（效率ⁿ≈账越往上越薄：'+(Math.pow(e,4)*100).toFixed(4)+'% 到第4级）',W/2,H-8);
+ });
+};
+
+P.add(
+{id:'A5',title:'乙酰CoA集散仓',code:'中枢仓+调度→代谢枢纽',
+ d:{k:'kv',items:[['集散仓','糖/脂/蛋白三大营养素都汇入乙酰CoA——枢纽仓'],['入多路','糖酵解产物、脂肪酸β氧化、氨基酸脱氨都到这站'],['出三岔','进TCA彻底氧化／造脂肪酸／生酮体——出路分流']]},
+ card:{where:'A5格（观察者·对象×编排）——乙酰CoA：三大营养素的集散仓',
+  func:'编排步的枢纽节点：入多路、出三岔，代谢的总调度仓',
+  plain:'三大营养素在乙酰CoA这里集合再分流——代谢的总枢纽仓',
+  pain:'无枢纽=每条通路各自为政，能量调度瘫痪，运动/进食切换全乱',
+  gate:'枢纽必设且分流可测：通量组学读数按路径申报',
+  sign:'编排步的枢纽登记：集散仓是DAG的度数之王'}},
+
+{id:'B5',title:'PFK咽喉限速',clause:['【约束】负反馈咽喉'],
+ d:{k:'table',h:['项','内容'],r:[['咽喉','PFK-1（磷酸果糖激酶）：糖酵解第3步，限速步'],['调节','ATP高→抑制；AMP/ADP高→激活——按能量账开合'],['意义','DAG上的瓶颈边：全通路速度由此决定']]},
+ card:{where:'B5格（观察者·位置×编排）——PFK：糖酵解的咽喉限速酶',
+  func:'编排步的瓶颈位置：阀门开合决定全线速度',
+  plain:'糖酵解十步，第3步是咽喉：阀门一关，整条流水线跟着慢',
+  pain:'无咽喉=全通路无节制，ATP过剩还在猛造，能量白烧',
+  gate:'负反馈咽喉：产物（ATP）抑制必设，咽喉开合可测',
+  sign:'编排步的位置纪律：瓶颈要有阀门，阀门要有反馈'}},
+
+{id:'C5',title:'ATP负反馈',
+ d:{k:'kv',items:[['负反馈','ATP是产物也是抑制剂：产物多了自动减产——账本自稳'],['AMP激活','能量不足（AMP高）→PFK开阀加班'],['双信号','同一阀门两头拉：产品堵仓则停，原料足则开']]},
+ card:{where:'C5格（观察者·变化×编排）——负反馈：代谢自带油门和刹车',
+  func:'编排步的自稳机制：产物抑制自己的生产线',
+  plain:'产物多了自动减产，不足自动加班——代谢自带油门和刹车',
+  pain:'无负反馈=产物无限堆积，渗透压/能量双向失衡，细胞胀死',
+  gate:'反馈必双向：抑制（ATP）与激活（AMP）同时接线，单边即失稳',
+  sign:'编排步的记账公式：产出速率=阀位×驱动，阀位由账本余额决定'}},
+
+{id:'D5',title:'代谢通路DAG',badge:['✅教科书锚'],clause:['【约束】代谢枢纽·负反馈咽喉'],
+ code:'DAG原型→糖酵解+TCA',ref:'糖酵解十步·TCA循环（Krebs 1937诺奖）',fx:'metab',
+ d:{k:'metab'},
+ card:{where:'D5格（客体·对象×编排·主格）——代谢通路：枢纽+咽喉+合法环的DAG原型',
+  func:'编排步的网络结构：乙酰CoA枢纽、PFK咽喉限速、TCA合法环',
+  plain:'点画面切换ATP高/低：咽喉红阀开合，整条流水线速度跟着变',
+  pain:'无枢纽=通路散乱无法调度；无咽喉=全通路无节制；环不合法=代谢物凭空增减',
+  gate:'代谢枢纽必设；负反馈咽喉；环合法判据扩展（生理循环环净变化=0但持续做功）',
+  sign:'编排步DAG原型的生物实现：枢纽+咽喉+合法环，三件套齐活'}},
+
+{id:'E5',title:'G6P三岔口',
+ d:{k:'kv',items:[['三岔口','G6P：进糖酵解／存糖原／走戊糖磷酸支路'],['调度','按当下能量状态分流——仓管按账分流'],['登记','每条出路流量可测（通量组学）']]},
+ card:{where:'E5格（客体·位置×编排）——G6P：代谢路上的三岔路口',
+  func:'编排步的分岔节点：一条入库，三条出路',
+  plain:'G6P站在三岔路口，去哪看当下能量账——分流有登记',
+  pain:'三岔口无调度=该存糖原时全烧掉，该供R5P时全做糖原',
+  gate:'分流必可测：每条出路通量登记，静默改道即异常',
+  sign:'编排步的位置纪律：岔路口必设调度，分流必有账'}},
+
+{id:'F5',title:'卡尔文循环瓶颈',badge:['✅教科书锚'],ref:'RuBisCO——地球上最丰富的酶',
+ d:{k:'kv',items:[['RuBisCO','地球上最丰富的酶，也是最慢的酶（每秒几次）'],['瓶颈','CO₂固定受限于RuBisCO速度——光合效率上限'],['合法环','卡尔文循环：输入CO₂+ATP+NADPH→输出糖，环净变化0']]},
+ card:{where:'F5格（客体·变化×编排）——卡尔文循环：合法环+瓶颈酶',
+  func:'编排步的合法环：循环净变化0，但持续做功固碳',
+  plain:'最丰富的酶是最慢的酶——卡尔文循环的瓶颈卡在它身上',
+  pain:'瓶颈无登记=增产改造瞎投资，光呼吸的账没人算',
+  gate:'瓶颈酶必登记：限速步位置与容量申报，改造必过合法性审查',
+  sign:'编排步的环纪律：环合法（净变化0）+瓶颈有位置（RuBisCO）'}},
+
+{id:'G5',title:'昼夜节律模板',
+ d:{k:'kv',items:[['时间模板','节律=提前排好的时间模板：行为/代谢按时切换'],['内源','无光照也持续约24.2h——内源振荡器'],['外校','光输入校准：主钟对时']]},
+ card:{where:'G5格（记录·对象×编排）——昼夜节律：预装的时间模板',
+  func:'编排步的时间维：按时间表排班，不按事件排班',
+  plain:'身体里预装一张24小时时间表，光照每天对一次表',
+  pain:'无节律模板=睡眠/进食/体温全天乱拍，倒班 worker健康崩坏',
+  gate:'时间模板必登记：主钟周期与校准信号申报，漂移必报',
+  sign:'编排步的记录模板：时间本身也是一种账，按小时记'}},
+
+{id:'H5',title:'SCN主从钟',badge:['✅教科书锚'],ref:'2017诺奖·Hall-Rosbash-Young',
+ d:{k:'table',h:['钟','位置','角色'],r:[['主钟','视交叉上核SCN（约2万神经元）','总调度：校准全身'],['从钟','几乎所有细胞','各自有节律，被主钟校准'],['校准','光→视网膜→SCN','光=对时信号']]},
+ card:{where:'H5格（记录·位置×编排）——主从钟：一个总校、全身小钟',
+  func:'编排步的时钟层级：主钟校准，从钟执行',
+  plain:'主钟在下丘脑，全身细胞各带小钟，光每天统一对表',
+  pain:'无主从结构=全身时钟各自漂移，代谢节律互斥，时差病常态化',
+  gate:'主从时钟条款：从钟必可被校准，主钟失联时漂移必报',
+  sign:'编排步的位置纪律：钟分主从，校准信号走专线'}},
+
+{id:'I5',title:'负反馈振荡环',badge:['✅教科书锚'],clause:['【约束】主从时钟'],fx:'clock',
+ d:{k:'steps',items:['① CLOCK/BMAL1→转录PER/CRY','② PER/CRY蛋白积累→抑制CLOCK/BMAL1（负反馈）','③ 抑制→PER/CRY停造→被降解→解除抑制','④ 周期约24.2h：降解速度决定周期长度']},
+ card:{where:'I5格（记录·变化×编排）——负反馈环：自己造的东西反过来关自己',
+  func:'节律的生成机制：转录-翻译负反馈振荡',
+  plain:'自己造的东西反过来关自己——负反馈环转出24小时',
+  pain:'无负反馈环=节律无内源性，光一关全乱套',
+  gate:'环合法：振荡环净变化按周期计为零，相位漂移必报',
+  sign:'编排步的环纪律：反馈环=时间的生成器，降解速度=周期长度'}},
+
+{id:'A6',title:'半保留抄写验证',badge:['✅教科书锚'],ref:'Meselson-Stahl 1958',
+ d:{k:'kv',items:[['Meselson-Stahl 1958','N15密度梯度：复制后DNA一条重一条轻——半保留实锤'],['每次复制','每个子代=一旧一新——旧链永续传递'],['推论','线性pedigree：突变沿支系累积，可回溯']]},
+ card:{where:'A6格（观察者·对象×运行）——半保留复制：1958年实验一锤定音',
+  func:'运行步的抄写协议：旧链永续，新链配对生成',
+  plain:'1958年密度梯度实验实锤：复制是半保留——每条旧链永生',
+  pain:'抄写协议未验证=全保留/分散复制分不清，谱系追溯无从谈起',
+  gate:'复制必半保留：抄写协议唯一，谱系可回溯',
+  sign:'运行步的验证纪律：重大协议必须有判决性实验背书'}},
+
+{id:'B6',title:'复制叉冈崎片段',
+ d:{k:'kv',items:[['前导链','顺着解链方向连续合成'],['后随链','方向相反：冈崎片段一段段造，DNA连接酶缝合'],['复制叉','叉上多酶协同：解链/引物/聚合/连接']]},
+ card:{where:'B6格（观察者·位置×运行）——复制叉：抄写流水线的现场',
+  func:'运行步的工位布局：叉上多酶协同作业',
+  plain:'一条链顺畅抄，另一条倒着分段抄再缝起来——复制叉是流水线现场',
+  pain:'叉上协同失灵=复制中途卡壳，染色体断裂',
+  gate:'工位必协同：解链/引物/聚合/连接四工位缺一不可',
+  sign:'运行步的位置纪律：抄写现场是流水线，不是单人作业'}},
+
+{id:'C6',title:'5′→3′单向时标',clause:['【约束】抄写方向性'],
+ d:{k:'kv',items:[['方向','聚合酶只往5′→3′加新核苷酸——单向写'],['纪律','抄写方向性=时标单调：不许倒着记'],['后果','后随链只能分段造（冈崎片段）']]},
+ card:{where:'C6格（观察者·变化×运行）——5′→3′：抄写的方向纪律',
+  func:'运行步的时标单调：聚合酶只往一个方向写',
+  plain:'聚合酶只会往一个方向写——所以另一条链只能倒着分段写',
+  pain:'方向不单调=复制起点歧义，两条链对不上时间戳',
+  gate:'抄写方向性：方向唯一登记，反向合成必走冈崎分段通道',
+  sign:'运行步的时标纪律：方向性是硬约束，分段抄是它的推论'}},
+
+{id:'D6',title:'三级校对漏斗',badge:['✅教科书锚'],clause:['【约束】校对分层·能量买精度'],
+ code:'误差定价→三级校对',ref:'Hopfield 1974动能校对',fx:'proofread',
+ d:{k:'proofread'},
+ card:{where:'D6格（客体·对象×运行·主格）——三级校对：10⁻⁵→10⁻⁷→10⁻⁹，花钱买来的精度',
+  func:'聚合酶校对+错配修复+装货双检：三层漏斗逐层筛错',
+  plain:'点画面注入粒子：红=错配，过三层闸被弹出，ATP账本上涨——精度是花钱买的',
+  pain:'无分层校对=错误率10⁻⁵级：基因每代抄错上百处，几代就崩',
+  gate:'校对分层条款：三层各司其职；能量买精度（Hopfield动能校对：精度必耗能）',
+  sign:'运行步的精度账本：每层校对花一次能量，错误率指数下降——10⁻⁹是买来的'}},
+
+{id:'E6',title:'氨酰tRNA装货检',
+ d:{k:'kv',items:[['第二遗传密码','氨酰-tRNA合成酶认tRNA+氨基酸——装货检'],['双位点','活化位点+编辑位点：装错了当场水解重装'],['保真','约10⁻⁹错误率：装货检把关第一道']]},
+ card:{where:'E6格（客体·位置×运行）——氨酰-tRNA合成酶：装货检的工位',
+  func:'运行步的第一道检：装货工位自带复查',
+  plain:'把氨基酸装上tRNA的酶自带复查位点——装错货当场退回重装',
+  pain:'无装货检=翻译错字率飙升，蛋白错折，细胞应激死',
+  gate:'装货检必设：双位点校验登记，编辑位点失活即异常',
+  sign:'运行步的工位纪律：质检长在工位上，不是事后补检'}},
+
+{id:'F6',title:'端粒边缘维护费',
+ d:{k:'kv',items:[['末端问题','线性DNA每抄一次短一截（末端RNA引物无法补）'],['端粒酶','补末端的酶：干细胞/生殖细胞开启'],['边缘维护费','体细胞大多关闭端粒酶→复制性衰老（Hayflick极限）'],['癌细胞','约90%重新开启端粒酶——永生化']]},
+ card:{where:'F6格（客体·变化×运行）——端粒：账本边缘的维护费',
+  func:'运行步的边缘损耗：线性账本每抄一次短一截',
+  plain:'线性账本每抄一次短一截，补末端要花钱——体细胞不补，癌细胞偷偷补',
+  pain:'无端粒机制=染色体末端被当断口修，基因重排成灾',
+  gate:'边缘维护费必记：端粒酶状态申报，异常开启=肿瘤信号',
+  sign:'运行步的损耗账：维护费平时不付，欠到最后一次付清（衰老）'}},
+
+{id:'G6',title:'错配修复红冲镜像',
+ d:{k:'kv',items:[['只修新链','甲基化区分新旧：新链未甲基化→只改新链'],['红冲镜像','化学红冲镜像：改复制出来的那份，原账不动'],['缺陷','错配修复缺陷（MSH/MLH突变）→肿瘤（林奇综合征）']]},
+ card:{where:'G6格（记录·对象×运行）——错配修复：只改抄出来的那份',
+  func:'运行步的红冲镜像：原账不动，改复制份',
+  plain:'抄错了只改抄出来的那份，原件不动——修复也有红冲镜像',
+  pain:'新旧不分=修复酶改错对象，好账改成坏账',
+  gate:'新旧必可辨：甲基化标记先于修复，窗口期制度必守',
+  sign:'运行步的记账纪律：改错账必先认账——哪条是新账要看章'}},
+
+{id:'H6',title:'甲基化身份标',
+ d:{k:'kv',items:[['身份标','Dam甲基化酶给GATC打标：旧链有标，新链暂无'],['用途','错配修复据此判断改哪条'],['时限','新链合成后短时间内完成甲基化——窗口期']]},
+ card:{where:'H6格（记录·位置×运行）——甲基化：新旧链的身份章',
+  func:'运行步的身份标记：旧链有章，新链待章',
+  plain:'旧链有甲基化印章，新链还没来得及盖——修复酶就认这个时间差',
+  pain:'无身份章=修复酶无法判断新旧，改错对象概率50%',
+  gate:'身份章必有时窗：甲基化窗口期登记，超窗即失配告警',
+  sign:'运行步的身份制度：改账前先验章——时间差就是身份'}},
+
+{id:'I6',title:'装货收货双签',clause:['【约束】双检分权'],
+ d:{k:'steps',items:['① 装货检：氨酰-tRNA合成酶校对（活化+编辑双位点）','② 收货检：核糖体A位校对（16S rRNA查配对）','③ 双签分权：装货与收货两个部门独立校验','④ 双重保险：10⁻⁹≈单检²']},
+ card:{where:'I6格（记录·变化×运行）——双检分权：装货收货两个部门都点头',
+  func:'运行步的双签制度：两道独立校验，错误率平方下降',
+  plain:'装货一个部门检，收货另一个部门检——两个部门都点头才放行',
+  pain:'单检单签=一个部门疲劳即全防线失守，10⁻⁹保不住',
+  gate:'双检分权：两道检必由不同分子执行，联合放行',
+  sign:'运行步的签署纪律：双签不是不信任，是数学——10⁻⁹=10⁻⁵×10⁻⁴'}},
+
+{id:'A7',title:'哈代温伯格基线',badge:['✅教科书锚'],
+ d:{k:'slider',label:'p（A等位频率）',min:0,max:100,step:1,val:50,bar:true,f:'hwq',note:'p²+2pq+q²=1：无四力扰动时基因型频率代代不变——零假设基线'},
+ card:{where:'A7格（观察者·对象×统计）——哈代-温伯格：群体遗传的零假设账本',
+  func:'统计步的基线：无扰动时频率不变，偏离即有账要查',
+  plain:'拖p看三种基因型频率：没有四力搅动，这比例永远不变——这就是基线',
+  pain:'无基线=观测频率无从判断是否异常，进化力 invisible',
+  gate:'基线必先立：任何群体比较先对照哈代-温伯格 expectations',
+  sign:'统计步的零假设：不变的比例就是最响的警报器'}},
+
+{id:'B7',title:'四力拉偏',
+ d:{k:'table',h:['力','作用','读数'],r:[['选择','适应度差异→频率漂移','相对适应度'],['突变','新等位输入','突变率'],['迁移','群体间搬家','基因流'],['漂变','小群体随机涨落','有效群体大小']]},
+ card:{where:'B7格（观察者·位置×统计）——四力：把基线拉偏的四个科目',
+  func:'统计步的科目表：观测偏离按四力记账',
+  plain:'观测偏离基线→按四力排查：哪个力拉的偏，账要记到具体科目',
+  pain:'不分科目=偏离原因笼统记为"进化"，预测与干预无从下手',
+  gate:'四力必分账：每力的贡献可测（Fst、突变谱、基因流）',
+  sign:'统计步的记账纪律：偏离必记到具体科目，不许记"其他"'}},
+
+{id:'C7',title:'抗体成熟读数',
+ d:{k:'kv',items:[['亲和力成熟','生发中心里抗体与抗原结合常数KA逐轮提升'],['可测','KA读数登记：免疫应答的质量账'],['监控','疫苗效果评估=读KA变化']]},
+ card:{where:'C7格（观察者·变化×统计）——抗体亲和力成熟：免疫的质量读数',
+  func:'统计步的读数示例：KA逐轮提升可测',
+  plain:'抗体成熟看得见数：结合常数KA一轮轮往上——免疫也有质量账',
+  pain:'不读数=疫苗好坏靠感觉，佐剂配方改无可依',
+  gate:'读数必标方法：KA测量方法与置信区间申报',
+  sign:'统计步的读数纪律：质量也要有数，不能只有"更好了"'}},
+
+{id:'D7',title:'能量10%金字塔',badge:['✅教科书锚'],clause:['【约束】层级折损'],
+ code:'跨层折损→能量传递10%律',ref:'Lindeman 1942',fx:'energy',
+ d:{k:'energy'},
+ card:{where:'D7格（客体·对象×统计·主格）——能量10%律：跨营养级的折损账',
+  func:'统计步的跨层读数：每升一级损耗约90%，4-5级封顶',
+  plain:'拖滑块改传递效率：层数上限跟着变——能量账本越往上越薄',
+  pain:'不记折损=生态承载力算不清，放牧过度/渔捞过度都从这错起',
+  gate:'折损率登记：每级传递效率必申报；层锁死预判（10%⁴≈万分之一）',
+  sign:'统计步的层折损账：能量流单向逐层递减——账越往上越薄是制度不是意外'}},
+
+{id:'E7',title:'营养级库位',
+ d:{k:'table',h:['库位','角色'],r:[['生产者','固定太阳能入库'],['初级消费者','吃生产者（10%）'],['次级消费者','吃初级（1%）'],['三级消费者','吃次级（0.1%）']]},
+ card:{where:'E7格（客体·位置×统计）——营养级：能量账本的库位层级',
+  func:'统计步的库位编址：每级一个仓，进仓即折一成',
+  plain:'营养级就是库位层级——货每过一仓折一成',
+  pain:'库位不清=捕捞配额算不准，顶级物种先崩',
+  gate:'库位必编址：营养级归属按食性登记，杂食按通量拆分',
+  sign:'统计步的位置纪律：层级即库位，库位即折损率'}},
+
+{id:'F7',title:'分子钟重构值',
+ d:{k:'slider',label:'序列差异（替换数）',min:0,max:100,step:1,val:20,f:'molclock',note:'替换率恒定→年代=差异/速率：读数重构值，必标校准状态'},
+ card:{where:'F7格（客体·变化×统计）——分子钟：从差异倒推年代的重构值',
+  func:'统计步的反演读数：差异按恒定速率累积，倒推年代',
+  plain:'序列差异按恒定速率累积——查差异就能倒推年代，但钟必须先校准',
+  pain:'钟不校准=年代差出数倍，进化树时间轴全错',
+  gate:'重构值必标校准：速率来源与置信区间申报',
+  sign:'统计步的反演纪律：重构值不是实测值，误差必随读数标出'}},
+
+{id:'G7',title:'校准置信区间',clause:['【约束】分子钟必标校准'],
+ d:{k:'kv',items:[['必标校准','分子钟读数必标校准状态与置信区间'],['未校准','=非法日期（化学lint同款纪律）'],['双钟互证','分子钟+化石钟互校：读数交叉验证']]},
+ card:{where:'G7格（记录·对象×统计）——校准状态：读数的资格证',
+  func:'统计步的读数资格：未校准=非法日期',
+  plain:'报年代必报校准状态——未校准的日期按非法日期处理',
+  pain:'不标校准=非法读数混进文献，时间轴污染全学科',
+  gate:'分子钟必标校准：校准源、方法、区间三件缺一不可',
+  sign:'统计步的凭据纪律：读数带资格证上岗'}},
+
+{id:'H7',title:'STR身份指纹',code:'replay_hash→STR身份指纹',
+ d:{k:'kv',items:[['STR','短串联重复序列：重复数个体特异'],['指纹','法医DNA=数个STR位点联合：身份指纹'],['概率','联合位点越多，撞车概率越低——读数可算']]},
+ card:{where:'H7格（记录·位置×统计）——STR：统计步的身份指纹',
+  func:'统计步的指纹技术：多位点联合，概率可算',
+  plain:'几个重复位点拼起来就是一人一份——法医的数学就是概率账',
+  pain:'单位点指纹=撞车率高，冤案风险实打实',
+  gate:'指纹必报概率：匹配概率按位点数与群体频率申报',
+  sign:'统计步的指纹纪律：身份是概率陈述，不是绝对断言'}},
+
+{id:'I7',title:'未校准=非法日期',clause:['【约束】多尺度并存'],
+ d:{k:'kv',items:[['多尺度','不同尺度用不同钟：DNA钟/生态钟/地质钟各管各段'],['读数必标尺','跨尺度比较必先标定换算——未标尺=非法读数'],['收束','四尺度共享同一语法：定义/组合/配对/编制/编排/运行/统计']]},
+ card:{where:'I7格（记录·变化×统计·收束格）——多尺度并存：不同钟管不同账',
+  func:'包级收束：七步语法四尺度通用，但每把钟必先标尺',
+  plain:'不同账本用不同的钟，比较前必须先标尺——这是七步语法通行的前提',
+  pain:'不标尺=跨尺度读数混用，天文数字对生物钟，全错',
+  gate:'多尺度并存条款：跨尺度换算必标定，钟的适用范围必登记',
+  sign:'四尺度收束：物理→化学→生物，同一套记账语法走到底'}}
+);
+</script>
+
+<!-- ========== 数据段粘贴区结束 ========== -->
+
+<!-- ========== 弹窗动效粘贴区开始（段5a/5b/5c/5d粘这里） ========== -->
+<script>
+/* 段5a·弹窗动效：codon / vdj / helix */
+
+FX.codon=function(api){
+ const {ctx,W,H}=api;
+ const cx=W/2,cy=H/2;
+ const AA='Phe Phe Leu Leu Leu Leu Leu Leu Ile Ile Ile Met Val Val Val Val Ser Ser Ser Ser Pro Pro Pro Pro Thr Thr Thr Thr Ala Ala Ala Ala Tyr Tyr Stop Stop His His Gln Gln Asn Asn Lys Lys Asp Asp Glu Glu Cys Cys Stop Trp Arg Arg Arg Arg Ser Ser Arg Arg Gly Gly Gly Gly'.split(' ');
+ const BASE='TCAG',codons=[];
+ for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let q=0;q<4;q++)codons.push(BASE[a]+BASE[b]+BASE[q]);
+ const R=Math.min(W,H)*0.30,band=48;
+ let sel=-1,rot=0,stars=[],burst=[];
+ for(let i=0;i<110;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+0.4,ph:Math.random()*6.28});
+ function col(aa){
+  if(aa==='Stop')return '#ff6b6b';
+  if(aa==='Met')return '#ffd166';
+  if(aa==='Arg'||aa==='Lys'||aa==='His')return '#74a8ff';
+  if(aa==='Asp'||aa==='Glu')return '#ff9e7a';
+  return '#a8c8d8';
+ }
+ api.on('pointerdown',e=>{
+  const r=api.canvas.getBoundingClientRect();
+  const x=e.clientX-r.left-cx,y=e.clientY-r.top-cy;
+  if(Math.hypot(x,y)<R-band-40||Math.hypot(x,y)>R+band+40)return;
+  let a=Math.atan2(y,x)-rot+1.5708;
+  a=((a%6.283)+6.283)%6.283;
+  sel=Math.floor(a/6.283*64)%64;
+  const ang=rot-1.5708+sel*0.09817+0.049;
+  const px=cx+Math.cos(ang)*R,py=cy+Math.sin(ang)*R;
+  for(let k=0;k<26;k++)burst.push({x:px,y:py,vx:(Math.random()-0.5)*260,vy:(Math.random()-0.5)*260,t:0,c:Math.random()<0.5?'#ffd166':'#ffffff'});
+ });
+ api.raf(t=>{
+  rot=t*0.12;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.02;
+   ctx.globalAlpha=0.25+0.25*Math.sin(s.ph);
+   ctx.fillStyle='#8ab8ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  for(let i=0;i<64;i++){
+   const a0=rot-1.5708+i*0.09817,a1=a0+0.09817;
+   const aa=AA[i],c=col(aa);
+   const hl=sel>=0&&AA[sel]===aa;
+   const mid=(a0+a1)/2;
+   ctx.beginPath();
+   ctx.arc(cx,cy,R-band,a0,a1);
+   ctx.arc(cx,cy,R+band,a1,a0,true);
+   ctx.closePath();
+   ctx.globalAlpha=hl?1:0.45;
+   if(i===sel){ctx.shadowColor=c;ctx.shadowBlur=30;ctx.globalAlpha=1;}
+   else if(hl){ctx.shadowColor=c;ctx.shadowBlur=14;}
+   ctx.fillStyle=c;ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
+   const tx=cx+Math.cos(mid)*(R+band+18),ty=cy+Math.sin(mid)*(R+band+18);
+   ctx.fillStyle=c;ctx.globalAlpha=hl?1:0.55;
+   ctx.font=(hl?'bold ':'')+'10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(codons[i],tx,ty);ctx.globalAlpha=1;
+  }
+  if(sel>=0){
+   const puls=0.5+0.5*Math.sin(t*5);
+   for(let i=0;i<64;i++){
+    if(i!==sel&&AA[i]===AA[sel]){
+     const a=rot-1.5708+i*0.09817+0.049;
+     ctx.strokeStyle='rgba(255,209,102,'+(0.25+0.35*puls)+')';
+     ctx.lineWidth=2;
+     ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.stroke();
+    }
+   }
+   ctx.lineWidth=1;
+  }
+  ctx.textAlign='center';
+  if(sel<0){
+   ctx.fillStyle='#eef1f6';ctx.font='bold 17px sans-serif';
+   ctx.fillText('64密码子·40亿年未改版',cx,cy-26);
+   ctx.fillStyle='#a9b2c4';ctx.font='13px sans-serif';
+   ctx.fillText('点击任意扇区 → 查氨基酸',cx,cy+2);
+   ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+   ctx.fillText('同义组金光齐闪（第三位摇摆=容错设计）',cx,cy+26);
+  }else{
+   ctx.fillStyle='#ffffff';ctx.font='bold 44px sans-serif';
+   ctx.fillText(codons[sel],cx,cy-40);
+   ctx.fillStyle='#ffd166';ctx.font='bold 22px sans-serif';
+   ctx.fillText(AA[sel]+(codons[sel]==='ATG'?'（起始）':''),cx,cy-2);
+   let syn=0;for(let i=0;i<64;i++)if(AA[i]===AA[sel])syn++;
+   ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';
+   ctx.fillText('同义组 '+syn+' 个密码子（金光连线）',cx,cy+24);
+  }
+  for(let i=burst.length-1;i>=0;i--){const b=burst[i];b.t+=0.016;b.x+=b.vx*0.016;b.y+=b.vy*0.016;
+   if(b.t>0.9){burst.splice(i,1);continue;}
+   ctx.globalAlpha=1-b.t/0.9;ctx.fillStyle=b.c;
+   ctx.beginPath();ctx.arc(b.x,b.y,3*(1-b.t/0.9)+1,0,6.283);ctx.fill();ctx.globalAlpha=1;}
+ });
+};
+
+FX.vdj=function(api){
+ const {ctx,W,H}=api;
+ const V=40,D=23,J=6;
+ let sel=null,prog=1,n=0,sparks=[],letters=[],last=0;
+ for(let i=0;i<50;i++)letters.push({x:Math.random()*W,y:Math.random()*H,c:'ATGC'[Math.floor(Math.random()*4)],v:Math.random()*0.3+0.1,a:Math.random()*0.5+0.2});
+ const lx=W*0.06,lw=W*0.42;
+ const rows=[{y:H*0.22,n:V,label:'V库 ×40'},{y:H*0.42,n:D,label:'D库 ×23'},{y:H*0.62,n:J,label:'J库 ×6'}];
+ const acx=W*0.72,acy=H*0.45;
+ api.on('pointerdown',()=>{
+  sel={v:Math.floor(Math.random()*V),d:Math.floor(Math.random()*D),j:Math.floor(Math.random()*J)};
+  prog=0;n++;
+ });
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  letters.forEach(L=>{L.y-=L.v;if(L.y<-20)L.y=H+20;
+   ctx.globalAlpha=L.a*0.35;ctx.fillStyle='#3a4353';ctx.font='16px monospace';
+   ctx.fillText(L.c,L.x,L.y);ctx.globalAlpha=1;});
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 20px sans-serif';
+  ctx.fillText('V(D)J重组机——几十个片段，换一万亿种抗体',W/2,H*0.08);
+  rows.forEach((rw,ri)=>{
+   ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';ctx.textAlign='left';
+   ctx.fillText(rw.label,lx-8,rw.y+4);
+   const bw=lw/rw.n;
+   for(let i=0;i<rw.n;i++){
+    const on=sel&&(ri===0?sel.v:ri===1?sel.d:sel.j)===i;
+    ctx.fillStyle=on?'#e6b34c':'rgba(90,110,140,.5)';
+    if(on){ctx.shadowColor='#e6b34c';ctx.shadowBlur=12;}
+    ctx.fillRect(lx+i*bw,rw.y-7,Math.max(1.5,bw-1.5),14);
+    ctx.shadowBlur=0;
+   }
+   ctx.strokeStyle='rgba(140,160,200,.3)';ctx.strokeRect(lx,rw.y-9,lw,18);
+  });
+  prog=Math.min(1,prog+dt*1.3);
+  const e=1-Math.pow(1-prog,3);
+  if(sel){
+   const segs=[
+    {i:sel.v,n:V,row:rows[0],c:'#e6b34c',name:'V',bx:acx-150},
+    {i:sel.d,n:D,row:rows[1],c:'#74a8ff',name:'D',bx:acx},
+    {i:sel.j,n:J,row:rows[2],c:'#c48af0',name:'J',bx:acx+150}
+   ];
+   segs.forEach(s=>{
+    const bw=lw/s.n;
+    const sx=lx+(s.i+0.5)*bw,sy=s.row.y;
+    const px=sx+(s.bx-sx)*e,py=sy+(acy-sy)*e;
+    ctx.fillStyle=s.c;ctx.shadowColor=s.c;ctx.shadowBlur=e>0.95?24:12;
+    ctx.globalAlpha=0.9;
+    ctx.fillRect(px-64,py-22,128,44);
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.strokeRect(px-64,py-22,128,44);
+    ctx.fillStyle='#0d1119';ctx.font='bold 20px sans-serif';ctx.textAlign='center';
+    ctx.fillText(s.name,px,py+7);
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='10px sans-serif';
+    ctx.fillText('#'+s.i,px,py+34);
+   });
+   if(prog>=1){
+    [[acx-75,acy],[acx+75,acy]].forEach(p=>{
+     ctx.fillStyle='#7ee2a0';ctx.font='bold 16px sans-serif';
+     ctx.fillText('N',p[0],p[1]+6);
+     ctx.strokeStyle='rgba(126,226,160,.7)';ctx.lineWidth=2;
+     ctx.beginPath();ctx.arc(p[0],p[1],13,0,6.283);ctx.stroke();ctx.lineWidth=1;
+    });
+    if(sparks.length<4)[[acx-75,acy],[acx+75,acy]].forEach(p=>{
+     for(let k=0;k<14;k++)sparks.push({x:p[0],y:p[1],vx:(Math.random()-0.5)*240,vy:(Math.random()-0.5)*240,t:0});});
+   }
+  }else{
+   ctx.strokeStyle='rgba(140,160,200,.35)';ctx.setLineDash([6,6]);
+   ctx.strokeRect(acx-215,acy-40,430,80);ctx.setLineDash([]);
+   ctx.fillStyle='#8b93a3';ctx.font='14px sans-serif';
+   ctx.fillText('点画面任意处 → 抽取重排',acx,acy+5);
+  }
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
+   if(s.t>0.8){sparks.splice(i,1);continue;}
+   ctx.globalAlpha=1-s.t/0.8;ctx.fillStyle='#7ee2a0';
+   ctx.beginPath();ctx.arc(s.x,s.y,3*(1-s.t/0.8)+0.5,0,6.283);ctx.fill();ctx.globalAlpha=1;}
+  ctx.textAlign='center';
+  ctx.fillStyle='#ffffff';ctx.font='bold 34px sans-serif';
+  ctx.fillText('已合成受体 '+n+' 个',W/2,H*0.78);
+  ctx.fillStyle='#a9b2c4';ctx.font='14px sans-serif';
+  ctx.fillText('纯组合 40×23×6=5,520｜连接多样性→理论10¹³·实际库~10¹¹',W/2,H*0.78+26);
+  ctx.fillStyle='#8b93a3';ctx.font='12px sans-serif';
+  ctx.fillText('每条序列=身份指纹（重排留痕）·TdT只在连接处加N，不改模板',W/2,H*0.78+48);
+ });
+};
+
+FX.helix=function(api){
+ const {ctx,W,H}=api;
+ const x0=W*0.06,x1=W*0.94,cy=H*0.46,amp=H*0.15,k=0.012;
+ const seq=[];for(let i=0;i<80;i++)seq.push('ATGC'[Math.floor(Math.random()*4)]);
+ let phase=0,prog=0,hold=0,stars=[],last=0,rot=0;
+ for(let i=0;i<80;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+0.4,ph:Math.random()*6.28});
+ api.on('pointerdown',()=>{if(phase===0){phase=1;prog=0;}});
+ function strand(off,phz,color,alpha,glow){
+  for(let x=x0;x<=x1;x+=8){
+   const ang=k*x+rot+phz;
+   const depth=Math.cos(k*x+rot)*(phz===0?1:-1);
+   const y=cy+off+amp*Math.sin(ang);
+   const d=depth*0.5+0.5;
+   ctx.globalAlpha=alpha*(0.35+0.65*d);
+   ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=glow?14*d:0;
+   ctx.beginPath();ctx.arc(x,y,2+3*d,0,6.283);ctx.fill();
+  }
+  ctx.shadowBlur=0;ctx.globalAlpha=1;
+ }
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.015;
+   ctx.globalAlpha=0.2+0.2*Math.sin(s.ph);ctx.fillStyle='#74a8ff';
+   ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  rot=t*1.0;
+  if(phase===1){prog=Math.min(1,prog+dt/1.8);if(prog>=1){phase=2;hold=0;}}
+  if(phase===2){hold+=dt;if(hold>2){phase=0;prog=0;}}
+  const sep=H*0.13*(phase===0?0:(phase===2?1:prog));
+  if(sep<H*0.02){
+   for(let x=x0+17;x<x1;x+=34){
+    const ang=k*x+rot;
+    const yA=cy+amp*Math.sin(ang),yB=cy+amp*Math.sin(ang+Math.PI);
+    const b=seq[Math.floor((x-x0)/34)%80];
+    ctx.strokeStyle=(b==='A'||b==='T')?'rgba(126,226,160,.5)':'rgba(230,179,76,.55)';
+    ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(x,yA);ctx.lineTo(x,yB);ctx.stroke();
+   }
+   ctx.lineWidth=1;
+  }
+  strand(0,0,'#4f8ef7',1,true);
+  strand(0,Math.PI,'#8ab8ff',0.9,true);
+  if(phase>0){
+   const na=0.55*prog;
+   strand(-sep,Math.PI,'#74a8ff',na,false);
+   strand(sep,0,'#74a8ff',na,false);
+  }
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 20px sans-serif';
+  ctx.fillText('双螺旋·双录账本——配对即互查',W/2,H*0.09);
+  if(phase===2){
+   ctx.fillStyle='#7ee2a0';ctx.font='bold 15px sans-serif';
+   ctx.fillText('子代1（上）：一旧一新',W/2,cy-sep-amp-16);
+   ctx.fillText('子代2（下）：一旧一新',W/2,cy+sep+amp+30);
+  }
+  ctx.fillStyle='#a9b2c4';ctx.font='13px sans-serif';
+  ctx.fillText('点击画面 → 解链 → 半保留复制（旧链亮·新链暗）',W/2,H-42);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('A–T（绿）G–C（金）：配对守恒=双录互查｜每子代=一旧一新',W/2,H-22);
+ });
+};
+</script>
+<script>
+/* 段5b-①·crossover 减数分裂交叉互换 */
+FX.crossover=function(api){
+ const {ctx,W,H}=api;
+ const y1=H*0.34,y2=H*0.60,x0=W*0.14,x1=W*0.86;
+ const RED=[229,115,115],BLU=[116,168,255];
+ let cxs=(x0+x1)/2,prog=9,stars=[],last=0,count=0;
+ for(let i=0;i<70;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+0.3,ph:Math.random()*6.28});
+ function newX(){cxs=x0+(0.22+Math.random()*0.56)*(x1-x0);prog=0;count++;}
+ newX();
+ api.on('pointerdown',()=>{newX();});
+ function seg(y,xa,xb,c){
+  ctx.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';
+  ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=16;
+  ctx.fillRect(xa,y-13,xb-xa,26);
+  ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(255,255,255,.3)';ctx.strokeRect(xa,y-13,xb-xa,26);
+ }
+ function genesRow(y,small){
+  'ABCDE'.split('').forEach((g,i)=>{
+   const gx=x0+34+(x1-x0-68)*i/4;
+   ctx.beginPath();ctx.arc(gx,y,9,0,6.283);
+   ctx.fillStyle='rgba(255,255,255,.92)';ctx.fill();
+   ctx.fillStyle='#1c2330';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+   ctx.fillText(small?g.toLowerCase():g,gx,y+3.5);
+  });
+ }
+ function mix(a,b,f){return[Math.round(a[0]+(b[0]-a[0])*f),Math.round(a[1]+(b[1]-a[1])*f),Math.round(a[2]+(b[2]-a[2])*f)];}
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  prog+=dt;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.02;ctx.globalAlpha=0.2+0.2*Math.sin(s.ph);
+   ctx.fillStyle='#8ab8ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  const swapP=Math.min(1,Math.max(0,(prog-0.9)/1.0));
+  const crossP=Math.min(1,Math.max(0,(prog-0.25)/0.6));
+  seg(y1,x0,cxs,RED);
+  seg(y1,cxs,x1,mix(RED,BLU,swapP));
+  seg(y2,x0,cxs,mix(BLU,RED,swapP));
+  seg(y2,cxs,x1,BLU);
+  genesRow(y1,false);genesRow(y2,true);
+  ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';ctx.textAlign='left';
+  ctx.fillText('父本染色体',x0,y1-26);
+  ctx.fillText('母本染色体',x0,y2-26);
+  if(crossP>0){
+   ctx.globalAlpha=crossP;
+   ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.shadowColor='#ffd166';ctx.shadowBlur=18;
+   ctx.beginPath();
+   ctx.moveTo(cxs-18*crossP,y1+13);ctx.quadraticCurveTo(cxs,(y1+y2)/2,cxs+18*crossP,y2-13);
+   ctx.moveTo(cxs+18*crossP,y1+13);ctx.quadraticCurveTo(cxs,(y1+y2)/2,cxs-18*crossP,y2-13);
+   ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;ctx.globalAlpha=1;
+   ctx.fillStyle='#ffd166';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+   ctx.fillText('chiasma 交叉点',cxs,(y1+y2)/2-8);
+  }
+  if(swapP>0.95){
+   ctx.globalAlpha=0.5+0.4*Math.sin(t*8);
+   ctx.strokeStyle='#fff';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(cxs,(y1+y2)/2,30,0,6.283);ctx.stroke();
+   ctx.globalAlpha=1;ctx.lineWidth=1;
+  }
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 17px sans-serif';
+  ctx.fillText('减数分裂·交叉互换：两本账的合并审计',W/2,H*0.10);
+  const rate=Math.round((x1-cxs)/(x1-x0)*100);
+  ctx.fillStyle='#a9b2c4';ctx.font='14px sans-serif';
+  ctx.fillText('交叉点位于 '+rate+'% 处（第 '+count+' 次重抽）',W/2,H*0.80);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('点画面重抽交叉位置｜交换频率=遗传距离读数（1%≈1cM）',W/2,H*0.80+22);
+ });
+};
+</script>
+<script>
+/* 段5b-②·checkpoint 细胞周期三道闸 */
+FX.checkpoint=function(api){
+ const {ctx,W,H}=api;
+ const cx=W/2,cy=H*0.46,R=Math.min(W,H)*0.28;
+ const gates=[{a:-1.5708,n:'G1/S'},{a:0,n:'纺锤体'},{a:1.5708,n:'G2/M'}];
+ const phases=[{a:-1.5708,n:'G1'},{a:0,n:'S'},{a:1.5708,n:'G2'},{a:3.1416,n:'M'}];
+ let cells=[],inter=0,last=0,stars=[];
+ for(let i=0;i<80;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+0.3,ph:Math.random()*6.28});
+ for(let i=0;i<3;i++)cells.push({a:-1.5708+i*2.1,dmg:false,hold:0,fix:0});
+ api.on('pointerdown',()=>{
+  const free=cells.filter(c=>!c.dmg);
+  if(free.length)free[Math.floor(Math.random()*free.length)].dmg=true;
+ });
+ function nearGate(a){
+  let best=null,bd=9;
+  gates.forEach(g=>{const d=Math.abs(((a-g.a)%6.283+9.425)%6.283-3.1416);if(d<bd){bd=d;best=g;}});
+  return{g:best,d:bd};
+ }
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.02;ctx.globalAlpha=0.2+0.2*Math.sin(s.ph);
+   ctx.fillStyle='#8ab8ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  ctx.strokeStyle='rgba(116,168,255,.5)';ctx.lineWidth=3;
+  ctx.shadowColor='rgba(116,168,255,.6)';ctx.shadowBlur=24;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+  phases.forEach(p=>{
+   const px=cx+Math.cos(p.a)*(R+38),py=cy+Math.sin(p.a)*(R+38);
+   ctx.fillStyle='#a9b2c4';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+   ctx.fillText(p.n,px,py+5);
+  });
+  gates.forEach(g=>{
+   const near=cells.some(c=>c.dmg&&nearGate(c.a).g===g&&nearGate(c.a).d<0.35);
+   const open=near?0.12:0.55;
+   const gx=cx+Math.cos(g.a)*R,gy=cy+Math.sin(g.a)*R;
+   const perp=g.a+1.5708;
+   ctx.strokeStyle=near?'#ff6b6b':'#ffd166';
+   ctx.lineWidth=4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=14;
+   [1,-1].forEach(s=>{
+    ctx.beginPath();
+    ctx.moveTo(gx,gy);
+    ctx.lineTo(gx+Math.cos(perp)*Math.sin(open)*s*36+Math.cos(g.a)*Math.cos(open)*10,
+               gy+Math.sin(perp)*Math.sin(open)*s*36+Math.sin(g.a)*Math.cos(open)*10);
+    ctx.stroke();
+   });
+   ctx.shadowBlur=0;ctx.lineWidth=1;
+   ctx.fillStyle='#ffd166';ctx.font='10px sans-serif';
+   ctx.fillText(g.n,gx+Math.cos(g.a)*26,gy+Math.sin(g.a)*26);
+  });
+  cells.forEach(c=>{
+   const ng=nearGate(c.a);
+   if(c.dmg&&ng.d<0.22){
+    c.hold+=dt;
+    if(c.hold>0.6){c.fix+=dt;
+     if(c.fix>0.7){c.dmg=false;c.hold=0;c.fix=0;inter++;}}
+   }else{
+    c.a+=dt*0.55;
+    if(c.a>3.1416)c.a-=6.283;
+   }
+   const px=cx+Math.cos(c.a)*R,py=cy+Math.sin(c.a)*R;
+   ctx.beginPath();ctx.arc(px,py,10,0,6.283);
+   ctx.fillStyle=c.dmg?'#ff6b6b':'#7ee2a0';
+   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=16;
+   ctx.fill();ctx.shadowBlur=0;
+   if(c.dmg&&Math.sin(t*10)>0){
+    ctx.strokeStyle='#ff6b6b';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(px,py,14,0,6.283);ctx.stroke();ctx.lineWidth=1;
+   }
+   if(c.fix>0&&c.fix<0.7){
+    ctx.strokeStyle='rgba(126,226,160,'+(1-c.fix/0.7)+')';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(px,py,12+c.fix*40,0,6.283);ctx.stroke();ctx.lineWidth=1;
+   }
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 18px sans-serif';
+  ctx.fillText('细胞周期·三道闸：G1/S · G2/M · 纺锤体',W/2,H*0.08);
+  ctx.fillStyle='#7ee2a0';ctx.font='bold 15px sans-serif';
+  ctx.fillText('已拦截损伤细胞 '+inter+' 个（闸不过=事不出门）',W/2,H*0.82);
+  ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';
+  ctx.fillText('点画面随机给一个细胞标损伤 → 闸前拦停、绿环修复后放行',W/2,H*0.82+22);
+ });
+};
+</script>
+<script>
+/* 段5b-③·clock 负反馈振荡环（周期24.2h） */
+FX.clock=function(api){
+ const {ctx,W,H}=api;
+ const cx=W/2,cy=H*0.44,R=Math.min(W,H)*0.25;
+ const PERIOD=24.2;
+ let speed=1,tacc=0,parts=[],hist=[],last=0;
+ api.on('pointerdown',()=>{speed=speed===1?4:1;});
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last)*speed;last=t;
+  tacc+=dt;
+  const ph=tacc%PERIOD;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(116,168,255,.4)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.stroke();
+  for(let h=0;h<24;h++){
+   const a=-1.5708+h/24*6.283;
+   const len=h%6===0?16:8;
+   ctx.strokeStyle=h%6===0?'#a9b2c4':'rgba(116,168,255,.4)';
+   ctx.beginPath();
+   ctx.moveTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+   ctx.lineTo(cx+Math.cos(a)*(R-len),cy+Math.sin(a)*(R-len));
+   ctx.stroke();
+  }
+  ctx.lineWidth=1;
+  ctx.fillStyle='#eef1f6';ctx.font='12px sans-serif';ctx.textAlign='center';
+  [[0,'0h'],[6,'6h'],[12,'12h'],[18,'18h']].forEach(n=>{
+   const a=-1.5708+n[0]/24*6.283;
+   ctx.fillText(n[1],cx+Math.cos(a)*(R+24),cy+Math.sin(a)*(R+24)+4);
+  });
+  const ang=-1.5708+ph/PERIOD*6.283;
+  ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.shadowColor='#ffd166';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*(R-26),cy+Math.sin(ang)*(R-26));ctx.stroke();
+  ctx.shadowBlur=0;ctx.lineWidth=1;
+  const active=ph<12;
+  ctx.beginPath();ctx.arc(cx,cy,26,0,6.283);
+  ctx.fillStyle=active?'rgba(255,209,102,.9)':'rgba(229,115,115,.75)';
+  ctx.shadowColor=active?'#ffd166':'#ff6b6b';ctx.shadowBlur=20;
+  ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#0d1119';ctx.font='bold 9px sans-serif';
+  ctx.fillText('CLOCK',cx,cy-4);ctx.fillText('BMAL1',cx,cy+8);
+  if(ph<10&&Math.random()<dt*7)parts.push({a:Math.random()*6.283,r:60+Math.random()*90,t:0});
+  parts.forEach(p=>{
+   if(ph>=12)p.t+=dt*1.6;else p.t+=dt*0.1;
+   p.a+=dt*0.15;
+  });
+  parts=parts.filter(p=>p.t<1);
+  parts.forEach(p=>{
+   const px=cx+Math.cos(p.a)*p.r,py=cy+Math.sin(p.a)*p.r;
+   ctx.globalAlpha=0.9*(1-p.t);
+   ctx.beginPath();ctx.arc(px,py,3,0,6.283);
+   ctx.fillStyle='#74a8ff';ctx.shadowColor='#74a8ff';ctx.shadowBlur=8;
+   ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
+  });
+  if(ph>=12&&ph<18){
+   const puls=0.4+0.3*Math.sin(t*6);
+   parts.slice(0,8).forEach(p=>{
+    const px=cx+Math.cos(p.a)*p.r,py=cy+Math.sin(p.a)*p.r;
+    ctx.strokeStyle='rgba(255,107,107,'+puls+')';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(cx,cy);ctx.stroke();
+   });
+   ctx.lineWidth=1;
+  }
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 18px sans-serif';
+  ctx.fillText('昼夜节律·负反馈振荡环（周期24.2h）',W/2,H*0.07);
+  const st=ph<6?'转录中：CLOCK/BMAL1 → 造 PER/CRY':
+           ph<12?'积累中：PER/CRY 越来越多':
+           ph<18?'抑制中：PER/CRY 反过来关掉 CLOCK':'降解中：PER/CRY 清除 → 解除抑制';
+  ctx.fillStyle='#ffd166';ctx.font='bold 14px sans-serif';
+  ctx.fillText(st,W/2,H*0.80);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('点画面切换 1×/4× 速｜自己造的东西反过来关自己=时间本身',W/2,H*0.80+20);
+  hist.push(parts.length);
+  if(hist.length>240)hist.shift();
+  ctx.strokeStyle='rgba(116,168,255,.7)';ctx.lineWidth=1.5;
+  ctx.beginPath();
+  hist.forEach((v,i)=>{
+   const x=W*0.25+i/240*W*0.5,y=H*0.93-Math.min(30,v)/30*34;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle='#8b93a3';ctx.font='10px sans-serif';
+  ctx.fillText('PER/CRY 浓度曲线',W*0.5,H*0.955);
+ });
+};
+</script>
+<script>
+/* 段5c-①·dogma 中心法则流 */
+FX.dogma=function(api){
+ const {ctx,W,H}=api;
+ const y=H*0.42;
+ const N=[{x:W*0.17,n:'DNA',c:'#8ab8ff'},{x:W*0.50,n:'RNA',c:'#e6b34c'},{x:W*0.83,n:'蛋白',c:'#7ee2a0'}];
+ let fwd=[],rev=[],mode=0,last=0,stars=[];
+ for(let i=0;i<80;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+0.3,ph:Math.random()*6.28});
+ api.on('pointerdown',()=>{mode=1-mode;});
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.02;ctx.globalAlpha=0.2+0.2*Math.sin(s.ph);
+   ctx.fillStyle='#8ab8ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  // 弧线：DNA→RNA→蛋白（上拱），RNA→DNA（下拱·逆转录）
+  ctx.strokeStyle='rgba(116,168,255,.25)';ctx.lineWidth=2;ctx.setLineDash([4,6]);
+  ctx.beginPath();ctx.moveTo(N[0].x,y);ctx.quadraticCurveTo(W*0.335,y-90,N[1].x,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(N[1].x,y);ctx.quadraticCurveTo(W*0.665,y-90,N[2].x,y);ctx.stroke();
+  if(mode){
+   ctx.strokeStyle='rgba(255,107,107,.35)';
+   ctx.beginPath();ctx.moveTo(N[1].x,y);ctx.quadraticCurveTo(W*0.335,y+80,N[0].x,y);ctx.stroke();
+  }
+  ctx.setLineDash([]);ctx.lineWidth=1;
+  // 粒子生成
+  if(Math.random()<dt*4)fwd.push({s:0,p:0,c:Math.random()<0.5?'#8ab8ff':'#e6b34c'});
+  if(mode&&Math.random()<dt*2.2)rev.push({p:0});
+  function qp(a,b,cx2,f){const u=1-f;return[u*u*a.x+2*u*f*cx2+f*f*b.x, u*u*y+2*u*f*(y-90)+f*f*y];}
+  fwd.forEach(p=>{p.p+=dt*0.5;if(p.p>1){p.p=0;p.s=1;}});
+  fwd=fwd.filter(p=>!(p.s===1&&p.p>1));
+  fwd.forEach(p=>{
+   const seg=p.s===0?[N[0],N[1],W*0.335]:[N[1],N[2],W*0.665];
+   const xy=qp(seg[0],seg[1],seg[2],p.p);
+   ctx.beginPath();ctx.arc(xy[0],xy[1],3.5,0,6.283);
+   ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=10;
+   ctx.fill();ctx.shadowBlur=0;
+  });
+  rev.forEach(p=>{p.p+=dt*0.45;});
+  rev=rev.filter(p=>p.p<=1);
+  rev.forEach(p=>{
+   const u=1-p.p;
+   const x=u*u*N[1].x+2*u*p.p*W*0.335+p.p*p.p*N[0].x;
+   const yy=u*u*y+2*u*p.p*(y+80)+p.p*p.p*y;
+   ctx.beginPath();ctx.arc(x,yy,3.5,0,6.283);
+   ctx.fillStyle='#ff6b6b';ctx.shadowColor='#ff6b6b';ctx.shadowBlur=10;
+   ctx.fill();ctx.shadowBlur=0;
+  });
+  N.forEach(n=>{
+   ctx.beginPath();ctx.arc(n.x,y,30,0,6.283);
+   ctx.fillStyle='rgba(20,26,38,.95)';
+   ctx.strokeStyle=n.c;ctx.lineWidth=2.5;ctx.shadowColor=n.c;ctx.shadowBlur=18;
+   ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+   ctx.fillStyle=n.c;ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+   ctx.fillText(n.n,n.x,y+5);
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 18px sans-serif';
+  ctx.fillText('中心法则：DNA → RNA → 蛋白（账本→转录→执行）',W/2,H*0.10);
+  ctx.fillStyle=mode?'#ff6b6b':'#ffd166';ctx.font='bold 14px sans-serif';
+  ctx.fillText(mode?'逆转录通道开启：RNA → DNA（HIV·特例有登记）':'正向流（金/蓝粒子）运行中',W/2,H*0.72);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('点画面开关逆转录特例｜单向流=时标纪律，逆流必登记',W/2,H*0.72+20);
+  ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';
+  ctx.fillText('DNA=账本（不亲自上场）｜RNA=转录件（用完即弃）｜蛋白=执行者',W/2,H*0.80);
+ });
+};
+</script>
+<script>
+/* 段5c-②·metab 代谢通路DAG（枢纽+咽喉+合法环） */
+FX.metab=function(api){
+ const {ctx,W,H}=api;
+ const y=H*0.46;
+ const nodes=[
+  {x:W*0.10,n:'葡萄糖',c:'#8ab8ff'},
+  {x:W*0.24,n:'G6P',c:'#8ab8ff'},
+  {x:W*0.38,n:'PFK',c:'#e57373'},
+  {x:W*0.52,n:'丙酮酸',c:'#8ab8ff'},
+  {x:W*0.66,n:'乙酰CoA',c:'#e6b34c'},
+  {x:W*0.84,n:'ATP',c:'#7ee2a0'}
+ ];
+ const tcx=W*0.74,tcy=H*0.66,tr=34;
+ let hiATP=true,parts=[],tcaP=[],last=0,stars=[];
+ for(let i=0;i<5;i++)tcaP.push({a:i/5*6.283});
+ for(let i=0;i<80;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+0.3,ph:Math.random()*6.28});
+ api.on('pointerdown',()=>{hiATP=!hiATP;});
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.02;ctx.globalAlpha=0.2+0.2*Math.sin(s.ph);
+   ctx.fillStyle='#8ab8ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  // 主链边
+  ctx.strokeStyle='rgba(116,168,255,.3)';ctx.lineWidth=2;
+  for(let i=0;i<nodes.length-1;i++){
+   ctx.beginPath();ctx.moveTo(nodes[i].x+30,y);ctx.lineTo(nodes[i+1].x-30,y);ctx.stroke();
+  }
+  ctx.lineWidth=1;
+  // 负反馈弧：ATP→PFK（抑制信号）
+  const puls=hiATP?0.35+0.3*Math.sin(t*4):0.12;
+  ctx.strokeStyle='rgba(229,115,115,'+puls+')';
+  ctx.lineWidth=2;ctx.setLineDash([5,5]);
+  ctx.beginPath();
+  ctx.moveTo(nodes[5].x,y-30);
+  ctx.quadraticCurveTo(W*0.5,H*0.16,nodes[2].x,y-34);
+  ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
+  ctx.fillStyle='rgba(229,115,115,.8)';ctx.font='11px sans-serif';ctx.textAlign='center';
+  ctx.fillText('ATP↑ 抑制 PFK（负反馈）',W*0.5,H*0.20);
+  // TCA环
+  ctx.strokeStyle='rgba(230,179,76,.85)';ctx.lineWidth=3;
+  ctx.shadowColor='#e6b34c';ctx.shadowBlur=18;
+  ctx.beginPath();ctx.arc(tcx,tcy,tr,0,6.283);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=1;
+  ctx.fillStyle='#a5761a';ctx.font='bold 11px sans-serif';
+  ctx.fillText('TCA环',tcx,tcy+4);
+  tcaP.forEach(p=>{p.a+=dt*(hiATP?0.5:1.6);
+   const x=tcx+Math.cos(p.a)*tr,yy=tcy+Math.sin(p.a)*tr;
+   ctx.beginPath();ctx.arc(x,yy,3,0,6.283);
+   ctx.fillStyle='#e6b34c';ctx.shadowColor='#e6b34c';ctx.shadowBlur=8;
+   ctx.fill();ctx.shadowBlur=0;});
+  // 流量粒子：主链 x推进
+  if(Math.random()<dt*(hiATP?0.8:2.6))parts.push({x:W*0.10});
+  parts.forEach(p=>{p.x+=dt*(hiATP?90:230);});
+  parts=parts.filter(p=>p.x<W*0.84);
+  parts.forEach(p=>{
+   ctx.beginPath();ctx.arc(p.x,y,3,0,6.283);
+   ctx.fillStyle=hiATP?'rgba(120,180,255,.8)':'#4f8ef7';
+   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;
+   ctx.fill();ctx.shadowBlur=0;});
+  // 节点
+  nodes.forEach(n=>{
+   const valve=n.n==='PFK';
+   ctx.beginPath();ctx.arc(n.x,y,valve?(hiATP?9:17):14,0,6.283);
+   if(valve){ctx.fillStyle=hiATP?'rgba(229,115,115,.45)':'rgba(229,115,115,.95)';ctx.shadowColor='#e57373';ctx.shadowBlur=hiATP?5:18;}
+   else{ctx.fillStyle='rgba(50,60,80,.9)';ctx.shadowColor=n.c;ctx.shadowBlur=12;}
+   ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle=valve?'#e57373':n.c;ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1;
+   ctx.fillStyle=n.c;ctx.font=(valve?'bold ':'')+'11px sans-serif';ctx.textAlign='center';
+   ctx.fillText(n.n+(valve?(hiATP?'（关）':'（开）'):''),n.x,y-22);
+  });
+  // 枢纽光晕
+  const hx=nodes[4].x;
+  const g=ctx.createRadialGradient(hx,y,4,hx,y,44);
+  g.addColorStop(0,'rgba(230,179,76,.3)');g.addColorStop(1,'rgba(230,179,76,0)');
+  ctx.fillStyle=g;ctx.fillRect(hx-44,y-44,88,88);
+  ctx.fillStyle='#a5761a';ctx.font='10px sans-serif';
+  ctx.fillText('枢纽',hx,y+34);
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 18px sans-serif';
+  ctx.fillText('代谢通路=DAG：枢纽 · 咽喉 · 合法环',W/2,H*0.10);
+  ctx.fillStyle=hiATP?'#a5761a':'#1f8a4c';ctx.font='bold 14px sans-serif';
+  ctx.fillText((hiATP?'ATP高→PFK咽喉关，全线减速':'ATP低→PFK咽喉开，全线提速')+'（点画面切换）',W/2,H*0.84);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('乙酰CoA=度数最大的枢纽仓｜PFK=瓶颈边｜TCA环净变化0但持续做功',W/2,H*0.84+20);
+ });
+};
+</script>
+<script>
+/* 段5c-③·proofread 三级校对漏斗（能量买精度） */
+FX.proofread=function(api){
+ const {ctx,W,H}=api;
+ let parts=[],sparks=[],atp=0,leak=0,last=0,stars=[];
+ const gates=[H*0.30,H*0.50,H*0.70];
+ const labels=['①聚合酶校对 → 10⁻⁵','②错配修复 → 10⁻⁷','③装货双检 → 10⁻⁹'];
+ for(let i=0;i<70;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+0.3,ph:Math.random()*6.28});
+ function spawn(n){
+  for(let i=0;i<n;i++)parts.push({x:W/2+(Math.random()-0.5)*40,y:14,vx:(Math.random()-0.5)*12,vy:60+Math.random()*40,wrong:Math.random()<0.35,g:0});
+ }
+ api.on('pointerdown',()=>{spawn(16);});
+ spawn(10);
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.02;ctx.globalAlpha=0.2+0.2*Math.sin(s.ph);
+   ctx.fillStyle='#8ab8ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  // 漏斗壁
+  ctx.strokeStyle='rgba(140,160,200,.5)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(W/2-90,0);ctx.lineTo(W/2-210,H-60);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W/2+90,0);ctx.lineTo(W/2+210,H-60);ctx.stroke();ctx.lineWidth=1;
+  // 三闸
+  gates.forEach((gy,gi)=>{
+   ctx.strokeStyle='rgba(140,160,200,.65)';ctx.lineWidth=4;
+   ctx.shadowColor='rgba(140,160,200,.5)';ctx.shadowBlur=10;
+   ctx.beginPath();ctx.moveTo(W/2-130-gi*22,gy);ctx.lineTo(W/2-22,gy);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(W/2+22,gy);ctx.lineTo(W/2+130+gi*22,gy);ctx.stroke();
+   ctx.shadowBlur=0;ctx.lineWidth=1;
+   ctx.fillStyle='#8b93a3';ctx.font='12px sans-serif';ctx.textAlign='left';
+   ctx.fillText(labels[gi],W/2+170+gi*22,gy+4);
+  });
+  if(Math.random()<dt*2.2)spawn(1);
+  parts.forEach(p=>{
+   p.x+=p.vx*dt;p.y+=p.vy*dt;
+   p.vx+=(W/2-p.x)*dt*1.4;
+   if(p.g<3&&p.y>gates[p.g]){
+    if(p.wrong&&Math.random()<0.75){
+     p.dead=true;
+     sparks.push({x:p.x,y:p.y,vx:(Math.random()<0.5?-1:1)*(80+Math.random()*80),vy:-40,t:0});
+     atp++;
+    }
+    p.g++;
+   }
+   if(p.y>H-50&&!p.dead){p.dead=true;if(p.wrong)leak++;}
+  });
+  parts=parts.filter(p=>!p.dead);
+  parts.forEach(p=>{
+   ctx.beginPath();ctx.arc(p.x,p.y,4,0,6.283);
+   ctx.fillStyle=p.wrong?'rgba(255,107,107,.95)':'rgba(120,180,255,.95)';
+   ctx.shadowColor=p.wrong?'#ff6b6b':'#74a8ff';ctx.shadowBlur=10;
+   ctx.fill();ctx.shadowBlur=0;
+  });
+  sparks.forEach(s=>{s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;});
+  sparks=sparks.filter(s=>s.t<0.6);
+  sparks.forEach(s=>{
+   ctx.globalAlpha=1-s.t/0.6;
+   ctx.beginPath();ctx.arc(s.x,s.y,3.5*(1-s.t/0.6)+0.5,0,6.283);
+   ctx.fillStyle='#ff6b6b';ctx.fill();ctx.globalAlpha=1;
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 18px sans-serif';
+  ctx.fillText('三级校对漏斗：10⁻⁵ → 10⁻⁷ → 10⁻⁹',W/2,H*0.08);
+  ctx.fillStyle='#a9b2c4';ctx.font='12px sans-serif';
+  ctx.fillText('蓝=正确 红=错配（演示放大）｜点画面注入一波粒子',W/2,H*0.08+22);
+  ctx.fillStyle='#ffffff';ctx.font='bold 16px sans-serif';
+  ctx.fillText('ATP 消耗 '+atp+' 次（Hopfield：精度必耗能）｜漏网错配 '+leak+' 个',W/2,H*0.88);
+ });
+};
+</script>
+<script>
+/* 段5c-④·energy 能量10%金字塔（跨层折损账） */
+FX.energy=function(api){
+ const {ctx,W,H}=api;
+ const box=api.canvas.parentElement||document.body;
+ const bar=document.createElement('div');
+ bar.style.cssText='display:flex;gap:14px;align-items:center;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:60%;z-index:5';
+ const lab=document.createElement('b');
+ lab.style.cssText='color:#eef1f6;font-size:13px;white-space:nowrap';
+ const inp=document.createElement('input');
+ inp.type='range';inp.min=5;inp.max=20;inp.step=0.5;inp.value=10;inp.style.flex='1';
+ bar.appendChild(lab);bar.appendChild(inp);
+ box.appendChild(bar);
+ api.addCleanup&&api.addCleanup(()=>bar.remove());
+ let heat=[],last=0,stars=[];
+ for(let i=0;i<60;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+0.3,ph:Math.random()*6.28});
+ function upd(){lab.textContent='传递效率 '+inp.value+'%';}
+ inp.oninput=upd;upd();
+ api.raf(t=>{
+  const dt=Math.min(0.05,t-last);last=t;
+  const e=+inp.value/100;
+  ctx.fillStyle='rgba(13,17,25,1)';ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.ph+=0.02;ctx.globalAlpha=0.2+0.2*Math.sin(s.ph);
+   ctx.fillStyle='#8ab8ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();ctx.globalAlpha=1;});
+  const cx=W/2,baseW=Math.min(W*0.6,520),topW=baseW*0.16;
+  const y0=H-70,lh=(y0-H*0.18)/4;
+  const vals=[100,100*e,100*e*e,100*e*e*e];
+  const names=['生产者 100%','初级消费者','次级消费者','三级消费者'];
+  for(let i=0;i<4;i++){
+   const w1=baseW-(baseW-topW)*i/4,w2=baseW-(baseW-topW)*(i+1)/4;
+   const yb=y0-i*lh,yt=yb-lh;
+   ctx.beginPath();
+   ctx.moveTo(cx-w1/2,yb);ctx.lineTo(cx+w1/2,yb);
+   ctx.lineTo(cx+w2/2,yt);ctx.lineTo(cx-w2/2,yt);ctx.closePath();
+   ctx.fillStyle='rgba(79,142,247,'+(0.85-i*0.14)+')';
+   ctx.shadowColor='rgba(79,142,247,.7)';ctx.shadowBlur=18;
+   ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.5;ctx.stroke();ctx.lineWidth=1;
+   ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+   const v=vals[i];
+   ctx.fillText(names[i]+(i===0?'':' '+(v>=1?v.toFixed(1):v.toFixed(3))+'%'),cx,(yb+yt)/2+4);
+  }
+  // 热粒子
+  if(Math.random()<dt*16)heat.push({x:cx+(Math.random()-0.5)*baseW*0.85,y:y0-Math.random()*3.4*lh,vx:(Math.random()-0.5)*22,vy:-28-Math.random()*26,t:0});
+  heat.forEach(h=>{h.t+=dt;h.x+=h.vx*dt;h.y+=h.vy*dt;});
+  heat=heat.filter(h=>h.t<1.5&&h.y>0);
+  heat.forEach(h=>{
+   ctx.globalAlpha=1-h.t/1.5;
+   ctx.fillStyle='rgba(230,179,76,.9)';
+   ctx.beginPath();ctx.arc(h.x,h.y,2.4,0,6.283);ctx.fill();ctx.globalAlpha=1;
+  });
+  // 级间折损箭头
+  ctx.fillStyle='rgba(230,179,76,.85)';ctx.font='11px sans-serif';
+  for(let i=0;i<3;i++)ctx.fillText('↓ 损耗~90%',cx+baseW/2+56,y0-(i+0.5)*lh+4);
+  ctx.textAlign='center';
+  ctx.fillStyle='#eef1f6';ctx.font='bold 18px sans-serif';
+  ctx.fillText('能量10%律：每升一级损耗~90%（Lindeman 1942）',W/2,H*0.09);
+  ctx.fillStyle=e>=0.085?'#e6b34c':'#ff6b6b';ctx.font='bold 15px sans-serif';
+  ctx.fillText((e>=0.085?'4-5级封顶':'3级封顶')+'｜10%⁴≈万分之一：账越往上越薄是制度不是意外',W/2,H*0.15);
+  ctx.fillStyle='#8b93a3';ctx.font='11px sans-serif';
+  ctx.fillText('拖下方滑块改传递效率：层数上限跟着变',W/2,H*0.15+18);
+ });
+};
+</script>
+
+<!-- ========== 弹窗动效粘贴区结束 ========== -->
+
+<script>
+/* 段0.5·启动自检补丁：强制初始化+报错上屏（勿删） */
+(function(){
+ function boot(){
+  try{
+   if(!window.P){document.getElementById('check').textContent='报错：P未定义——骨架<script>没执行';return;}
+   initSteps();buildNames();
+   if(ORDER&&ORDER.length){select(cur||ORDER[0]);}
+   recheck();
+   document.getElementById('check').textContent+=' ｜已启动'+DATA.length+'格';
+  }catch(e){
+   const el=document.getElementById('check');el.className='bad';
+   el.textContent='启动报错：'+e.message;
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+ else setTimeout(boot,0);
+})();
+</script>
+</body>
+</html>
