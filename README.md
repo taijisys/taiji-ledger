@@ -8,29 +8,34 @@
 ## 30秒版本
 
 - **内核**：单文件Python（仅标准库，零第三方依赖）。append-only账本：没有修改、没有删除，错了只能追加红字更正单，历史永久保留。
-- **执法**：执法点长在写入路径上，非法单据构造上造不出来——账不平的单据存不进去，不是事后发现，是根本录不进。每次运行判读十项全绿。
+- **执法**：9项执法点长在写入路径上，非法单据构造上造不出来——账不平的单据存不进去，不是事后发现，是根本录不进。每次运行判读十项全绿。
 - **演示**：7幕63格企业全生命周期演示（含真实超预算拦截）＋五尺度结构类比演示（物理/化学/生物/天文/企业，同一语法五次实例化）。
 - **验证**：每次运行输出4条SHA256重放指纹（四把钥匙），任何改动逐位比对——变了就红灯。
 
 ## 快速开始
 
 ```bash
-python kernel/taiji_ledger.py        # 直跑自证：打印四把钥匙＋判读行
-python -m pytest kernel/tests -v     # 可选：装 pytest 后跑包装测试
+python kernel/taiji_ledger.py     # 直跑自证：打印四把钥匙＋判读行
+python -m pytest kernel/tests -v  # 可选：装 pytest 后跑包装测试
 ```
 
-演示：浏览器直接打开 `demos/enterprise.html`（企业全生命周期，7幕63格）；五尺度体验件见 `demos/physics.html`、`chemistry.html`、`biology.html`、`astronomy.html`。
+演示：浏览器直接打开 `demos/enterprise.html`（企业全生命周期，7幕63格）；五尺度体验件见 `demos/physics.html`、`chemistry.html`、`biology.html`、`astronomy.html`。
 
 Windows 用户注意：控制台默认 GBK 编码，直跑前先执行
-PowerShell: `$env:PYTHONIOENCODING="utf-8"`
-CMD: `set PYTHONIOENCODING=utf-8`
+
+- PowerShell: `$env:PYTHONIOENCODING="utf-8"`
+- CMD: `set PYTHONIOENCODING=utf-8`
+
 Linux / macOS 默认 UTF-8，无需设置。
 
 ## 四条铁律（写进构造，不靠自觉）
 
 **账必平**——变前=变后写死在骨头里，不平的单据构造不出来；
+
 **错可正**——历史不可涂改，纠错=追加反向红字单，原单永久保留；
+
 **期可封**——封了的期间任何人补不了账，大周期封账前小周期必须全封；
+
 **退有序**——关停走标准四步（停流→清残→封账→散组织），归档后永久只读。
 
 ## 四把钥匙（账本内容的指纹）
@@ -66,8 +71,8 @@ Linux / macOS 默认 UTF-8，无需设置。
 | CONTRIBUTING.md | 贡献方式（代码 / 文档 / 批评三类） |
 | AGENTS.md | AI 代理协作规则 |
 | CHANGELOG.md | 版本变更记录 |
-导论、业务说明、技术说明、数学篇等长文，**计划于 v0.2 起提供**。
 
+导论、业务说明、技术说明、数学篇等长文，**计划于 v0.2 起提供**。
 
 ## 成色声明（摘要）
 
@@ -79,8 +84,7 @@ Linux / macOS 默认 UTF-8，无需设置。
 
 ## 许可
 
-代码与演示：Apache-2.0 ｜ 文档：CC BY-SA 4.0
-AI参与声明见 CREDIBILITY.md §8。commit历史即证据链。
+代码与演示：Apache-2.0 ｜ 文档：CC BY-SA 4.0。AI 参与声明见 CREDIBILITY.md §8；commit 历史即证据链。
 
 ---
 
@@ -92,6 +96,8 @@ Taiji Ledger is an append-only general-purpose accounting engine in a single Pyt
 
 Quick start: `python kernel/taiji_ledger.py` (prints the four keys); optional tests: `python -m pytest kernel/tests -v`.
 
-Inspired by Taiji philosophy and double-entry bookkeeping — no mysticism, every claim is runnable. Status: all ✅ marks are self-assessed, not peer-reviewed. License: Apache-2.0 (code) / CC BY-SA 4.0 (docs).
+Inspired by Taiji philosophy and double-entry bookkeeping — no mysticism, every claim is runnable.
 
+Status: all ✅ marks are self-assessed, not peer-reviewed.
 
+License: Apache-2.0 (code) / CC BY-SA 4.0 (docs).
